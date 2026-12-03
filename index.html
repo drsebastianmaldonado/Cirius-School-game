@@ -135,8 +135,10 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   .notes{max-height:70vh}
 }
 .mapov{position:absolute;inset:0;background:rgba(0,0,0,.82);display:grid;place-items:center;align-content:center;gap:10px;z-index:7;padding:16px;padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
-.mapov canvas{width:min(100%,960px);height:auto;max-height:76vh;background:#e8e1c9;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.mapov canvas{width:auto;height:auto;max-width:min(100%,960px);max-height:calc(100vh - 150px);background:#e8e1c9;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .mapov p{margin:0;color:#ccc;font-size:.9rem;text-align:center}
+.mapClose{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:2;font:700 1.05rem/1 system-ui,sans-serif;background:#c8141e;color:#fff;border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.mapClose:active{transform:scale(.97)}
 .runTitle{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;pointer-events:none;text-align:center;z-index:8}
 .runTitle b{font-family:var(--f-display);font-weight:400;font-size:clamp(4rem,18vw,11rem);line-height:1;color:var(--blood);text-shadow:0 0 30px #000,0 0 60px rgba(200,0,0,.6)}
 .runTitle span{font-size:clamp(1.05rem,3vw,1.5rem);color:#fff;text-shadow:0 1px 6px #000;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:6px}
@@ -332,7 +334,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   <div class="keys" id="keys">W A S D caminar · SHIFT correr · mouse mirar · clic revisar · F spray · L linterna · M mapa · Esc libera el mouse</div>
   <div class="runTitle" id="runTitle" hidden><b>¡CORRE!</b><span id="runSub">Mantené apretado SHIFT para correr</span></div>
   <div class="chaseOver" id="chaseOver" hidden><h2>¡Te alcanzó!</h2><p>Mantené apretado SHIFT (o el botón CORRER) todo el tiempo y esquivá las mesas y las sillas.</p><button class="btn" id="chaseAgain">Correr de nuevo</button></div>
-  <div class="mapov" id="mapov" hidden><canvas id="mapc" width="1200" height="760"></canvas><p>Plano de la Cirius School · el punto rojo sos vos · tocá Mapa (o la tecla M) para cerrarlo</p></div>
+  <div class="mapov" id="mapov" hidden><canvas id="mapc" width="1200" height="760"></canvas><p>Plano de la Cirius School · el punto rojo sos vos</p><button class="mapClose" id="mapClose" type="button">✕ Volver al juego</button></div>
   <div class="fade" id="fade"></div>
 </section>
 
@@ -2235,7 +2237,7 @@ $('game').addEventListener('contextmenu',function(e){ e.preventDefault(); });
 document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
 var mapT=-1;
 function toggleMap(){ var m=$('mapov'); m.hidden=!m.hidden; if(!m.hidden){ unlockMouse(); drawMap(); } else lockMouse(); }
-$('mapBtn').addEventListener('click',toggleMap); $('mapov').addEventListener('click',toggleMap);
+$('mapBtn').addEventListener('click',toggleMap); $('mapov').addEventListener('click',toggleMap); $('mapClose').addEventListener('click',function(e){ e.stopPropagation(); if(!$('mapov').hidden) toggleMap(); });
 /* where the player should go next, following the puzzle chain */
 function mapTarget(){ var id=null; for(var i=0;i<CHAIN.length;i++){ if(!S.solved[CHAIN[i]]){ id=CHAIN[i]; break; } } if(!id) return null;
   if(id==='salida'){ if(!S.flags.clockSeen||!S.flags.finalArmed) return {room:'aula',why:'mirá el reloj'}; return {room:'salida',why:'escapá por la salida'}; }
