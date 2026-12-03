@@ -26,6 +26,7 @@ MODELOS = [
     ('PGLB', 'piano.glb'),    # piano de la sala de música
     ('DGLB', 'desk.glb'),     # pupitre con silla (pupitres y sillas sueltas)
     ('WINGLB', 'window.glb'), # ventana vieja con persianas (todas las ventanas)
+    ('YGLB', 'yard.glb'),     # muro con rejas que cierra el patio
 ]
 
 
