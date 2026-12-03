@@ -206,6 +206,21 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .sudo button.giv{color:#1d1a14;background:#e2d6b8}.sudo button.bR{border-right:3px solid #1d1a14}.sudo button.bB{border-bottom:3px solid #1d1a14}
 .mz{display:block;margin:0 auto;background:#f4ecd4;border-radius:4px;max-width:100%}
 .mzpad{display:grid;grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin-top:6px}
+.msq{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;background:#1d3a2b;padding:12px;border-radius:6px;border:6px solid #5a4630;width:max-content;margin:0 auto}
+.msq button{height:64px;font:600 2rem 'Caveat',cursive;background:rgba(255,255,255,.06);border:2px dashed rgba(233,229,211,.45);color:#9fe0ff;border-radius:4px}
+.msq button.giv{border-style:solid;border-color:transparent;color:#e9e5d3;background:transparent}
+.shelf{display:flex;gap:5px;align-items:flex-end;justify-content:center;background:linear-gradient(#5a3e26,#3a2716);padding:10px 10px 0;border-bottom:14px solid #2a1a0e;border-radius:4px;min-height:190px}
+.shelf button{writing-mode:vertical-rl;transform:rotate(180deg);width:40px;border:0;border-radius:3px 3px 0 0;color:#f4ecd4;font:700 .9rem Georgia,serif;letter-spacing:.5px;box-shadow:inset -4px 0 0 rgba(0,0,0,.25);padding:8px 0}
+.shelf button.ok{opacity:.35}
+.circ{display:grid;gap:3px;justify-content:center;background:#123a26;padding:10px;border-radius:6px;border:3px solid #0a2416;width:max-content;margin:0 auto}
+.circ button{width:56px;height:56px;padding:0;border:1px solid #1e5a3a;background:#0e3020;border-radius:3px}
+.circ button svg{display:block;width:100%;height:100%}
+.circRow{display:flex;align-items:center;justify-content:center;gap:6px}
+.circEnd{font-size:1.9rem;width:40px;text-align:center}
+.prueba{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f0e2;padding:10px;border-radius:4px;border-left:4px solid #c8141e}
+.prueba button{font:600 1.25rem 'Caveat',cursive;background:transparent;border:1px solid #d8d0b8;border-radius:4px;padding:6px;color:#1d2a6a;position:relative}
+.prueba button.mal{background:#fde2e2;border-color:#c8141e}
+.prueba button.mal::after{content:'✗';color:#c8141e;font:700 1.5rem sans-serif;position:absolute;right:6px;top:2px}
 .mzpad button{height:46px;font-size:1.3rem;background:#1d1a14;color:#f2ead2;border:0;border-radius:4px}
 .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tgrid button{padding:12px 0;font-size:1.2rem;font-weight:700;background:#fff9e6;border:1px solid #b9ad8c;border-radius:4px;color:#1d1a14}
@@ -913,13 +928,14 @@ function showLlave(announce){ var k=S.G.llave; if(!k||!W.llave) return; W.llave.
   if(announce) setTimeout(function(){ snd.thud(.6); say('Afuera se escuchó algo metálico… En el patio, '+junto(k.lugar)+', algo brilla.'); },1600); }
 function takeLlave(){ if(S.solved.llave) return; S.solved.llave=true; W.llave.visible=false; removeSpark('llave'); addNote(ITEMS.llave.note); snd.chime(); say('¡Encontraste la llave de la Sala de Profesores! La sala está en el pasillo sur.'); }
 function cajaluzItem(){ return {kind:'task',task:'cables',cat:'tarea',title:'La caja de luz del patio',intro:'Es la caja de luz que le da corriente al teclado de la SALIDA. Alguien arrancó los cables. Uní cada cable con el de su mismo color.',q:'Conectá los cables',reward:'¡Volvió la luz! Se escucha un "bip" lejos, del lado de la salida: el teclado ya tiene corriente.',note:'Caja de luz del patio: conectada (la salida tiene corriente)'}; }
+var FIXEDT=['pizarra','libroV','microscopio','lamina','bombo','bandeja','tablero','monitor','carpeta'];
 function newGame(){
   var used={}, G={items:{}, ids:[]};
   STATIONS.forEach(function(s){ var q=s[4]==='mat'?mathQ():bankQ(s[4],used); if(q.id!==undefined) G.ids.push(q.id);
     G.items[s[0]]={title:s[2], intro:s[3], cat:q.cat, q:q.q, kind:q.kind, opts:q.opts, answer:q.answer, n:q.n}; });
   /* some stations become hands-on tasks: always one with cables, plus three more */
   var TASKS={
-    tablero:{task:'cables',title:'El tablero eléctrico',intro:'El tablero del gimnasio está apagado: tiene los cables sueltos. Uní cada cable con el de su mismo color para darle corriente.',q:'Conectá los cables'},
+    tablero:{task:'aro',title:'El aro de básquet',intro:'El tablero del gimnasio se prende solo y pide 3 tantos. Tirá la pelota cuando el aro pase por la zona verde.',q:'Embocá 3 tiros'},
     heladera:{task:'cables',title:'La heladera desenchufada',intro:'La heladera está desenchufada y la ficha está rota. Uní cada cable con el de su mismo color para que vuelva a andar.',q:'Conectá los cables'},
     cuaderno:{task:'orden',title:'El cuaderno de números',intro:'Alguien llenó una hoja con números desordenados. Tocalos del 1 al 12, en orden, para ver qué esconde la hoja.',q:'Del 1 al 12'},
     microscopio:{task:'calibrar',title:'El microscopio',intro:'El microscopio está desenfocado. Apretá «¡Ahora!» cuando la aguja esté en la zona verde. Hacelo 3 veces para enfocarlo.',q:'Enfocá el microscopio'},
@@ -928,11 +944,15 @@ function newGame(){
     notaBib:{task:'memoria',title:'El fichero de la biblioteca',intro:'Al lado de la vela hay un fichero con tarjetas dadas vuelta. Encontrá todos los pares de dibujos iguales.',q:'Encontrá los pares'},
     balanza:{task:'balanza',title:'La balanza',intro:'En un platillo de la balanza hay un frasco con un número escrito. Poné pesas en el otro platillo hasta que quede justo equilibrada.',q:'Equilibrá la balanza'},
     mochila:{task:'laberinto',title:'El cuaderno de la mochila',intro:'En la mochila hay un cuaderno con un laberinto dibujado. Llevá el punto rojo hasta la salida verde.',q:'Resolvé el laberinto'},
-    monitor:{task:'luces',title:'La pantalla rota',intro:'La pantalla está llena de cuadraditos. Cada uno que tocás cambia él y los de al lado (arriba, abajo y a los costados). Prendelos todos.',q:'Prendé la pantalla'},
+    monitor:{task:'circuito',title:'La computadora sin corriente',intro:'La computadora no prende: el circuito de adentro está desarmado. Tocá las piezas para girarlas y uní la pila con la lamparita.',q:'Arreglá el circuito'},
+    pizarra:{task:'magico',title:'El pizarrón',intro:'En el pizarrón quedó un cuadrado mágico a medio hacer. Completalo con los números que faltan: cada fila, cada columna y las dos diagonales tienen que sumar 15.',q:'Completá el cuadrado mágico'},
+    libroV:{task:'libros',title:'El estante desordenado',intro:'Alguien desordenó el estante de la biblioteca. Tocá los libros en orden alfabético, de la A a la Z, para acomodarlos.',q:'Ordená los libros'},
+    carpeta:{task:'corregir',title:'La prueba sin corregir',intro:'En la carpeta hay una prueba de matemática sin corregir. Tocá las cuentas que están MAL y después entregá la corrección.',q:'Corregí la prueba'},
     boletin:{task:'sudoku',title:'El sudoku del tablero',intro:'Entre los avisos hay un sudoku a medio hacer. Tocá cada casilla vacía para cambiar el número. En cada fila, cada columna y cada cuadrado de 2×2 tienen que estar el 1, el 2, el 3 y el 4.',q:'Completá el sudoku'},
     bandeja:{task:'basura',title:'La bandeja',intro:'La bandeja está llena de comida podrida mezclada con cubiertos. Tirá lo podrido al tacho y dejá los cubiertos en la bandeja.',q:'Limpiá la bandeja'}
   };
-  var tkeys=shuffle(Object.keys(TASKS).filter(function(k){ return TASKS[k].task!=='cables'; })).slice(0,7); tkeys.push(pick(['tablero','heladera']));
+  /* one fixed puzzle per room, about the room, plus three random extra ones */
+  var tkeys=FIXEDT.slice().concat(shuffle(Object.keys(TASKS).filter(function(k){ return FIXEDT.indexOf(k)<0; })).slice(0,3));
   tkeys.forEach(function(k){ var t=TASKS[k], it=G.items[k]; it.kind='task'; it.task=t.task; it.title=t.title; it.intro=t.intro; it.q=t.q; it.cat='tarea'; it.opts=null; it.answer=null; });
   function piece(id,reward,note){ G.items[id].reward=reward; G.items[id].note=note; }
   /* Aula: three digits with symbols */
@@ -981,7 +1001,7 @@ function newGame(){
 }
 function hintFor(it){
   if(it.kind==='free') return 'No hay que resolver nada: tocalo y la pista queda en la libreta.';
-  if(it.kind==='task') return {cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.'}[it.task]||'Seguí las instrucciones.';
+  if(it.kind==='task') return {cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.',magico:'El número del medio siempre es 5. Buscá una fila o columna a la que le falte un solo número: es 15 menos los otros dos.',libros:'Mirá la primera letra de cada título. Si dos empiezan igual, mirá la segunda.',aro:'No apures el tiro: esperá a que el aro entre en la zona verde y tocá Tirar.',circuito:'Empezá por la pieza que toca la pila y seguí el camino hasta la lamparita. Las piezas encendidas brillan amarillo.',corregir:'Hacé cada cuenta en voz baja. Las que están mal suelen errar por poquito.'}[it.task]||'Seguí las instrucciones.';
   if(it.hint) return it.hint;
   if(it.kind==='opts'){ var wrong=it.opts.filter(function(o){ return o!==it.answer; }); wrong=shuffle(wrong).slice(0,2); return 'No es «'+wrong[0]+'» ni «'+wrong[1]+'».'; }
   if(it.kind==='text'){ var a=it.answer[0]; return 'Empieza con «'+a[0].toUpperCase()+'» y tiene '+a.replace(/ /g,'').length+' letras.'; }
@@ -2523,6 +2543,63 @@ function renderTask(type,body,done){
     [['',0,0],['▲',0,-1],['',0,0],['◀',-1,0],['▼',0,1],['▶',1,0]].forEach(function(a){ var b=el('button',null,a[0]); if(!a[0]){ b.style.visibility='hidden'; } else { b.setAttribute('aria-label',{'▲':'arriba','▼':'abajo','◀':'izquierda','▶':'derecha'}[a[0]]); b.addEventListener('click',function(){ mgo(a[1],a[2]); }); } pad.appendChild(b); });
     mdraw(); msg('Usá las flechas para mover el punto rojo hasta el cuadrado verde.');
   }
+  else if(type==='magico'){
+    var B=[[2,7,6],[9,5,1],[4,3,8]], sym=Math.floor(Math.random()*8), sq=[];
+    for(var r=0;r<3;r++) for(var c=0;c<3;c++){ var rr=r, cc=c; if(sym&1){ cc=2-cc; } if(sym&2){ rr=2-rr; } if(sym&4){ var t=rr; rr=cc; cc=t; } sq.push(B[rr][cc]); }
+    var blanks=shuffle([0,1,2,3,5,6,7,8]).slice(0,4), missing=blanks.map(function(i){ return sq[i]; }).sort(), cur=sq.map(function(v,i){ return blanks.indexOf(i)>=0?0:v; }), mg=el('div','msq');
+    box.appendChild(mg); box.appendChild(info);
+    function mok(){ var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return L.every(function(l){ return cur[l[0]]+cur[l[1]]+cur[l[2]]===15; }); }
+    cur.forEach(function(v,i){ var b=el('button',v?'giv':'',v?String(v):''); b.setAttribute('aria-label','casilla '+(i+1));
+      if(!v) b.addEventListener('click',function(){ var opts=[0].concat(missing), k=(opts.indexOf(cur[i])+1)%opts.length; cur[i]=opts[k]; b.textContent=cur[i]?String(cur[i]):''; snd.step(.2);
+        if(cur.indexOf(0)<0){ if(mok()){ snd.chime(); finish(); } else msg('Alguna fila, columna o diagonal no suma 15. Probá cambiar números.',true); } else msg('Faltan números: '+missing.filter(function(m){ return cur.indexOf(m)<0; }).join(', ')); });
+      mg.appendChild(b); });
+    msg('Tocá una casilla vacía para elegir el número. Faltan: '+missing.join(', ')+'.');
+  }
+  else if(type==='libros'){
+    var TIT=['Álgebra','Botánica','Cartografía','Dinosaurios','Ecología','Física','Geografía','Historia','Inventos','Juegos','Lengua','Mitología','Naturaleza','Océanos','Pintura','Química','Robótica','Selva','Teatro','Universo','Volcanes','Zoología','Astronomía','Mamíferos','Pirámides','Insectos','Planetas','Esculturas'];
+    var pickT=shuffle(TIT.slice()).slice(0,6), order=pickT.slice().sort(function(a,b){ return a.localeCompare(b,'es',{sensitivity:'base'}); }), nxt=0, sh=el('div','shelf'), COLS=['#7a2a2a','#2a4a7a','#2a6a3a','#6a5a1a','#5a2a6a','#2a5a6a','#7a4a1a'];
+    box.appendChild(sh); box.appendChild(info);
+    function lb(){ sh.innerHTML=''; nxt=0; shuffle(pickT.slice()).forEach(function(t,i){ var b=el('button',null,t); b.style.background=COLS[i%COLS.length]; b.style.height=(130+Math.floor(Math.random()*50))+'px';
+        b.addEventListener('click',function(){ if(b.classList.contains('ok')) return; if(t===order[nxt]){ b.classList.add('ok'); nxt++; snd.note(330+nxt*40,.2); msg('Acomodados: '+nxt+' de 6'); if(nxt===6){ snd.chime(); finish(); } } else { msg('Ese no va ahora: tenía que ser el que sigue en orden alfabético. Empezá de nuevo.',true); snd.wrong(); lb(); } }); sh.appendChild(b); }); }
+    lb(); msg('Tocá los libros en orden alfabético (de la A a la Z).');
+  }
+  else if(type==='aro'){
+    var bar=el('div','cbar'), zone2=el('div','czone'), hoop=el('div','cneedle'), shoot=el('button','tbtn','🏀 ¡Tirar!'), hits2=0, pos2=0, dir2=1, zl2=0, zw2=22, spd2=45+Math.random()*25, lt=performance.now();
+    hoop.style.width='26px'; hoop.style.marginLeft='-13px'; hoop.style.background='transparent'; hoop.style.boxShadow='none'; hoop.style.fontSize='1.6rem'; hoop.style.lineHeight='40px'; hoop.textContent='⭕';
+    bar.appendChild(zone2); bar.appendChild(hoop); box.appendChild(bar); box.appendChild(shoot); box.appendChild(info);
+    function nz(){ zw2=[22,16,11][Math.min(hits2,2)]; zl2=6+Math.random()*(88-zw2); zone2.style.left=zl2+'%'; zone2.style.width=zw2+'%'; }
+    nz(); requestAnimationFrame(function anim2(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-lt)/1000); lt=now; pos2+=dir2*spd2*dt; if(pos2>100){ pos2=100; dir2=-1; } if(pos2<0){ pos2=0; dir2=1; } hoop.style.left=pos2+'%'; requestAnimationFrame(anim2); });
+    shoot.addEventListener('click',function(){ if(hits2>=3) return; if(pos2>=zl2&&pos2<=zl2+zw2){ hits2++; spd2+=15; snd.thud(.4); snd.note(500+hits2*90,.25); msg('¡Adentro! '+hits2+' de 3'); if(hits2===3){ shoot.disabled=true; finish(); } else nz(); } else { snd.ball&&snd.thud(.2); msg('¡Afuera! Esperá que el aro esté en la zona verde.',true); } });
+    msg('Tocá ¡Tirar! cuando el aro esté adentro de la zona verde.');
+  }
+  else if(type==='circuito'){
+    var CW=5, CH=4, sy=Math.floor(Math.random()*CH), path=null;
+    (function gen(){ for(var tries=0;tries<200&&!path;tries++){ var p=[[0,sy]], seen={}; seen[0+','+sy]=1; (function walk(){ while(true){ var c=p[p.length-1]; if(c[0]===CW-1&&p.length>=6) return; var nb=shuffle([[1,0],[0,1],[0,-1],[1,0],[-1,0]]).map(function(d){ return [c[0]+d[0],c[1]+d[1]]; }).filter(function(q){ return q[0]>=0&&q[0]<CW&&q[1]>=0&&q[1]<CH&&!seen[q[0]+','+q[1]]; }); if(!nb.length) return; var q=nb[0]; seen[q[0]+','+q[1]]=1; p.push(q); } })(); var e=p[p.length-1]; if(e[0]===CW-1&&p.length>=6) path=p; } })();
+    var DIRS={'0,-1':1,'1,0':2,'0,1':4,'-1,0':8}, mask=[]; for(var t=0;t<CW*CH;t++) mask.push(0);
+    path.forEach(function(c,i){ var k=c[1]*CW+c[0]; if(i===0) mask[k]|=8; if(i===path.length-1) mask[k]|=2; if(i>0){ var a=path[i-1]; mask[k]|=DIRS[(a[0]-c[0])+','+(a[1]-c[1])]; } if(i<path.length-1){ var n=path[i+1]; mask[k]|=DIRS[(n[0]-c[0])+','+(n[1]-c[1])]; } });
+    var ey=path[path.length-1][1];
+    for(var t2=0;t2<mask.length;t2++) if(!mask[t2]) mask[t2]=pick([5,10,3,6,12,9,7,11,13,14]);
+    function rot(m){ return ((m<<1)|(m>>3))&15; }
+    for(var t3=0;t3<mask.length;t3++){ var n2=Math.floor(Math.random()*4); for(var r2=0;r2<n2;r2++) mask[t3]=rot(mask[t3]); }
+    var row=el('div','circRow'), bat=el('div','circEnd','🔋'), cg=el('div','circ'), bulb=el('div','circEnd','💡'); cg.style.gridTemplateColumns='repeat('+CW+',56px)'; row.appendChild(bat); row.appendChild(cg); row.appendChild(bulb); box.appendChild(row); box.appendChild(info);
+    bat.style.alignSelf='flex-start'; bat.style.marginTop=(10+sy*59+12)+'px'; bulb.style.alignSelf='flex-start'; bulb.style.marginTop=(10+ey*59+12)+'px'; bulb.style.filter='grayscale(1) brightness(.5)';
+    function powered(){ var on={}, st=[]; var s0=sy*CW; if(mask[s0]&8){ on[s0]=1; st.push(s0); } while(st.length){ var k=st.pop(), x=k%CW, y=Math.floor(k/CW); [[1,0,-1,4],[2,1,0,8],[4,0,1,1],[8,-1,0,2]].forEach(function(d){ if(!(mask[k]&d[0])) return; var nx=x+d[1], ny=y+d[2]; if(nx<0||ny<0||nx>=CW||ny>=CH) return; var nk=ny*CW+nx; if(!on[nk]&&(mask[nk]&d[3])){ on[nk]=1; st.push(nk); } }); } return on; }
+    function svg(m,on){ var col=on?'#ffd23a':'#5a8a6a', L=''; if(m&1) L+='<line x1="50" y1="50" x2="50" y2="0"/>'; if(m&2) L+='<line x1="50" y1="50" x2="100" y2="50"/>'; if(m&4) L+='<line x1="50" y1="50" x2="50" y2="100"/>'; if(m&8) L+='<line x1="50" y1="50" x2="0" y2="50"/>';
+      return '<svg viewBox="0 0 100 100"><g stroke="'+col+'" stroke-width="16" stroke-linecap="round">'+L+'</g><circle cx="50" cy="50" r="11" fill="'+col+'"/></svg>'; }
+    function cdraw(){ var on=powered(); cg.innerHTML=''; mask.forEach(function(m,k){ var b=el('button'); b.innerHTML=svg(m,on[k]); b.dataset.m=m; b.setAttribute('aria-label','pieza '+(k+1)); b.addEventListener('click',function(){ mask[k]=rot(mask[k]); snd.step(.2); cdraw(); }); cg.appendChild(b); });
+      cg.dataset.sy=sy; cg.dataset.ey=ey; cg.dataset.w=CW; var lit=on[ey*CW+CW-1]&&(mask[ey*CW+CW-1]&2); bulb.style.filter=lit?'drop-shadow(0 0 12px #ffe060)':'grayscale(1) brightness(.5)'; if(lit){ cg.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); snd.buzz(); snd.chime(); msg('¡Se prendió la lamparita!'); finish(); } }
+    var guard=0; while(powered()[ey*CW+CW-1]&&(mask[ey*CW+CW-1]&2)&&guard++<10){ mask[sy*CW]=rot(mask[sy*CW]); }
+    cdraw(); msg('Tocá una pieza para girarla. Uní la pila 🔋 con la lamparita 💡: las piezas con corriente se ponen amarillas.');
+  }
+  else if(type==='corregir'){
+    var ops=[], nBad=2+Math.floor(Math.random()*2);
+    for(var q=0;q<6;q++){ var op=pick(['+','−','×']), a,b2,res; if(op==='+'){ a=rnd(12,89); b2=rnd(11,59); res=a+b2; } else if(op==='−'){ a=rnd(40,99); b2=rnd(11,a-5); res=a-b2; } else { a=rnd(3,9); b2=rnd(4,9); res=a*b2; } ops.push({t:a+' '+op+' '+b2,res:res,bad:false}); }
+    shuffle([0,1,2,3,4,5]).slice(0,nBad).forEach(function(k){ ops[k].bad=true; ops[k].res+=pick([-10,-2,-1,1,2,10]); });
+    var pr=el('div','prueba'), give=el('button','tbtn','Entregar corrección'); box.appendChild(pr); box.appendChild(give); box.appendChild(info);
+    ops.forEach(function(o){ var b=el('button',null,o.t+' = '+o.res); b.addEventListener('click',function(){ b.classList.toggle('mal'); o.mark=b.classList.contains('mal'); snd.step(.2); }); pr.appendChild(b); });
+    give.addEventListener('click',function(){ var wrongMarks=ops.filter(function(o){ return !!o.mark!==o.bad; }).length; if(!wrongMarks){ give.disabled=true; snd.chime(); finish(); } else { snd.wrong(); msg('Todavía no: hay '+wrongMarks+(wrongMarks===1?' cuenta':' cuentas')+' que revisar.',true); } });
+    msg('Marcá con ✗ las cuentas que están mal y tocá Entregar.');
+  }
   else if(type==='calibrar'){
     var view=el('div','cview','?'), bar=el('div','cbar'), zone=el('div','czone'), needle=el('div','cneedle'), go=el('button','tbtn','¡Ahora!'), hits=0, pos=0, dir=1, zl=0, zw=24, spd=55, lastT=performance.now();
     bar.appendChild(zone); bar.appendChild(needle); box.appendChild(view); box.appendChild(bar); box.appendChild(go); box.appendChild(info);
@@ -2625,7 +2702,7 @@ var QSKIP=['d_enf','lamina','botiquin','balanza','d_mus','partitura','bombo','gu
 function applyQuick(){ var G=S.G; S.quick=true;
   var dg=JSON.parse(JSON.stringify(G.items.d_enf)); dg.title='Gimnasio: cerradura de tubos'; dg.q='La puerta del gimnasio tiene 5 tubos de colores. Hay que tocar 3, en el orden correcto.'; dg.door='gim'; G.items.d_gim=dg;
   QSKIP.forEach(function(k){ S.solved[k]=true; }); QROOMS.forEach(function(r){ S.cleared[r]=true; });
-  ['aula','bib','lab','gim','compu','prof'].forEach(function(room){ var id=pick(roomStations(room)), it=G.items[id]; it.kind='free'; it.task=null; it.opts=null; it.answer=null; it.q=null; it.intro='Esta pista ya está a la vista: no hace falta resolver nada.'; }); }
+  ['aula','bib','lab','gim','compu','prof'].forEach(function(room){ var id=pick(roomStations(room).filter(function(k){ return FIXEDT.indexOf(k)<0; })), it=G.items[id]; it.kind='free'; it.task=null; it.opts=null; it.answer=null; it.q=null; it.intro='Esta pista ya está a la vista: no hace falta resolver nada.'; }); }
 function setMode(m){ S.mode=m; $('modeFuerte').setAttribute('aria-pressed',String(m==='fuerte')); $('modeSuave').setAttribute('aria-pressed',String(m==='suave')); }
 $('modeFuerte').addEventListener('click',function(){ setMode('fuerte'); });
 $('modeSuave').addEventListener('click',function(){ setMode('suave'); });
