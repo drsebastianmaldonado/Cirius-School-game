@@ -24,7 +24,7 @@ MODELOS = [
     ('GGLB', 'giant.glb'),    # monstruo gigante de la persecución final
     ('VGLB', 'remy.glb'),     # el jugador (escena del cerebro)
     ('PGLB', 'piano.glb'),    # piano de la sala de música
-    ('CGLB', 'chair.glb'),    # silla de madera (todas las sillas)
+    ('DGLB', 'desk.glb'),     # pupitre con silla (pupitres y sillas sueltas)
 ]
 
 
