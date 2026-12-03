@@ -33,6 +33,7 @@ MODELOS = [
 # Texturas (fotos) que usa el juego
 TEXTURAS = [
     ('FLOORJPG', 'piso_gimnasio.jpg'),  # madera del piso del gimnasio
+    ('MENUJPG', 'menu_fondo.jpg'),      # fondo del menú principal
 ]
 
 

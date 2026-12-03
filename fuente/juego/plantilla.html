@@ -22,6 +22,14 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .screen{max-width:660px;margin:0 auto;padding-block:6vh 32px;display:flex;flex-direction:column;gap:18px}
 .screen h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05}
 .screen h1 span{color:var(--blood);display:block}
+/* main menu: a photo of a wrecked school corridor behind the title */
+#start.bgon{position:relative;padding-top:max(60vh,260px)}
+#start.bgon::before{content:'';position:absolute;top:0;left:50%;width:100vw;height:max(100vh,420px);transform:translateX(-50%);z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 45%,rgba(5,6,7,.75) 72%,#08090a 100%),var(--menubg) center 45%/cover no-repeat #000;animation:menuFlick 7s infinite}
+#start.bgon h1{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 2px #000}
+#start.bgon h1 span{text-shadow:0 0 22px rgba(200,20,30,.55),0 2px 10px #000}
+#start.bgon .eyebrow,#start.bgon>p{text-shadow:0 1px 6px #000}
+@keyframes menuFlick{0%,100%{filter:brightness(1)}46%{filter:brightness(1)}47%{filter:brightness(.55)}48%{filter:brightness(1.05)}49.5%{filter:brightness(.7)}51%{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){#start.bgon::before{animation:none}}
 .screen p{margin:0;color:#cfcab9;max-width:62ch}
 .eyebrow{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -2495,6 +2503,8 @@ function applyQuick(){ var G=S.G; S.quick=true;
   QSKIP.forEach(function(k){ S.solved[k]=true; }); QROOMS.forEach(function(r){ S.cleared[r]=true; });
   ['aula','bib','lab','gim','compu','prof'].forEach(function(room){ var id=pick(roomStations(room).filter(function(k){ return FIXEDT.indexOf(k)<0; })), it=G.items[id]; it.kind='free'; it.task=null; it.opts=null; it.answer=null; it.q=null; it.intro='Esta pista ya está a la vista: no hace falta resolver nada.'; }); }
 function setMode(m){ S.mode=m; $('modeFuerte').setAttribute('aria-pressed',String(m==='fuerte')); $('modeSuave').setAttribute('aria-pressed',String(m==='suave')); }
+/* main menu background (photo made by the author with AI, retouched) */
+if(window.MENUJPG){ var stEl=document.getElementById('start'); if(stEl){ stEl.style.setProperty('--menubg','url(data:image/jpeg;base64,'+MENUJPG+')'); stEl.classList.add('bgon'); } }
 $('modeFuerte').addEventListener('click',function(){ setMode('fuerte'); });
 $('modeSuave').addEventListener('click',function(){ setMode('suave'); });
 function showScreen(id){ ['start','game','end'].forEach(function(s){ $(s).hidden=(s!==id); }); }
