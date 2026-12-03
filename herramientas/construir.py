@@ -25,6 +25,7 @@ MODELOS = [
     ('VGLB', 'remy.glb'),     # el jugador (escena del cerebro)
     ('PGLB', 'piano.glb'),    # piano de la sala de música
     ('DGLB', 'desk.glb'),     # pupitre con silla (pupitres y sillas sueltas)
+    ('WINGLB', 'window.glb'), # ventana vieja con persianas (todas las ventanas)
 ]
 
 
