@@ -825,23 +825,28 @@ function makeDoor(id,x,z,axis,openAng,label,side,w){
 function setDoor(id,open,instant){ var d=doors[id]; if(!d) return; d.target=open?d.openAng:0; if(instant){ d.cur=d.target; d.g.rotation.y=d.cur; }
   var i=colliders.indexOf(d.col); if(open&&i>=0) colliders.splice(i,1); if(!open&&i<0) colliders.push(d.col); }
 
-var CHAIRS=[], CHAIR3D=null;
+var CHAIRS=[], CHAIR3D=null, DESKS=[], DESK3D=null;
 function desk(x,z,ry){ var top=M({color:0x6b5038,roughness:.6}), metal=M({color:0x3a3a3a,metalness:.6,roughness:.5}); var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; scene.add(g);
   box(.62,.04,.46,top,0,.72,0,{parent:g,cast:true}); [[-.27,-.19],[.27,-.19],[-.27,.19],[.27,.19]].forEach(function(p){ box(.03,.72,.03,metal,p[0],.36,p[1],{parent:g,cast:true}); });
-  var cg=new THREE.Group(); cg.position.set(0,0,-.45); g.add(cg); CHAIRS.push(cg);
-  if(CHAIR3D) cg.add(CHAIR3D.clone()); else { box(.4,.03,.38,top,0,.44,0,{parent:cg,cast:true}); box(.4,.4,.03,top,0,.68,-.18,{parent:cg,cast:true}); [[-.17,.15],[.17,.15],[-.17,-.15],[.17,-.15]].forEach(function(p){ box(.025,.44,.025,metal,p[0],.22,p[1],{parent:cg}); }); }
-  var sw=Math.abs(Math.sin(ry||0))>.5; var back=Math.cos(ry||0)<0; colliders.push(sw?{x0:x-.5,x1:x+.5,z0:z-.36,z1:z+.36}:(back?{x0:x-.36,x1:x+.36,z0:z-.26,z1:z+.7}:{x0:x-.36,x1:x+.36,z0:z-.7,z1:z+.26})); return g; }
+  var cg=new THREE.Group(); cg.position.set(0,0,-.45); g.add(cg);
+  { box(.4,.03,.38,top,0,.44,0,{parent:cg,cast:true}); box(.4,.4,.03,top,0,.68,-.18,{parent:cg,cast:true}); [[-.17,.15],[.17,.15],[-.17,-.15],[.17,-.15]].forEach(function(p){ box(.025,.44,.025,metal,p[0],.22,p[1],{parent:cg}); }); }
+  var sw=Math.abs(Math.sin(ry||0))>.5; var back=Math.cos(ry||0)<0; colliders.push(sw?{x0:x-.5,x1:x+.5,z0:z-.36,z1:z+.36}:(back?{x0:x-.36,x1:x+.36,z0:z-.26,z1:z+.7}:{x0:x-.36,x1:x+.36,z0:z-.7,z1:z+.26})); DESKS.push(g); if(DESK3D){ g.children.slice().forEach(function(c){ g.remove(c); }); g.add(DESK3D.clone()); } return g; }
 function chair(x,z,ry,parent){ var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; (parent||scene).add(g); CHAIRS.push(g); if(CHAIR3D){ g.add(CHAIR3D.clone()); return g; } var m=M({color:0x5a4030,roughness:.7});
   box(.42,.04,.4,m,0,.45,0,{parent:g,cast:true}); box(.42,.45,.04,m,0,.7,-.19,{parent:g,cast:true}); [[-.18,-.17],[.18,-.17],[-.18,.17],[.18,.17]].forEach(function(p){ box(.03,.45,.03,m,p[0],.225,p[1],{parent:g}); }); return g; }
 
 /* the old wooden chair model, darkened to match the school, replaces every block chair */
-function loadChair(){ if(!window.CGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(CGLB),'',function(gl){ var m=gl.scene; m.updateMatrixWorld(true);
-    var bb=new THREE.Box3().setFromObject(m), k=.84/(bb.max.y-bb.min.y); m.scale.multiplyScalar(k); m.updateMatrixWorld(true); bb.setFromObject(m); var c=bb.getCenter(new THREE.Vector3());
-    m.position.x-=c.x; m.position.z-=c.z; m.position.y-=bb.min.y;
-    m.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ mt.color=new THREE.Color(.36,.3,.25); mt.roughness=.88; mt.metalness=0; }); } });
-    var holder=new THREE.Group(); holder.add(m); CHAIR3D=holder;
-    CHAIRS.forEach(function(g){ g.children.slice().forEach(function(ch){ g.remove(ch); }); g.add(holder.clone()); }); },function(){}); }catch(e){} }
-/* the founder's bust in the courtyard: weathered bronze on a stone pedestal */
+function loadDesk(){ if(!window.DGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(DGLB),'',function(gl){ var m=gl.scene; m.updateMatrixWorld(true);
+    var bb=new THREE.Box3().setFromObject(m), k=.84/(bb.max.y-bb.min.y); m.scale.multiplyScalar(k); m.updateMatrixWorld(true); bb.setFromObject(m);
+    var metal=new THREE.MeshStandardMaterial({color:0x4a4a47,metalness:.6,roughness:.55}), dBB=new THREE.Box3();
+    m.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; if(/Metal/i.test(o.name)) o.material=metal; else { o.material=o.material.clone(); o.material.color=new THREE.Color(.5,.42,.35); o.material.roughness=.85; o.material.metalness=0; } if(/Desk/i.test(o.name)) dBB.expandByObject(o); } });
+    var dc=dBB.getCenter(new THREE.Vector3()); m.position.x-=dc.x; m.position.z-=dc.z; m.position.y-=bb.min.y;
+    var dh=new THREE.Group(); dh.add(m); DESK3D=dh;
+    /* the chair alone, for every loose chair */
+    var cm=m.clone(true), rm=[]; cm.traverse(function(o){ if(o.isMesh&&/Desk/i.test(o.name)) rm.push(o); }); rm.forEach(function(o){ o.parent.remove(o); });
+    cm.position.set(0,0,0); cm.updateMatrixWorld(true); var cb=new THREE.Box3().setFromObject(cm), cc=cb.getCenter(new THREE.Vector3()); cm.position.set(-cc.x,-cb.min.y,-cc.z);
+    var ch=new THREE.Group(); ch.add(cm); CHAIR3D=ch;
+    DESKS.forEach(function(g){ g.children.slice().forEach(function(c){ g.remove(c); }); g.add(dh.clone()); });
+    CHAIRS.forEach(function(g){ g.children.slice().forEach(function(c){ g.remove(c); }); g.add(ch.clone()); }); },function(){}); }catch(e){} }
 function makeBust(px,pz){ var g=new THREE.Group(); g.position.set(px,0,pz); g.rotation.y=-PI/2; scene.add(g);
   var stoneT=ct(256,512,function(x,w,h){ x.fillStyle='#8e897d'; x.fillRect(0,0,w,h); for(var i=0;i<900;i++){ var v=Math.floor(110+Math.random()*50); x.fillStyle='rgba('+v+','+(v-4)+','+(v-12)+','+(.15+Math.random()*.25)+')'; x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5); }
     for(var d=0;d<14;d++){ var dx=Math.random()*w, g2=x.createLinearGradient(0,0,0,h); g2.addColorStop(0,'rgba(40,36,30,.35)'); g2.addColorStop(1,'rgba(40,36,30,0)'); x.fillStyle=g2; x.fillRect(dx,0,3+Math.random()*8,h*(.3+Math.random()*.6)); }
@@ -1575,7 +1580,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadChair(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }
