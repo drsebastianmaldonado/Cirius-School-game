@@ -912,6 +912,33 @@ function patioView(){ try{ if(!renderer||!scene) return; var rt=new THREE.WebGLR
     renderer.setRenderTarget(rt); renderer.render(scene,cam); renderer.setRenderTarget(null);
     if(sp) W.sky.position.copy(sp); if(scene.fog) scene.fog.density=fd; if(W.amb) W.amb.intensity=ai; if(W.hemi) W.hemi.intensity=hi;
     WIN3D.forEach(function(e){ if(e.bg){ e.bg.material.map=rt.texture; e.bg.material.needsUpdate=true; } }); W.patioRT=rt; }catch(e){} }
+/* the nearest window is a real 3D view of the courtyard: the courtyard is drawn live from where the player stands, as if it were right behind the glass */
+var PORTAL=null;
+function updPortal(){ try{ if(!W.patioRT||!renderer) return; var P=PORTAL;
+  if(!P){ var rt=new THREE.WebGLRenderTarget(16,16); rt.texture.encoding=THREE.sRGBEncoding;
+    P=PORTAL={rt:rt,cam:new THREE.PerspectiveCamera(),clip:[new THREE.Plane(new THREE.Vector3(0,0,1),0)],cur:null,n:0,size:new THREE.Vector2(),A:new THREE.Matrix4(),Wi:new THREE.Matrix4(),M:new THREE.Matrix4(),v:new THREE.Vector3(),q:new THREE.Quaternion(),sc:new THREE.Vector3(),
+      mat:new THREE.ShaderMaterial({uniforms:{map:{value:rt.texture},res:{value:new THREE.Vector2(1,1)}},vertexShader:'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+        fragmentShader:'uniform sampler2D map; uniform vec2 res; void main(){ gl_FragColor=texture2D(map,gl_FragCoord.xy/res); }',fog:false})}; }
+  /* pick the closest window the player is facing */
+  var best=null, bd=7.5, cp=camera.position, fw=P.v.set(0,0,-1).applyQuaternion(camera.quaternion).clone();
+  if(!cineOn&&!busy) WIN3D.forEach(function(e){ if(!e.bg) return; var g=e.g, dx=g.position.x-cp.x, dz=g.position.z-cp.z, d=Math.hypot(dx,dz); if(d>=bd||d<.05) return;
+    var nx=Math.sin(g.rotation.y), nz=Math.cos(g.rotation.y); if(-(dx*nx+dz*nz)/d<.15) return; if((dx*fw.x+dz*fw.z)/d<-.2) return; best=e; bd=d; });
+  if(best!==P.cur){ if(P.cur) P.cur.bg.material=P.cur.bgMat; if(best){ best.bgMat=best.bg.material; best.bg.material=P.mat; } P.cur=best; }
+  if(!best) return; P.n++; if(LOWQ&&P.n%2) return;
+  renderer.getDrawingBufferSize(P.size); var k=LOWQ?.4:.6, w=Math.max(64,Math.round(P.size.x*k)), h=Math.max(64,Math.round(P.size.y*k));
+  if(P.rt.width!==w||P.rt.height!==h) P.rt.setSize(w,h); P.mat.uniforms.res.value.copy(P.size);
+  /* the window is mapped onto a spot of the courtyard (just past the north wall, looking south), each window to a different spot */
+  var g=best.g, idx=WIN3D.indexOf(best), az=15.3; g.updateMatrixWorld(true);
+  P.A.makeRotationY(PI).setPosition(8+(idx*7)%46,g.position.y,az); P.Wi.copy(g.matrixWorld).invert();
+  P.M.multiplyMatrices(P.A,P.Wi).multiply(camera.matrixWorld); P.M.decompose(P.cam.position,P.cam.quaternion,P.sc); P.cam.scale.set(1,1,1);
+  P.cam.projectionMatrix.copy(camera.projectionMatrix); P.cam.projectionMatrixInverse.copy(camera.projectionMatrixInverse); P.cam.updateMatrixWorld(true);
+  P.clip[0].constant=-az;
+  var fd=scene.fog?scene.fog.density:0, ai=W.amb?W.amb.intensity:0, hi=W.hemi?W.hemi.intensity:0, au=renderer.shadowMap.autoUpdate;
+  if(scene.fog) scene.fog.density=.04; if(W.amb) W.amb.intensity=.3; if(W.hemi) W.hemi.intensity=.3; renderer.shadowMap.autoUpdate=false;
+  if(W.sky) W.sky.position.copy(P.cam.position);
+  renderer.clippingPlanes=P.clip; renderer.setRenderTarget(P.rt); renderer.render(scene,P.cam); renderer.setRenderTarget(null); renderer.clippingPlanes=[];
+  if(W.sky) W.sky.position.copy(camera.position);
+  if(scene.fog) scene.fog.density=fd; if(W.amb) W.amb.intensity=ai; if(W.hemi) W.hemi.intensity=hi; renderer.shadowMap.autoUpdate=au; }catch(e){} }
 function makeGhost(){
   var g=new THREE.Group(), robeG=new THREE.CylinderGeometry(.17,.46,1.55,18,8,true), pos=robeG.attributes.position;
   for(var i=0;i<pos.count;i++){ var y=pos.getY(i); if(y<-.6){ pos.setY(i,y-Math.random()*.12); } pos.setX(i,pos.getX(i)*(1+(Math.random()-.5)*.12)); pos.setZ(i,pos.getZ(i)*(1+(Math.random()-.5)*.12)); }
@@ -1688,7 +1715,7 @@ $('act').addEventListener('click',function(){ doInteract(); });
 /* ======================= LOOP ======================= */
 var batShown=-1, sprayShown=false, last=0, target=null, targetObj=null, cineOn=false, bobT=0, stepT=0, shakeT=0, runner=null, glimpse=null, behind=null, ballAnim=null, lightsOff=false, flashBoost=0, eyeBlink=0, skullLook=false, doll={moves:0,away:0}, gymWatch=null;
 var ray=new THREE.Raycaster(); ray.far=2.8; var CENTER=new THREE.Vector2(0,0), tmpV=new THREE.Vector3();
-function loop(t){ if(!S.running) return; requestAnimationFrame(loop); var dt=Math.min(.05,(t-last)/1000||0); last=t; update(dt,t/1000); renderer.render(scene,camera); }
+function loop(t){ if(!S.running) return; requestAnimationFrame(loop); var dt=Math.min(.05,(t-last)/1000||0); last=t; update(dt,t/1000); updPortal(); renderer.render(scene,camera); }
 function fwd(){ return {x:-Math.sin(S.yaw)*Math.cos(S.pitch), y:Math.sin(S.pitch), z:-Math.cos(S.yaw)*Math.cos(S.pitch)}; }
 function lookingAt(x,y,z,cos){ var f=fwd(), dx=x-S.px, dy=y-1.6, dz=z-S.pz, d=Math.hypot(dx,dy,dz)||1; return (f.x*dx+f.y*dy+f.z*dz)/d>(cos||.9); }
 function update(dt,time){
