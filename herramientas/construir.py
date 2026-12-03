@@ -28,6 +28,12 @@ MODELOS = [
 ]
 
 
+# Texturas (fotos) que usa el juego
+TEXTURAS = [
+    ('FLOORJPG', 'piso_gimnasio.jpg'),  # madera del piso del gimnasio
+]
+
+
 def leer(*partes, binario=False):
     ruta = os.path.join(*partes)
     with open(ruta, 'rb' if binario else 'r', **({} if binario else {'encoding': 'utf-8'})) as f:
@@ -47,6 +53,8 @@ def armar():
               'var ANIM=' + leer(FUENTE, 'modelos', 'anim.json') + ';']
     for var, archivo in MODELOS:
         partes.append('var %s="%s";' % (var, b64(FUENTE, 'modelos', archivo)))
+    for var, archivo in TEXTURAS:
+        partes.append('var %s="%s";' % (var, b64(FUENTE, 'texturas', archivo)))
     return plantilla.replace('/*ASSETS*/', '\n'.join(partes)).replace('/*BANCO*/', banco)
 
 
