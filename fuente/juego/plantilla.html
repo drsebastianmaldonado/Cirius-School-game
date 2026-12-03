@@ -1,7 +1,7 @@
 <title>Cirius School</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nosifer&family=Creepster&family=Caveat:wght@600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nosifer&family=Creepster&family=Rye&family=Caveat:wght@600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 /* Layout: full-screen 3D view with a thin HUD; start and end screens are plain text pages. Single dark look on purpose. */
 :root{
@@ -30,10 +30,14 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 #start.bgon .eyebrow,#start.bgon>p{text-shadow:0 1px 6px #000}
 /* main menu lettering: dripping blood (Nosifer) for titles and buttons, bloody hand lettering (Creepster) for the text */
 #start{--drip:"Nosifer","Creepster","Special Elite",cursive;--gore:"Creepster","Special Elite",cursive}
-#start h1,#start .eyebrow,#start .mode b,#start .how dt,#start #startBtn,#start #contBtn{font-family:var(--drip);font-weight:400;letter-spacing:.04em}
-#start h1{font-size:clamp(1.9rem,7vw,3.4rem);line-height:1.25}
-#start h1,#start h1 span,#start .mode b{color:#d8161f;text-shadow:0 2px 0 #4a0007,0 0 12px rgba(200,10,20,.55),0 3px 8px #000}
-#start .eyebrow{color:#b3121c;font-size:.72rem;text-shadow:0 1px 3px #000}
+#start .eyebrow,#start .mode b,#start .how dt,#start #startBtn,#start #contBtn{font-family:var(--drip);font-weight:400;letter-spacing:.04em}
+#start h1{font-family:"Rye",Georgia,serif;font-size:clamp(2rem,8.4vw,4.4rem);line-height:1.1;letter-spacing:.02em;text-transform:uppercase;text-align:center;margin:0 auto;
+  background:var(--rust,linear-gradient(180deg,#b5654a,#6a2418 55%,#3a1008)) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 -1px 0 rgba(255,190,160,.45)) drop-shadow(0 2px 0 #1a0604) drop-shadow(0 4px 2px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(150,20,10,.45))}
+#start.bgon h1,#start.bgon h1 span{text-shadow:none!important}
+#start h1 span{display:inline;color:inherit;-webkit-text-fill-color:transparent;background:none;text-shadow:none;filter:none}
+#start .mode b{color:#d8161f;text-shadow:0 2px 0 #4a0007,0 0 12px rgba(200,10,20,.55),0 3px 8px #000}
+#start .eyebrow{color:#b3121c;font-size:.72rem;text-shadow:0 1px 3px #000;text-align:center}
 #start>p,#start .mode small,#start .how dd,#start .tip,#start p{font-family:var(--gore);color:#c81822;font-size:1.22rem;line-height:1.5;letter-spacing:.045em;text-shadow:0 1px 0 #3e0006,0 0 7px rgba(150,0,10,.4),0 2px 6px #000}
 #start .mode small{font-size:1.05rem}
 #start .how dd{font-size:1.1rem}
@@ -2517,6 +2521,14 @@ function applyQuick(){ var G=S.G; S.quick=true;
   QSKIP.forEach(function(k){ S.solved[k]=true; }); QROOMS.forEach(function(r){ S.cleared[r]=true; });
   ['aula','bib','lab','gim','compu','prof'].forEach(function(room){ var id=pick(roomStations(room).filter(function(k){ return FIXEDT.indexOf(k)<0; })), it=G.items[id]; it.kind='free'; it.task=null; it.opts=null; it.answer=null; it.q=null; it.intro='Esta pista ya está a la vista: no hace falta resolver nada.'; }); }
 function setMode(m){ S.mode=m; $('modeFuerte').setAttribute('aria-pressed',String(m==='fuerte')); $('modeSuave').setAttribute('aria-pressed',String(m==='suave')); }
+/* rusty, cracked metal for the menu title */
+(function(){ try{ var c=document.createElement('canvas'); c.width=512; c.height=256; var x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,'#c98a6a'); g.addColorStop(.18,'#a4553b'); g.addColorStop(.5,'#7a2a1c'); g.addColorStop(.8,'#4e170f'); g.addColorStop(1,'#2a0a06'); x.fillStyle=g; x.fillRect(0,0,512,256);
+  for(var i=0;i<2600;i++){ var r=Math.random(); x.fillStyle=r<.35?'rgba(40,10,4,'+(.15+Math.random()*.35)+')':r<.6?'rgba(190,90,40,'+(.1+Math.random()*.3)+')':r<.8?'rgba(120,20,15,'+(.2+Math.random()*.4)+')':'rgba(230,190,160,'+(.05+Math.random()*.2)+')'; var sz=1+Math.random()*(r<.5?7:3); x.fillRect(Math.random()*512,Math.random()*256,sz,sz*(.4+Math.random())); }
+  x.strokeStyle='rgba(20,4,2,.85)'; for(var k=0;k<38;k++){ var px=Math.random()*512, py=Math.random()*256; x.lineWidth=.6+Math.random()*1.6; x.beginPath(); x.moveTo(px,py); for(var j=0;j<6;j++){ px+=(Math.random()-.5)*36; py+=Math.random()*22-6; x.lineTo(px,py); } x.stroke(); }
+  x.strokeStyle='rgba(255,210,180,.18)'; for(var k2=0;k2<60;k2++){ var sx=Math.random()*512, sy=Math.random()*256; x.lineWidth=.5; x.beginPath(); x.moveTo(sx,sy); x.lineTo(sx+(Math.random()-.5)*40,sy+(Math.random()-.5)*8); x.stroke(); }
+  x.fillStyle='rgba(110,8,8,.5)'; for(var d=0;d<14;d++){ var dx=Math.random()*512, dy=130+Math.random()*120; x.fillRect(dx,dy,2+Math.random()*3,10+Math.random()*30); }
+  var st=document.getElementById('start'); if(st) st.style.setProperty('--rust','url('+c.toDataURL('image/jpeg',.85)+')'); }catch(e){} })();
 /* main menu background (photo made by the author with AI, retouched) */
 if(window.MENUJPG){ var stEl=document.getElementById('start'); if(stEl){ stEl.style.setProperty('--menubg','url(data:image/jpeg;base64,'+MENUJPG+')'); stEl.classList.add('bgon'); } }
 $('modeFuerte').addEventListener('click',function(){ setMode('fuerte'); });
