@@ -73,5 +73,6 @@ node salas.js "$(pwd)/../salida/escuela.html"
 - Personajes y animaciones de **Mixamo** (Adobe): la zombi Girl Scout, la maestra zombi, Remy y las animaciones.
 - Monstruo gigante generado con **Tripo3D** y aportado por el autor.
 - Espectro encapuchado, zombi estatua, ventana, pupitre, piano, silla y muro con rejas del patio: modelos aportados por el autor.
+- Foto del menú principal: hecha con IA por el autor.
 - Gráficos 3D con **Three.js**.
 - Resto del juego (escuela, acertijos, puzzles, música de persecución, texturas) hecho con código.
