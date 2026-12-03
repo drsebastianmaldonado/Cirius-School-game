@@ -74,9 +74,9 @@ CABEZA_WEB = '''<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cirius School">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-apple.png">
+<link rel="manifest" href="manifest.json?v=2">
+<link rel="icon" type="image/png" href="icono-192.png?v=2">
+<link rel="apple-touch-icon" href="icono-apple.png?v=2">
 '''
 
 CABEZA_PC = '''<!doctype html>
