@@ -869,6 +869,7 @@ var LOOKS={
   frasco:{title:'Un frasco',kind:'look',q:'Un frasco con un ojo flotando en líquido verde. Lo mirás de cerca… y parpadea.'},
   entrada:{title:'La puerta principal',kind:'look',q:'La puerta principal de la Cirius School está cerrada con cadenas y tres candados oxidados. Por acá no se sale.'},
   escalera:{title:'La escalera',kind:'look',q:'La escalera al primer piso se derrumbó. Hay escombros, cinta de peligro… y algo que se arrastra allá arriba.'},
+  busto:{title:'El busto del fundador',kind:'look',q:'Un busto de bronce verdoso sobre un pedestal de piedra. La placa dice: "Al fundador de la Cirius School, 1931". Los ojos están gastados, como si alguien los hubiera rayado… pero parece que te siguen.'},
   hamaca:{title:'Las hamacas',kind:'look',q:'Las hamacas se mueven solas, despacio, aunque no hay viento.'},
   espejo:{title:'El espejo',kind:'look',q:'Te mirás en el espejo. Por un segundo, tu reflejo no hizo lo mismo que vos.'},
   camilla:{title:'La camilla',kind:'look',q:'Hay algo debajo de la sábana. Tiene forma de persona. No se mueve… por ahora.'},
@@ -1104,6 +1105,39 @@ function loadChair(){ if(!window.CGLB||!THREE.GLTFLoader) return; try{ new THREE
     m.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ mt.color=new THREE.Color(.36,.3,.25); mt.roughness=.88; mt.metalness=0; }); } });
     var holder=new THREE.Group(); holder.add(m); CHAIR3D=holder;
     CHAIRS.forEach(function(g){ g.children.slice().forEach(function(ch){ g.remove(ch); }); g.add(holder.clone()); }); },function(){}); }catch(e){} }
+/* the founder's bust in the courtyard: weathered bronze on a stone pedestal */
+function makeBust(px,pz){ var g=new THREE.Group(); g.position.set(px,0,pz); g.rotation.y=-PI/2; scene.add(g);
+  var stoneT=ct(256,512,function(x,w,h){ x.fillStyle='#8e897d'; x.fillRect(0,0,w,h); for(var i=0;i<900;i++){ var v=Math.floor(110+Math.random()*50); x.fillStyle='rgba('+v+','+(v-4)+','+(v-12)+','+(.15+Math.random()*.25)+')'; x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5); }
+    for(var d=0;d<14;d++){ var dx=Math.random()*w, g2=x.createLinearGradient(0,0,0,h); g2.addColorStop(0,'rgba(40,36,30,.35)'); g2.addColorStop(1,'rgba(40,36,30,0)'); x.fillStyle=g2; x.fillRect(dx,0,3+Math.random()*8,h*(.3+Math.random()*.6)); }
+    x.fillStyle='rgba(60,85,40,.55)'; for(var m=0;m<40;m++){ x.beginPath(); x.ellipse(Math.random()*w,h-Math.random()*90,6+Math.random()*16,3+Math.random()*8,0,0,7); x.fill(); }
+    cracks(x,w,h,10); grime(x,w,h,60,.35); speckle(x,w,h,20); });
+  var bronzeT=ct(512,512,function(x,w,h){ x.fillStyle='#4a3b28'; x.fillRect(0,0,w,h); for(var i=0;i<700;i++){ var c=Math.random()<.5?'rgba(110,85,50,':'rgba(30,24,16,'; x.fillStyle=c+(.15+Math.random()*.3)+')'; x.beginPath(); x.arc(Math.random()*w,Math.random()*h,1+Math.random()*7,0,7); x.fill(); }
+    for(var d=0;d<14;d++){ var dx=Math.random()*w, y0=Math.random()*h*.6, gg=x.createLinearGradient(0,y0,0,y0+80+Math.random()*160); gg.addColorStop(0,'rgba(80,150,125,.32)'); gg.addColorStop(1,'rgba(80,150,125,0)'); x.fillStyle=gg; x.fillRect(dx,y0,3+Math.random()*7,240); }
+    x.fillStyle='rgba(90,160,135,.18)'; for(var p=0;p<40;p++){ x.beginPath(); x.ellipse(Math.random()*w,Math.random()*h,4+Math.random()*18,3+Math.random()*10,Math.random()*3,0,7); x.fill(); } grime(x,w,h,40,.3); });
+  var stone=M({map:stoneT,bumpMap:stoneT,bumpScale:.02,roughness:.95}), bronze=M({map:bronzeT,bumpMap:bronzeT,bumpScale:.006,roughness:.5,metalness:.55});
+  /* pedestal: plinth, shaft, cornice */
+  box(.92,.16,.92,stone,0,.08,0,{parent:g,cast:true}); box(.82,.08,.82,stone,0,.2,0,{parent:g,cast:true});
+  box(.64,1.02,.64,stone,0,.75,0,{parent:g,cast:true}); box(.78,.07,.78,stone,0,1.295,0,{parent:g,cast:true}); box(.7,.06,.7,stone,0,1.36,0,{parent:g,cast:true});
+  var plq=plane(.42,.26,M({map:ct(256,160,function(x,w,h){ x.fillStyle='#3a2e1e'; x.fillRect(0,0,w,h); x.strokeStyle='#8a7040'; x.lineWidth=6; x.strokeRect(6,6,w-12,h-12); x.fillStyle='#c8a860'; x.textAlign='center'; x.font='bold 26px Georgia, serif'; x.fillText('AL FUNDADOR',w/2,58); x.font='italic 20px Georgia, serif'; x.fillText('de la Cirius School',w/2,92); x.font='bold 22px Georgia, serif'; x.fillText('1931',w/2,128); x.fillStyle='rgba(80,150,125,.4)'; x.fillRect(30,100,18,60); x.fillRect(190,110,12,50); grime(x,w,h,20,.3); }),roughness:.4,metalness:.6}),0,.86,.325,0,0,g);
+  /* classic bust: a turned body (socle + chest + shoulders) squashed front-to-back, a neck and a sculpted head */
+  var prof=[[0,0],[.1,0],[.115,.03],[.085,.07],[.09,.1],[.17,.13],[.235,.18],[.262,.24],[.255,.29],[.2,.335],[.12,.36],[.07,.37],[0,.372]].map(function(p){ return new THREE.Vector2(p[0],p[1]); });
+  var body=new THREE.Mesh(new THREE.LatheGeometry(prof,40),bronze); body.scale.set(1,1,.56); body.position.y=1.39; body.castShadow=true; g.add(body);
+  [-1,1].forEach(function(sd){ var lp=box(.03,.11,.008,bronze,sd*.038,1.63,.115,{parent:g}); lp.rotation.z=sd*.36; lp.rotation.x=-.42; });
+  var tie=box(.026,.09,.01,bronze,0,1.62,.118,{parent:g}); tie.rotation.x=-.42; box(.03,.024,.018,bronze,0,1.675,.1,{parent:g});
+  var neck=cyl(.052,.06,.13,bronze,0,1.795,-.005,{parent:g,cast:true});
+  var hg=new THREE.SphereGeometry(1,56,40), hp=hg.attributes.position, tmp=new THREE.Vector3();
+  function bump(v,cx,cy,cz,rad,amt){ var d=Math.hypot(v.x-cx,v.y-cy,v.z-cz); return amt*Math.exp(-(d*d)/(rad*rad)); }
+  for(var i=0;i<hp.count;i++){ tmp.set(hp.getX(i),hp.getY(i),hp.getZ(i)); var v=tmp, r=1;
+    r+=bump(v,0,-.08,1,.2,.24); r+=bump(v,0,.04,1,.14,.12); r-=bump(v,.34,.2,.92,.15,.13); r-=bump(v,-.34,.2,.92,.15,.13);
+    r+=bump(v,.32,.38,.9,.2,.1); r+=bump(v,-.32,.38,.9,.2,.1); r+=bump(v,.5,-.1,.8,.22,.07); r+=bump(v,-.5,-.1,.8,.22,.07);
+    r+=bump(v,0,-.78,.62,.24,.12); r-=bump(v,0,-.44,.92,.1,.06); r+=bump(v,0,-.34,.95,.16,.05); r-=bump(v,0,.95,-.2,.5,.08);
+    var x=v.x*r, y=v.y*r, z=v.z*r; if(y<0){ x*=1-(-y)*.3; } x*=.84;
+    hp.setXYZ(i,x*.112,y*.138,z*.13); }
+  hg.computeVertexNormals(); var head=new THREE.Mesh(hg,bronze); head.position.set(0,1.97,.012); head.castShadow=true; g.add(head);
+  var hair=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,PI*2,0,PI*.46),bronze); hair.scale.set(.1,.11,.128); hair.position.set(0,1.99,-.016); hair.rotation.x=-.38; g.add(hair);
+  [-1,1].forEach(function(sd){ var ear=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),bronze); ear.scale.set(.01,.034,.022); ear.position.set(sd*.093,1.965,-.012); g.add(ear); });
+  var must=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),bronze); must.scale.set(.04,.01,.016); must.position.set(0,1.917,.128); g.add(must);
+  tagAll(g,'busto'); return g; }
 function makeGhost(){
   var g=new THREE.Group(), robeG=new THREE.CylinderGeometry(.17,.46,1.55,18,8,true), pos=robeG.attributes.position;
   for(var i=0;i<pos.count;i++){ var y=pos.getY(i); if(y<-.6){ pos.setY(i,y-Math.random()*.12); } pos.setX(i,pos.getX(i)*(1+(Math.random()-.5)*.12)); pos.setZ(i,pos.getZ(i)*(1+(Math.random()-.5)*.12)); }
@@ -1342,7 +1376,7 @@ function buildExpansion(fakeWin){
   var sl=new THREE.Group(); sl.position.set(56,0,26); scene.add(sl); var slM=M({color:0x2a6a8a,metalness:.4,roughness:.5});
   var ramp=box(.7,.05,3.2,slM,0,1,0,{parent:sl,cast:true}); ramp.rotation.x=.6; box(.7,.06,.6,slM,0,1.9,-1.6,{parent:sl}); [-.35,.35].forEach(function(lx){ cyl(.04,.04,1.9,swM,lx,.95,-1.85,{parent:sl}); }); colliders.push({x0:55.6,x1:56.4,z0:24.2,z1:27.6});
   var hop=plane(1.4,5,new THREE.MeshBasicMaterial({map:ct(128,460,function(x,w,h){ x.clearRect(0,0,w,h); x.strokeStyle='rgba(235,235,225,.75)'; x.lineWidth=5; x.fillStyle='rgba(235,235,225,.75)'; x.font='bold 30px sans-serif'; x.textAlign='center'; var cells=[[0,1],[0,2],[1,1],[0,3],[1,3],[0,5]]; var y=420; [1,2,3,4,5,6,7,8].forEach(function(n,i){ var two=(i===3||i===4||i===6); }); for(var i=0;i<8;i++){ x.strokeRect(24,h-60-i*52,80,50); x.fillText(String(i+1),64,h-25-i*52); } x.beginPath(); x.arc(64,24,30,0,PI*2); x.stroke(); x.fillText('CIELO',64,34); }),transparent:true,depthWrite:false}),24,.02,19,0,-PI/2);
-  var bust=new THREE.Group(); bust.position.set(13,0,23); scene.add(bust); box(.8,1.2,.8,M({color:0x8a867c,roughness:.9}),0,.6,0,{parent:bust,cast:true}); var bh=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),M({color:0x9a968a,roughness:.8})); bh.position.y=1.55; bust.add(bh); box(.6,.3,.35,M({color:0x9a968a,roughness:.8}),0,1.3,0,{parent:bust}); colliders.push({x0:12.6,x1:13.4,z0:22.6,z1:23.4});
+  makeBust(13,23); colliders.push({x0:12.55,x1:13.45,z0:22.55,z1:23.45});
   /* ---- SOUTH WING ROOMS (z 34..42) ---- */
   var white=M({color:0xd8d8d0,roughness:.45,metalness:.1}), steel=M({color:0x9a9a9a,metalness:.8,roughness:.3}), wood2=M({color:0x5a4030,roughness:.6});
   W.mirrors=W.mirrors||[];
