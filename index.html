@@ -1886,6 +1886,8 @@ function update(dt,time){
   var running=(keys.shift||runHeld)&&mag>.1, slowF=slowAt(), sp=(running?4.9:2.4)*slowF, sy=Math.sin(S.yaw), cy=Math.cos(S.yaw);
   var tf=running?80:(window.innerWidth<window.innerHeight?82:72); if(Math.abs(camera.fov-tf)>.1){ camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
   S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn) collide();
+  /* time spent walking or running along the main corridor: at 10 s the Girl Scout screams and comes */
+  if(zone!=='pasillo'||S.chase) S.corrMove=0; else if(mag>.1&&!S.hidden&&!busy&&!cineOn&&!hunt&&$('modal').hidden) S.corrMove=(S.corrMove||0)+dt;
   if(S.hidden){ var hb=S.hidden.byaw!==undefined?S.hidden.byaw:(S.pz<0?PI:0), hd=((S.yaw-hb)%(2*PI)+3*PI)%(2*PI)-PI; if(hd>.9) S.yaw=hb+.9; if(hd<-.9) S.yaw=hb-.9; S.pitch=Math.max(-.4,Math.min(.4,S.pitch)); }
   /* room door closes behind you */
   if(S.rs&&zone===S.rs.room&&!S.rs.closed&&!S.cleared[S.rs.room]&&!cineOn){ var dpi=doorIn(S.rs.room,.2); if(Math.hypot(S.px-dpi.x,S.pz-dpi.z)>1.7){ S.rs.closed=true; slamDoor(S.rs.room); say('¡La puerta se cerró detrás tuyo! Resolvé los 3 acertijos para ganar el spray. Cuidado: cada error trae a la zombi más cerca.'); } }
@@ -2615,7 +2617,7 @@ function tick(){
   if(S.flags.ringing&&S.time%4===0) snd.ring(zone==='dir'?0:(S.px<66?.6:-.6));
   if(enc&&ZC&&ZC.mode==='enc'){ enc.t--; showCountdown(TOUCH?'¡Usá el spray! Apuntale y tocá SPRAY':'¡Usá el spray! Apuntale y apretá F',Math.max(0,enc.t)); if(enc.t<=0&&ZC.speed<6){ ZC.speed=6; zPlay('run'); snd.scream(); } }
   if(hunt&&!hunt.z){ hunt.t--; showCountdown('¡Un grito! Escondete en un casillero',Math.max(0,hunt.t)); if(hunt.t<=0) huntArrive(); }
-  else if(zone==='pasillo'&&!hunt&&!ZC&&!finalRun&&S.flags.leftAula&&!S.hidden&&!(zombie&&zombie.root.visible)){ S.huntCd--; if(S.huntCd<=0){ S.huntCd=45+rnd(0,45); startHunt(); } }
+  else if(zone==='pasillo'&&!hunt&&!ZC&&!finalRun&&S.flags.leftAula&&!S.hidden&&!(zombie&&zombie.root.visible)){ if((S.corrMove||0)>=10){ S.corrMove=0; startHunt(); } }
   if(finalRun){ finalRun.t--; showCountdown('¡Corré a la SALIDA y poné el código!',Math.max(0,finalRun.t)); if(finalRun.t<=0&&ZC&&ZC.follow){ var f=fwd(); zombie.root.position.set(S.px-f.x,0,S.pz-f.z); } }
   if((ZC&&ZC.follow)||finalRun||hunt||enc||tch.mode==='chase') snd.heart(); else snd.stopHeart();
   S.nextEvent--; if(S.nextEvent<=0) ambientEvent();
