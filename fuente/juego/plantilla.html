@@ -921,7 +921,7 @@ function updPortal(){ try{ if(!W.patioRT||!renderer) return; var P=PORTAL;
         fragmentShader:'uniform sampler2D map; uniform vec2 res; void main(){ gl_FragColor=texture2D(map,gl_FragCoord.xy/res); }',fog:false})}; }
   /* pick the closest window the player is facing */
   var best=null, bd=7.5, cp=camera.position, fw=P.v.set(0,0,-1).applyQuaternion(camera.quaternion).clone();
-  if(!cineOn&&!busy) WIN3D.forEach(function(e){ if(!e.bg) return; var g=e.g, dx=g.position.x-cp.x, dz=g.position.z-cp.z, d=Math.hypot(dx,dz); if(d>=bd||d<.05) return;
+  if(!cineOn) WIN3D.forEach(function(e){ if(!e.bg) return; var g=e.g, dx=g.position.x-cp.x, dz=g.position.z-cp.z, d=Math.hypot(dx,dz); if(d>=bd||d<.05) return;
     var nx=Math.sin(g.rotation.y), nz=Math.cos(g.rotation.y); if(-(dx*nx+dz*nz)/d<.15) return; if((dx*fw.x+dz*fw.z)/d<-.2) return; best=e; bd=d; });
   if(best!==P.cur){ if(P.cur) P.cur.bg.material=P.cur.bgMat; if(best){ best.bgMat=best.bg.material; best.bg.material=P.mat; } P.cur=best; }
   if(!best) return; P.n++; if(LOWQ&&P.n%2) return;
@@ -1626,7 +1626,7 @@ function buildWorld(){
     var fp=plane(w*.55,h*.75,new THREE.MeshBasicMaterial({map:faceTex[0],transparent:true}),0,-h*.04,.01,0,0,g); fp.visible=false;
     plane(w,h,M({color:0x223344,transparent:true,opacity:.25,roughness:.05,metalness:.3}),0,0,.02,0,0,g);
     var fr=[box(w+.1,.07,.06,edgeMat,0,h/2,.03,{parent:g}), box(w+.1,.07,.06,edgeMat,0,-h/2,.03,{parent:g}), box(.07,h,.06,edgeMat,-w/2,0,.03,{parent:g}), box(.07,h,.06,edgeMat,w/2,0,.03,{parent:g}), box(.05,h,.05,edgeMat,0,0,.03,{parent:g})];
-    WIN3D.push({g:g,w:w,h:h,frames:fr,bg:onYard?null:bg}); if(WINM) placeWin(WIN3D[WIN3D.length-1]);
+    WIN3D.push({g:g,w:w,h:h,frames:fr,bg:onYard?null:bg}); if(!onYard&&y<3) tag(bg,'ventana'); if(WINM) placeWin(WIN3D[WIN3D.length-1]);
     W.wins.push({x:x,y:y,z:z,face:fp,ry:ry,w:w,h:h}); }
   var aulaFace=plane(1.1,1.4,new THREE.MeshBasicMaterial({map:faceTex[1],transparent:true}),9.97,1.55,6,-PI/2); aulaFace.visible=false; W.wins.push({x:9.95,y:1.6,z:6,face:aulaFace,ry:-PI/2,w:1.1,h:1.4,cy:1.55,cx:9.97});
   fakeWin(27.88,1.7,5,-PI/2,1.4,1.1); fakeWin(38.12,1.7,6.5,PI/2,1.4,1.1); fakeWin(54.88,1.7,-8.6,-PI/2,1.2,1); fakeWin(67.88,3.3,11.5,-PI/2,2,1.1); fakeWin(69.88,1.7,-4.6,-PI/2,1.2,1); fakeWin(35.5,1.8,-1.89,0,1.2,.9); fakeWin(59.5,1.8,1.89,PI,1.2,.9);
@@ -1724,7 +1724,7 @@ function update(dt,time){
   var mag=Math.hypot(fw,st); if(mag>1){ fw/=mag; st/=mag; mag=1; }
   var running=(keys.shift||runHeld)&&mag>.1, slowF=slowAt(), sp=(running?4.9:2.4)*slowF, sy=Math.sin(S.yaw), cy=Math.cos(S.yaw);
   var tf=running?80:(window.innerWidth<window.innerHeight?82:72); if(Math.abs(camera.fov-tf)>.1){ camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
-  S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn) collide();
+  S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn&&!W.peek) collide();
   /* time spent walking or running along the main corridor: at 10 s the Girl Scout screams and comes */
   if(zone!=='pasillo'||S.chase) S.corrMove=0; else if(mag>.1&&!S.hidden&&!busy&&!cineOn&&!hunt&&$('modal').hidden) S.corrMove=(S.corrMove||0)+dt;
   if(S.hidden){ var hb=S.hidden.byaw!==undefined?S.hidden.byaw:(S.pz<0?PI:0), hd=((S.yaw-hb)%(2*PI)+3*PI)%(2*PI)-PI; if(hd>.9) S.yaw=hb+.9; if(hd<-.9) S.yaw=hb-.9; S.pitch=Math.max(-.4,Math.min(.4,S.pitch)); }
@@ -2004,6 +2004,16 @@ function hideIn(obj){ var b=obj&&obj.userData.bank; if(!b) return; var by=b.yaw!
   say(TOUCH?'Estás escondido. Para salir, tocá Salir.':'Estás escondido en el casillero. Para salir, hacé clic.'); if(hunt&&hunt.z&&ZC&&ZC.follow) huntPass(); }
 function unhide(){ if(!S.hidden) return; var h=S.hidden; S.hidden=null; $('vents').hidden=true; S.px+=h.ox||0; S.pz+=h.oz!==undefined?h.oz:(S.pz<0?.75:-.75); snd.creak(); }
 function glassSound(x,z){ var pan=Math.max(-1,Math.min(1,sideOf(x,z)*.7)); snd.thud(1,pan); setTimeout(function(){ snd.thud(.8,pan); },110); play('grito',1,pan,{rate:.62}); play('grunido',.8,pan,{rate:.8}); vibrate(); }
+/* checking a window: you step up to the glass, look at the courtyard… and a second later the shadow shows up behind it */
+function lookWindow(){ var wn=null, bd=1e9; W.wins.forEach(function(w){ if(w.y>3) return; var d=Math.hypot(w.x-S.px,w.z-S.pz); if(d<bd){ bd=d; wn=w; } }); if(!wn||bd>4) return;
+  busy=true; W.peek=true; S.seen.ventana=true; removeSpark('ventana'); var ry=wn.ry||0, cy=wn.cy!==undefined?wn.cy:wn.y, cx=wn.cx!==undefined?wn.cx:wn.x, nx=Math.sin(ry), nz=Math.cos(ry);
+  var a={x:S.px,z:S.pz,yaw:S.yaw,pitch:S.pitch}, b={x:cx+nx*.7,z:wn.z+nz*.7,yaw:ry,pitch:Math.atan2(cy-1.6,.7)}, dy=((b.yaw-a.yaw)%(2*PI)+3*PI)%(2*PI)-PI, t0=performance.now();
+  (function step(){ var k=Math.min(1,(performance.now()-t0)/700), e=k*k*(3-2*k); S.px=a.x+(b.x-a.x)*e; S.pz=a.z+(b.z-a.z)*e; S.yaw=a.yaw+dy*e; S.pitch=a.pitch+(b.pitch-a.pitch)*e;
+    if(k<1){ requestAnimationFrame(step); return; }
+    function back(){ var t1=performance.now(); (function st2(){ var k2=Math.min(1,(performance.now()-t1)/500), e2=k2*k2*(3-2*k2); S.px=b.x+(a.x-b.x)*e2; S.pz=b.z+(a.z-b.z)*e2; S.pitch=b.pitch*(1-e2);
+      if(k2<1){ requestAnimationFrame(st2); return; } W.peek=false; busy=false; })(); }
+    if(S.mode==='fuerte') setTimeout(function(){ windowScare(wn); setTimeout(back,1500); },1000);
+    else setTimeout(function(){ say('Afuera, el patio vacío y la luna. Las hamacas se mueven solas…'); back(); },1500); })(); }
 function windowScare(wn){ var pan=Math.max(-1,Math.min(1,sideOf(wn.x,wn.z)*.7)); snd.scream(1.05); play('grito',1,pan); vibrate(); flashBoost=1.2; winCd=25; glassWraith(wn,S.mode==='fuerte'?1300:900); }
 function mirrorScare(mr){ mr=mr||W.mirrors[0]; var pan=Math.max(-1,Math.min(1,sideOf(mr.x,mr.z)*.7)); snd.scream(1.05); play('grito',1,pan); vibrate(); flashBoost=1.2; mirrorCd=25; glassWraith(mr,S.mode==='fuerte'?1300:900); }
 function startFinal(){ musicStart(1); S.flags.finalArmed=false; hunt=null; finalRun={t:20}; var sx=Math.max(.8,S.px-4.5); zShow(sx,0,'run'); zombie.cur.timeScale=.7; snd.growl(-.6); snd.scream(.9);
@@ -2175,6 +2185,7 @@ function renderNotes(){ var ul=$('notesList'); ul.innerHTML=''; if(!S.notes.leng
   S.notes.forEach(function(n){ var li=document.createElement('li'); li.textContent=n; ul.appendChild(li); }); $('notesBtn').textContent='Libreta ('+S.notes.length+')'; }
 function openItem(id){
   var it=ITEMS[id]; if(!it) return;
+  if(id==='ventana'){ lookWindow(); return; }
   if(it.kind==='hide'){ hideIn(targetObj); return; }
   if(it.kind==='pila'){ takePila(id); return; }
   if(S.quick&&(id==='d_enf'||id==='d_mus'||id==='d_com')){ say('Esta sala está clausurada en la partida rápida. No hace falta entrar.'); return; }
