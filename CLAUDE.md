@@ -25,7 +25,10 @@
 - Pruebas: Playwright con swiftshader es muy lento (2–8 fps); para capturar escenas con tiempo, usar cámara lenta (ver historial).
 
 ## Dónde está publicado
-- Este repositorio, con GitHub Pages (rama `main`, carpeta raíz).
-- También hay una copia en el repositorio `practicas-arritmias-pediatricas`, carpeta `cirius/` (es la que está instalada en el celular del hijo).
-  Si cambiás el juego, actualizá las dos: copiá `index.html` a `cirius/index.html` de ese repositorio y subí `CACHE_VERSION` en su `sw.js`.
-- Y un artefacto de claude.ai (publicar `salida/escuela.html`).
+- El juego vive solo en este repositorio, con GitHub Pages (rama `main`, carpeta raíz):
+  https://drsebastianmaldonado.github.io/Cirius-School-game/
+- En el repositorio `practicas-arritmias-pediatricas` quedó solo `cirius/index.html`, un aviso de mudanza que redirige acá
+  (para que no se rompa la app que se había instalado desde ese link). No vuelvas a poner el juego ahí.
+- También hay un artefacto de claude.ai (publicar `salida/escuela.html`).
+- Para publicar un cambio: armá con `herramientas/construir.py`, hacé commit en una rama, abrí un PR y mergealo vos mismo:
+  el dueño quiere los cambios publicados.
