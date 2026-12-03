@@ -893,6 +893,25 @@ function loadWindow(){ if(!window.WINGLB||!THREE.GLTFLoader) return; try{ new TH
     var bb=new THREE.Box3().setFromObject(m), sz=bb.getSize(new THREE.Vector3()), c=bb.getCenter(new THREE.Vector3()); m.position.set(-c.x,-c.y,-bb.min.z+.01);
     m.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; if(LOWQ&&/Blind/i.test(o.name)) o.visible=false; [].concat(o.material).forEach(function(mt){ if(mt.name!=='glass'&&mt.color) mt.color.multiplyScalar(.75); }); } });
     var h=new THREE.Group(); h.add(m); h.userData={w:sz.x,h:sz.y}; WINM=h; WIN3D.forEach(placeWin); },function(){}); }catch(e){} }
+/* the courtyard wall with railings (stone base, iron bars) */
+function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
+    gl.scene.traverse(function(o){ if(o.isMesh&&o.name==='panel') panel=o; }); if(!panel) return;
+    panel.matrixWorld.decompose(panel.position,panel.quaternion,panel.scale); var tpl=new THREE.Group(); tpl.add(panel);
+    if(panel.material.color) panel.material.color.multiplyScalar(.85); panel.castShadow=!LOWQ; panel.receiveShadow=true;
+    var bb=new THREE.Box3().setFromObject(tpl), L=bb.max.x-bb.min.x;
+    (W.fence||[]).forEach(function(f){ var m=tpl.clone(), mid=(f.a+f.b)/2; m.scale.set((f.b-f.a-.36)/L,.62,.6);
+      if(f.ax==='x'){ m.position.set(mid,0,f.line); colliders.push({x0:f.a+.17,x1:f.b-.17,z0:f.line-.15,z1:f.line+.15}); }
+      else { m.rotation.y=PI/2; m.position.set(f.line,0,mid); colliders.push({x0:f.line-.15,x1:f.line+.15,z0:f.a+.17,z1:f.b-.17}); }
+      scene.add(m); });
+    setTimeout(patioView,700); },function(){}); }catch(e){} }
+/* a picture of the courtyard (trees, swings, the bust, the railings) shows behind the glass of the windows */
+function patioView(){ try{ if(!renderer||!scene) return; var rt=new THREE.WebGLRenderTarget(512,384), cam=new THREE.PerspectiveCamera(58,4/3,.1,90);
+    cam.position.set(4,2.3,15.2); cam.lookAt(26,1.1,27); cam.updateMatrixWorld(true);
+    var sp=W.sky?W.sky.position.clone():null, fd=scene.fog?scene.fog.density:0, ai=W.amb?W.amb.intensity:0, hi=W.hemi?W.hemi.intensity:0;
+    if(W.sky) W.sky.position.copy(cam.position); if(scene.fog) scene.fog.density=.03; if(W.amb) W.amb.intensity=.5; if(W.hemi) W.hemi.intensity=.5;
+    renderer.setRenderTarget(rt); renderer.render(scene,cam); renderer.setRenderTarget(null);
+    if(sp) W.sky.position.copy(sp); if(scene.fog) scene.fog.density=fd; if(W.amb) W.amb.intensity=ai; if(W.hemi) W.hemi.intensity=hi;
+    WIN3D.forEach(function(e){ if(e.bg){ e.bg.material.map=rt.texture; e.bg.material.needsUpdate=true; } }); W.patioRT=rt; }catch(e){} }
 function makeGhost(){
   var g=new THREE.Group(), robeG=new THREE.CylinderGeometry(.17,.46,1.55,18,8,true), pos=robeG.attributes.position;
   for(var i=0;i<pos.count;i++){ var y=pos.getY(i); if(y<-.6){ pos.setY(i,y-Math.random()*.12); } pos.setX(i,pos.getX(i)*(1+(Math.random()-.5)*.12)); pos.setZ(i,pos.getZ(i)*(1+(Math.random()-.5)*.12)); }
@@ -1132,6 +1151,11 @@ function buildExpansion(fakeWin){
   var ramp=box(.7,.05,3.2,slM,0,1,0,{parent:sl,cast:true}); ramp.rotation.x=.6; box(.7,.06,.6,slM,0,1.9,-1.6,{parent:sl}); [-.35,.35].forEach(function(lx){ cyl(.04,.04,1.9,swM,lx,.95,-1.85,{parent:sl}); }); colliders.push({x0:55.6,x1:56.4,z0:24.2,z1:27.6});
   var hop=plane(1.4,5,new THREE.MeshBasicMaterial({map:ct(128,460,function(x,w,h){ x.clearRect(0,0,w,h); x.strokeStyle='rgba(235,235,225,.75)'; x.lineWidth=5; x.fillStyle='rgba(235,235,225,.75)'; x.font='bold 30px sans-serif'; x.textAlign='center'; var cells=[[0,1],[0,2],[1,1],[0,3],[1,3],[0,5]]; var y=420; [1,2,3,4,5,6,7,8].forEach(function(n,i){ var two=(i===3||i===4||i===6); }); for(var i=0;i<8;i++){ x.strokeRect(24,h-60-i*52,80,50); x.fillText(String(i+1),64,h-25-i*52); } x.beginPath(); x.arc(64,24,30,0,PI*2); x.stroke(); x.fillText('CIELO',64,34); }),transparent:true,depthWrite:false}),24,.02,19,0,-PI/2);
   makeBust(13,23); colliders.push({x0:12.55,x1:13.45,z0:22.55,z1:23.45});
+  /* the courtyard is closed by a stone wall with iron railings between the gallery columns; some bays stay open as gates */
+  W.fence=[]; var gates={S6:1,S18:1,S30:1,S42:1,S58:1,W22:1,E22:1}, sEdges=[-2], gEdges=[14,18,22,26,30];
+  for(var se=2;se<=66;se+=4) sEdges.push(se); sEdges.push(68);
+  for(var fi=0;fi<sEdges.length-1;fi++) if(!gates['S'+sEdges[fi]]) W.fence.push({ax:'x',line:30,a:sEdges[fi],b:sEdges[fi+1]});
+  for(var gi=0;gi<gEdges.length-1;gi++){ if(!gates['W'+gEdges[gi]]) W.fence.push({ax:'z',line:-2,a:gEdges[gi],b:gEdges[gi+1]}); if(!gates['E'+gEdges[gi]]) W.fence.push({ax:'z',line:68,a:gEdges[gi],b:gEdges[gi+1]}); }
   /* ---- SOUTH WING ROOMS (z 34..42) ---- */
   var white=M({color:0xd8d8d0,roughness:.45,metalness:.1}), steel=M({color:0x9a9a9a,metalness:.8,roughness:.3}), wood2=M({color:0x5a4030,roughness:.6});
   W.mirrors=W.mirrors||[];
@@ -1349,7 +1373,7 @@ function buildWorld(){
   $('view').appendChild(renderer.domElement);
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x000000); scene.fog=new THREE.FogExp2(0x020203,.075);
   camera=new THREE.PerspectiveCamera(72,1,.05,LOWQ?60:150); camera.rotation.order='YXZ'; scene.add(camera);
-  scene.add(new THREE.AmbientLight(0x3a4458,.12)); scene.add(new THREE.HemisphereLight(0x40485a,0x0a0908,.14));
+  W.amb=new THREE.AmbientLight(0x3a4458,.12); scene.add(W.amb); W.hemi=new THREE.HemisphereLight(0x40485a,0x0a0908,.14); scene.add(W.hemi);
   flash=new THREE.SpotLight(0xfff0d8,4.6,20,.5,.6,1.6); flash.position.set(.12,-.08,0); flash.castShadow=!LOWQ; var sm=TOUCH?512:1024; flash.shadow.mapSize.set(sm,sm); flash.shadow.bias=-.0015; flash.shadow.camera.near=.1; flash.shadow.camera.far=20;
   camera.add(flash); var tgt=new THREE.Object3D(); tgt.position.set(.05,-.05,-1); camera.add(tgt); flash.target=tgt;
   flashFill=new THREE.PointLight(0xffe8c8,.35,3.5,2); if(!LOWQ) camera.add(flashFill);
@@ -1406,8 +1430,8 @@ function buildWorld(){
   W.notebook=box(.24,.02,.32,M({map:texPaper(['¿qué es?','...'],'600 34px Caveat, cursive')}),7.4,.75,5.6,{}); W.notebook.rotation.y=PI-.2; tag(W.notebook,'cuaderno');
   W.map=plane(1.1,1.4,M({map:texMap()}),2.11,1.6,6,PI/2); tag(W.map,'mapa');
   W.glass=plane(2,1.2,M({color:0x223344,transparent:true,opacity:.06,roughness:.05,metalness:.3}),9.88,1.6,6,-PI/2); tag(W.glass,'ventana');
-  var awg=new THREE.Group(); awg.position.set(9.9,1.6,6); awg.rotation.y=-PI/2; scene.add(awg); WIN3D.push({g:awg,w:2,h:1.2,frames:[]});
-  plane(4,3,new THREE.MeshBasicMaterial({map:texSky(),fog:false}),10.6,1.6,6,-PI/2);
+  var awg=new THREE.Group(); awg.position.set(9.9,1.6,6); awg.rotation.y=-PI/2; scene.add(awg);
+  WIN3D.push({g:awg,w:2,h:1.2,frames:[],bg:plane(4,3,new THREE.MeshBasicMaterial({map:texSky(),fog:false}),10.6,1.6,6,-PI/2)});
   var tipped=box(.4,.03,.38,M({color:0x6b5038}),3.2,.2,8.8,{cast:true}); tipped.rotation.z=1.2;
   addSpark('pizarra',7.4,1.9,9.8); addSpark('mapa',2.2,1.9,6.3); addSpark('cuaderno',7.4,.82,5.6); addSpark('d_bib',15.5,1.1,-1.88);
 
@@ -1571,11 +1595,11 @@ function buildWorld(){
   /* windows (some real, most painted on the wall) where a face can show up */
   W.wins=[]; var skyT=texSky();
   function fakeWin(x,y,z,ry,w,h){ var g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; scene.add(g);
-    plane(w,h,new THREE.MeshBasicMaterial({map:skyT}),0,0,0,0,0,g);
+    var bg=plane(w,h,new THREE.MeshBasicMaterial({map:skyT}),0,0,0,0,0,g), onYard=x>-2.3&&x<68.3&&z>13.8&&z<30.3;
     var fp=plane(w*.55,h*.75,new THREE.MeshBasicMaterial({map:faceTex[0],transparent:true}),0,-h*.04,.01,0,0,g); fp.visible=false;
     plane(w,h,M({color:0x223344,transparent:true,opacity:.25,roughness:.05,metalness:.3}),0,0,.02,0,0,g);
     var fr=[box(w+.1,.07,.06,edgeMat,0,h/2,.03,{parent:g}), box(w+.1,.07,.06,edgeMat,0,-h/2,.03,{parent:g}), box(.07,h,.06,edgeMat,-w/2,0,.03,{parent:g}), box(.07,h,.06,edgeMat,w/2,0,.03,{parent:g}), box(.05,h,.05,edgeMat,0,0,.03,{parent:g})];
-    WIN3D.push({g:g,w:w,h:h,frames:fr}); if(WINM) placeWin(WIN3D[WIN3D.length-1]);
+    WIN3D.push({g:g,w:w,h:h,frames:fr,bg:onYard?null:bg}); if(WINM) placeWin(WIN3D[WIN3D.length-1]);
     W.wins.push({x:x,y:y,z:z,face:fp,ry:ry,w:w,h:h}); }
   var aulaFace=plane(1.1,1.4,new THREE.MeshBasicMaterial({map:faceTex[1],transparent:true}),9.97,1.55,6,-PI/2); aulaFace.visible=false; W.wins.push({x:9.95,y:1.6,z:6,face:aulaFace,ry:-PI/2,w:1.1,h:1.4,cy:1.55,cx:9.97});
   fakeWin(27.88,1.7,5,-PI/2,1.4,1.1); fakeWin(38.12,1.7,6.5,PI/2,1.4,1.1); fakeWin(54.88,1.7,-8.6,-PI/2,1.2,1); fakeWin(67.88,3.3,11.5,-PI/2,2,1.1); fakeWin(69.88,1.7,-4.6,-PI/2,1.2,1); fakeWin(35.5,1.8,-1.89,0,1.2,.9); fakeWin(59.5,1.8,1.89,PI,1.2,.9);
@@ -1596,7 +1620,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }

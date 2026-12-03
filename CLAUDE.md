@@ -11,7 +11,7 @@
 - `herramientas/construir.py` inserta sonidos, animaciones, modelos (base64) y el banco de preguntas en la plantilla
   (marcas `/*ASSETS*/` y `/*BANCO*/`) y genera `index.html` (web/celular), `Cirius_School.html` (PC) y `salida/escuela.html` (artefacto).
 - Después de cualquier cambio en `fuente/`, corré `python3 herramientas/construir.py` y subí también `index.html` y `Cirius_School.html`.
-- El juego tiene que quedar por debajo de 16 MB (límite del artefacto de claude.ai). Hoy pesa ~10,8 MB: antes de agregar modelos, achicalos
+- El juego tiene que quedar por debajo de 16 MB (límite del artefacto de claude.ai). Hoy pesa ~11,3 MB: antes de agregar modelos, achicalos
   (gltf-transform: weld, simplify, resize de texturas, quantize) o separá los modelos en archivos aparte.
 
 ## Detalles técnicos que costó descubrir
