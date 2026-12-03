@@ -23,7 +23,10 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .screen h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05}
 .screen h1 span{color:var(--blood);display:block}
 /* main menu: a photo of a wrecked school corridor behind the title */
-#start.bgon{position:relative;padding-top:max(60vh,260px)}
+#start.bgon{position:relative;padding-top:max(3vh,14px)}
+#start.bgon h1{order:-1;width:100vw;max-width:none;margin-left:calc(50% - 50vw);font-size:max(7.4vw,2.5rem);line-height:1.05}
+#start.bgon h1+*,#start.bgon .eyebrow:first-child{margin-top:0}
+#start.bgon>.eyebrow:first-child{margin-top:max(46vh,170px)}
 #start.bgon::before{content:'';position:absolute;top:0;left:50%;width:100vw;height:max(100vh,420px);transform:translateX(-50%);z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 45%,rgba(5,6,7,.75) 72%,#08090a 100%),var(--menubg) center 45%/cover no-repeat #000;animation:menuFlick 7s infinite}
 #start.bgon h1{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 2px #000}
 #start.bgon h1 span{text-shadow:0 0 22px rgba(200,20,30,.55),0 2px 10px #000}
