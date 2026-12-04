@@ -23,7 +23,8 @@ Antes de empezar se elige:
 |---|---|---|
 | Caminar | W A S D o flechas | joystick de abajo a la izquierda |
 | Mirar | mover el mouse | deslizar el dedo |
-| Correr | SHIFT | botón CORRER |
+| Correr | SHIFT (en la persecución final corrés solo) | botón CORRER |
+| Saltar (persecución final) | barra espaciadora | botón SALTAR |
 | Revisar / esconderse | clic | botón Revisar |
 | Spray espanta-zombis | F | botón SPRAY |
 | Linterna | L | botón Linterna |

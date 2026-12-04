@@ -301,7 +301,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   </div>
   <dl class="how" id="howTouch" hidden>
     <dt>Caminar</dt><dd>joystick de abajo a la izquierda</dd>
-    <dt>Correr</dt><dd>mantené apretado el botón CORRER</dd>
+    <dt>Correr</dt><dd>mantené apretado el botón CORRER (al final corrés solo)</dd>
+    <dt>Saltar</dt><dd>al final, el mismo botón dice SALTAR: tocalo para saltar los muebles</dd>
     <dt>Spray</dt><dd>apuntale a la zombi y tocá el botón SPRAY</dd>
     <dt>Linterna</dt><dd>botón Linterna, arriba, para prenderla o apagarla</dd>
     <dt>Esconderse</dt><dd>apuntá a un casillero y tocá Revisar (otra vez para salir)</dd>
@@ -310,7 +311,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   </dl>
   <dl class="how" id="howKeys">
     <dt>Caminar</dt><dd>W A S D o las flechas</dd>
-    <dt>Correr</dt><dd>mantené apretada la tecla SHIFT mientras caminás (al final la vas a necesitar)</dd>
+    <dt>Correr</dt><dd>mantené apretada la tecla SHIFT mientras caminás (al final corrés solo)</dd>
+    <dt>Saltar</dt><dd>barra espaciadora, al final, para saltar los muebles</dd>
     <dt>Spray</dt><dd>apuntale a la zombi con el punto del centro y apretá F</dd>
     <dt>Linterna</dt><dd>tecla L para prenderla o apagarla (así ahorrás batería)</dd>
     <dt>Esconderse</dt><dd>apuntá a un casillero y hacé clic (otro clic para salir)</dd>
@@ -359,9 +361,9 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   <button class="runb" id="runBtn" hidden>CORRER</button>
   <button class="sprayb" id="sprayBig" hidden>SPRAY</button>
   <div class="rotate" id="rotate" hidden><b>Girá el celular</b><span>La Cirius School se juega con el celular acostado (horizontal).</span></div>
-  <div class="keys" id="keys">W A S D caminar · SHIFT correr · mouse mirar · clic revisar · F spray · L linterna · M mapa · Esc libera el mouse</div>
+  <div class="keys" id="keys">W A S D caminar · SHIFT correr (al final corrés solo; espacio salta) · mouse mirar · clic revisar · F spray · L linterna · M mapa · Esc libera el mouse</div>
   <div class="runTitle" id="runTitle" hidden><b>¡CORRE!</b><span id="runSub">Mantené apretado SHIFT para correr</span></div>
-  <div class="chaseOver" id="chaseOver" hidden><h2>¡Te alcanzó!</h2><p>Mantené apretado SHIFT (o el botón CORRER) todo el tiempo y esquivá las mesas y las sillas.</p><button class="btn" id="chaseAgain">Correr de nuevo</button></div>
+  <div class="chaseOver" id="chaseOver" hidden><h2>¡Te alcanzó!</h2><p>Corrés solo: esquivá las mesas y las sillas o saltalas con la barra espaciadora (o el botón SALTAR).</p><button class="btn" id="chaseAgain">Correr de nuevo</button></div>
   <div class="mapov" id="mapov" hidden><canvas id="mapc" width="1200" height="760"></canvas><p>Plano de la Cirius School · el punto rojo sos vos</p><button class="mapClose" id="mapClose" type="button">✕ Volver al juego</button></div>
   <div class="fade" id="fade"></div>
 </section>
@@ -1897,7 +1899,7 @@ function buildWorld(){
     else if(kind===4){ var bk=box(.45,2,L,shelfM,cx,.3,zc,{cast:true}); bk.rotation.z=1.35; bk.position.y=.32; for(var bb=0;bb<5;bb++) box(.2,.05,.25,pick([tbl,boxM,cartM]),cx+.6+Math.random()*.5,.03,z0+Math.random()*L,{ry:Math.random()*6}); }
     else if(kind===5){ for(var cb2=0;cb2<4;cb2++){ var bs=.45+Math.random()*.25; box(bs,bs,bs,boxM,cx+(Math.random()-.5)*.4,bs/2+(cb2>2?.5:0),z0+.35+Math.random()*(L-.7),{ry:Math.random(),cast:true}); } }
     else { var ct2=new THREE.Group(); ct2.position.set(cx,0,zc); scene.add(ct2); box(.7,.08,Math.min(L,1.3),cartM,0,.55,0,{parent:ct2,cast:true}); box(.7,.08,Math.min(L,1.3),cartM,0,.15,0,{parent:ct2}); cyl(.15,.13,.35,M({color:0x2a6a3a}),0,.78,.2,{parent:ct2}); ct2.rotation.y=(Math.random()-.5)*.3; if(L>1.5) chair(cx,zc+L/2-.3,Math.random()*6); }
-    colliders.push({x0:cx-.48,x1:cx+.48,z0:z0,z1:z1}); }
+    colliders.push({x0:cx-.48,x1:cx+.48,z0:z0,z1:z1,low:true}); }
   for(var cx=108,ci=0;cx<214;cx+=3.4+Math.random()*1.3,ci++){ if(nearFall(cx)) continue; var pat=ci%5;
     if(pat===0||pat===3) block(cx,-2.45,.15); else if(pat===1||pat===4) block(cx,-.15,2.45); else block(cx,-.85,.85); }
   /* slippery or littered spots slow you down */
@@ -1908,7 +1910,7 @@ function buildWorld(){
     W.slows.push({x0:x-1.2,x1:x+1.2,z0:z-1.05,z1:z+1.05,wet:wet}); });
   /* tall lockers that fall across half the hallway when you run past */
   FALLX.forEach(function(fx,i){ var sd=i%2?1:-1, g=new THREE.Group(); g.position.set(fx,0,sd*2.27); scene.add(g); var lm=box(.62,1.9,.45,lk,0,.95,0,{parent:g,cast:true}); lm.position.z=-sd*.0;
-    W.falls.push({g:g,x:fx,sd:sd,t:-1,col:{x0:fx-.36,x1:fx+.36,z0:sd>0?.3:-2.5,z1:sd>0?2.5:-.3}}); });
+    W.falls.push({g:g,x:fx,sd:sd,t:-1,col:{x0:fx-.36,x1:fx+.36,z0:sd>0?.3:-2.5,z1:sd>0?2.5:-.3,low:true}}); });
 
   /* walls of the chase hallway: clocks, blackboards, posters, lockers, extinguishers; junk on the floor */
   var clkT=[texClock(11,58),texClock(3,33),texClock(12,0)].map(function(t){ return M({map:t,roughness:.5}); }), frameM=M({color:0x3a2a1a,roughness:.7});
@@ -1996,7 +1998,7 @@ var zone='aula';
 /* ======================= INPUT ======================= */
 var keys={}, joy={x:0,y:0,id:null}, look=null, view=$('view');
 window.addEventListener('keydown',function(e){ if(!S.running) return; if(document.activeElement&&document.activeElement.tagName==='INPUT') return;
-  keys[e.key.toLowerCase()]=true; if(e.key==='e'||e.key==='E'||e.key===' '){ e.preventDefault(); doInteract(); } if(e.key==='f'||e.key==='F') useSpray(); if(e.key==='m'||e.key==='M') toggleMap(); if(e.key==='l'||e.key==='L') toggleLamp(); if(e.key.indexOf('Arrow')===0) e.preventDefault(); });
+  keys[e.key.toLowerCase()]=true; if(e.key===' '&&(S.chase||finalRun)){ e.preventDefault(); jump(); } else if(e.key==='e'||e.key==='E'||e.key===' '){ e.preventDefault(); doInteract(); } if(e.key==='f'||e.key==='F') useSpray(); if(e.key==='m'||e.key==='M') toggleMap(); if(e.key==='l'||e.key==='L') toggleLamp(); if(e.key.indexOf('Arrow')===0) e.preventDefault(); });
 window.addEventListener('keyup',function(e){ keys[e.key.toLowerCase()]=false; });
 window.addEventListener('blur',function(){ keys={}; });
 function locked(){ return document.pointerLockElement===view; }
@@ -2031,8 +2033,10 @@ function update(dt,time){
   var canMove=!busy&&$('modal').hidden, fw=0, st=0;
   if(canMove&&!S.hidden&&!cineOn){ fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y; st=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x; }
   var mag=Math.hypot(fw,st); if(mag>1){ fw/=mag; st/=mag; mag=1; }
-  var running=(keys.shift||runHeld)&&mag>.1, slowF=slowAt(), sp=(running?4.9:2.4)*slowF, sy=Math.sin(S.yaw), cy=Math.cos(S.yaw);
+  var autoRun=!!(S.chase||finalRun), running=(keys.shift||runHeld||autoRun)&&mag>.1, slowF=(S.py||0)>.05?1:slowAt(), sp=(running?4.9:2.4)*slowF, sy=Math.sin(S.yaw), cy=Math.cos(S.yaw);
   var tf=running?80:(window.innerWidth<window.innerHeight?82:72); if(Math.abs(camera.fov-tf)>.1){ camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
+  if((S.py||0)>0||(S.vy||0)>0){ S.vy-=20*dt; S.py=(S.py||0)+S.vy*dt; if(S.py<=0){ S.py=0; S.vy=0; if(snd.thud) snd.thud(.25); } }
+  var rbl=autoRun?'SALTAR':'CORRER'; if(runBtnEl&&runBtnEl.textContent!==rbl) runBtnEl.textContent=rbl;
   S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn&&!W.peek) collide();
   /* time spent walking or running along the main corridor: at 10 s the Girl Scout screams and comes */
   if(zone!=='pasillo'||S.chase) S.corrMove=0; else if(mag>.1&&!S.hidden&&!busy&&!cineOn&&!hunt&&$('modal').hidden) S.corrMove=(S.corrMove||0)+dt;
@@ -2041,7 +2045,7 @@ function update(dt,time){
   if(S.rs&&zone===S.rs.room&&!S.rs.closed&&!S.cleared[S.rs.room]&&!cineOn){ var dpi=doorIn(S.rs.room,.2); if(Math.hypot(S.px-dpi.x,S.pz-dpi.z)>1.7){ S.rs.closed=true; slamDoor(S.rs.room); say('¡La puerta se cerró detrás tuyo! Resolvé los 3 acertijos para ganar el spray. Cuidado: cada error trae a la zombi más cerca.'); } }
   if(mag>.1){ bobT+=dt*mag*(running?14:9); stepT-=dt*mag; if(stepT<=0){ snd.step(running?.18:.1); stepT=running?.3:.46; } }
   var bob=Math.sin(bobT)*.035*Math.min(1,mag*2), sx=0, syk=0; if(shakeT>0){ shakeT-=dt; sx=(Math.random()-.5)*.09; syk=(Math.random()-.5)*.09; }
-  camera.position.set(S.px+sx,1.6+bob+syk,S.pz); camera.rotation.y=S.yaw+Math.sin(bobT*.5)*.004; camera.rotation.x=S.pitch; camera.rotation.z=Math.sin(bobT*.5)*.006;
+  camera.position.set(S.px+sx,1.6+bob+syk+(S.py||0),S.pz); camera.rotation.y=S.yaw+Math.sin(bobT*.5)*.004; camera.rotation.x=S.pitch; camera.rotation.z=Math.sin(bobT*.5)*.006;
   var bf=!S.lampOn?0:(S.bat<=0?(Math.random()<.08?.35:.06):(.5+.5*Math.min(1,S.bat/60))*((S.bat<20&&Math.random()<.06)?.25:1));
   var fl=lightsOff?0:(4.6+flashBoost+(Math.random()<.012?-3:0)+Math.sin(time*13)*.1)*bf; flash.intensity=Math.max(0,fl); flashFill.intensity=lightsOff?0:.35*bf;
   if(flashBoost>0) flashBoost=Math.max(0,flashBoost-dt*4);
@@ -2129,7 +2133,7 @@ function update(dt,time){
   $('cross').classList.toggle('on',!!target); $('prompt').textContent=S.hidden?(TOUCH?'':'Clic para salir del casillero'):(target?(TOUCH?'':'Revisar: ')+ITEMS[target].title:''); $('act').hidden=!(TOUCH&&canMove&&(target||S.hidden)); $('act').textContent=S.hidden?'Salir':'Revisar';
   var z=zoneAt(S.px,S.pz); if(z!==zone){ var prev=zone; zone=z; $('place').textContent=ZN[z]; enterZone(z,prev); }
 }
-function collide(){ var r=.28; for(var it=0;it<2;it++){ for(var i=0;i<colliders.length;i++){ var c=colliders[i], nx=Math.max(c.x0,Math.min(S.px,c.x1)), nz=Math.max(c.z0,Math.min(S.pz,c.z1)), dx=S.px-nx, dz=S.pz-nz, d2=dx*dx+dz*dz;
+function collide(){ var r=.28, air=(S.py||0)>.3; for(var it=0;it<2;it++){ for(var i=0;i<colliders.length;i++){ var c=colliders[i]; if(air&&c.low) continue; var nx=Math.max(c.x0,Math.min(S.px,c.x1)), nz=Math.max(c.z0,Math.min(S.pz,c.z1)), dx=S.px-nx, dz=S.pz-nz, d2=dx*dx+dz*dz;
   if(d2<r*r){ if(d2<1e-8){ var l=S.px-c.x0, rr=c.x1-S.px, t=S.pz-c.z0, b=c.z1-S.pz, m=Math.min(l,rr,t,b); if(m===l) S.px=c.x0-r; else if(m===rr) S.px=c.x1+r; else if(m===t) S.pz=c.z0-r; else S.pz=c.z1+r; } else { var d=Math.sqrt(d2); S.px=nx+dx/d*r; S.pz=nz+dz/d*r; } } } } }
 
 /* ======================= SCARES ======================= */
@@ -2159,8 +2163,10 @@ function zombieAttack(cb,clip){ busy=true; zs=null; if(clip!=='bite'){ lightsOff
     setTimeout(function(){ zHide(); busy=false; if(cb) cb(); },1300); },clip==='bite'?60:900); }
 function clockStops(){ W.clock.material.map=texClock(S.G.clock.h,S.G.clock.m); W.clock.material.needsUpdate=true; S.G.items.reloj=ITEMS.reloj=S.G.relojStop; delete S.seen.reloj; addSpark('reloj',6,2.62,9.8); placeSparks();
   setTimeout(function(){ snd.thud(.5); whisper('tic… tac… … …'); },1200); }
-var chase=null, runHeld=false;
-function showRunTitle(){ var t=$('runTitle'); $('runSub').textContent=TOUCH?'Mantené apretado el botón CORRER':'Mantené apretada la tecla SHIFT para correr'; t.hidden=false; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); setTimeout(function(){ t.hidden=true; t.classList.remove('on'); },4600); }
+var chase=null, runHeld=false, runBtnEl=null;
+/* in the chase and the final run you run on your own and can jump over low furniture */
+function jump(){ if(!(S.chase||finalRun)||busy||cineOn||(S.py||0)>.02) return; S.vy=6.3; S.py=.001; }
+function showRunTitle(){ var t=$('runTitle'); $('runSub').textContent=TOUCH?'Corrés solo. Tocá SALTAR para saltar los muebles':'Corrés solo. Barra espaciadora para saltar los muebles'; t.hidden=false; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); setTimeout(function(){ t.hidden=true; t.classList.remove('on'); },4600); }
 function slowAt(){ if(zone!=='escape'||!W.slows) return 1; for(var i=0;i<W.slows.length;i++){ var q=W.slows[i]; if(S.px>q.x0&&S.px<q.x1&&S.pz>q.z0&&S.pz<q.z1){ if(!S.flags.slowSeen){ S.flags.slowSeen=true; say(q.wet?'¡El piso está mojado y resbala! Esquivá los charcos.':'¡Escombros! Te frenan: esquivalos.'); } return q.wet?.55:.62; } } return 1; }
 function resetFalls(){ if(!W.falls) return; W.falls.forEach(function(f){ f.t=-1; f.g.rotation.x=0; var i=colliders.indexOf(f.col); if(i>=0) colliders.splice(i,1); }); }
 function updFalls(dt){ if(!W.falls) return; W.falls.forEach(function(f){ if(f.t<0){ if(chase&&chase.on&&S.px>f.x-6.5&&S.px<f.x-1){ f.t=0; colliders.push(f.col); snd.creak(); } return; }
@@ -2168,7 +2174,7 @@ function updFalls(dt){ if(!W.falls) return; W.falls.forEach(function(f){ if(f.t<
 function startChase(retry){
   musicStart(2);
   if(!zombie){ $('fade').classList.remove('on'); busy=false; win(); return; }
-  S.chase=true; busy=true; chase={on:false,t:0,g:1.5,base:S.mode==='fuerte'?4.05:3.6}; resetFalls(); $('chaseOver').hidden=true; $('modal').hidden=true; $('notes').hidden=true;
+  S.py=0; S.vy=0; S.chase=true; busy=true; chase={on:false,t:0,g:1.5,base:S.mode==='fuerte'?4.05:3.6}; resetFalls(); $('chaseOver').hidden=true; $('modal').hidden=true; $('notes').hidden=true;
   zs=null; ZC=null; hunt=null; finalRun=null; hideCountdown(); runner=null; behind=null; glimpse=null; gymWatch=null; ghost.visible=false; keys={};
   S.px=104.6; S.pz=0; S.yaw=PI/2; S.pitch=0; zone='escape'; $('place').textContent=ZN.escape; $('fade').classList.remove('on');
   if(GIANT&&GIANT.ready){ S.giant=true; S.px=105.8; var wait;
@@ -2187,7 +2193,7 @@ function caught(){ if(chaser()===GIANT){ giantCatch(); return; } chase.on=false;
 function escaped(){ chase.on=false; busy=true; $('hurt').classList.remove('on'); var f=$('fade'); f.classList.add('white'); f.textContent='¡Saliste!'; f.classList.add('on'); snd.chime();
   setTimeout(function(){ zHide(); zombie.dead=false; if(GIANT) GIANT.root.visible=false; S.chase=false; busy=false; f.classList.remove('on'); setTimeout(function(){ f.classList.remove('white'); f.textContent=''; },900); win(); },1800); }
 $('chaseAgain').addEventListener('click',function(){ $('chaseOver').hidden=true; lockMouse(); startChase(true); });
-(function(){ var rb=$('runBtn'); function on(e){ e.preventDefault(); runHeld=true; rb.classList.add('on'); initAudio(); } function off(){ runHeld=false; rb.classList.remove('on'); }
+(function(){ var rb=$('runBtn'); runBtnEl=rb; function on(e){ e.preventDefault(); if(S.chase||finalRun){ jump(); rb.classList.add('on'); initAudio(); return; } runHeld=true; rb.classList.add('on'); initAudio(); } function off(){ runHeld=false; rb.classList.remove('on'); }
   rb.addEventListener('pointerdown',on); rb.addEventListener('pointerup',off); rb.addEventListener('pointercancel',off); rb.addEventListener('pointerleave',off); })();
 /* ======================= LIVES · ROOM GUARD · SPRAY · LOCKERS · FINAL RUN ======================= */
 var ROOMDOOR={aula:[6,1],bib:[15,-1],lab:[24,1],enf:[33,-1],mus:[51,-1],com:[42,1],gim:[62,1],dir:[66,-1]};
@@ -2251,7 +2257,7 @@ function brainScene(cb,ch){ ch=ch||zombie; var f=$('fade'); f.textContent=''; f.
 function afterLifeLost(kind){
   if(kind==='room'&&S.rs){ resetRoom(S.rs.room); say('Perdiste una vida. Empezás este cuarto de nuevo, con preguntas nuevas.'); busy=false; lockMouse(); return; }
   if(kind==='hunt'){ say('Perdiste una vida. Cuando escuches el grito, ¡escondete en un casillero!'); busy=false; lockMouse(); return; }
-  if(kind==='final'){ S.px=6; S.pz=5; S.yaw=0; zone='aula'; $('place').textContent=ZN.aula; S.flags.finalArmed=true; say('Perdiste una vida. Probá de nuevo: salí del aula y corré a la salida con SHIFT.'); busy=false; lockMouse(); return; }
+  if(kind==='final'){ S.px=6; S.pz=5; S.yaw=0; zone='aula'; $('place').textContent=ZN.aula; S.flags.finalArmed=true; say('Perdiste una vida. Probá de nuevo: salí del aula y corré a la salida.'); busy=false; lockMouse(); return; }
   if(kind==='chase'){ busy=false; startChase(true); return; }
   if(kind==='teacher'){ tchReset(true); say('Perdiste una vida. La maestra volvió a su ronda. Si te ve: ¡corré con SHIFT o escondete en un casillero!'); busy=false; lockMouse(); return; }
   busy=false; }
@@ -2327,7 +2333,7 @@ function windowScare(wn){ var pan=Math.max(-1,Math.min(1,sideOf(wn.x,wn.z)*.7));
 function mirrorScare(mr){ mr=mr||W.mirrors[0]; var pan=Math.max(-1,Math.min(1,sideOf(mr.x,mr.z)*.7)); snd.scream(1.05); play('grito',1,pan); vibrate(); flashBoost=1.2; mirrorCd=25; glassWraith(mr,S.mode==='fuerte'?1300:900); }
 function startFinal(){ musicStart(1); S.flags.finalArmed=false; hunt=null; finalRun={t:20}; var sx=Math.max(.8,S.px-4.5); zShow(sx,0,'run'); zombie.cur.timeScale=.7; snd.growl(-.6); snd.scream(.9);
   ZC={mode:'final',follow:true,speed:3.4,catchDist:1.2,onCatch:function(){ finalRun=null; attackAndLoseLife('final'); }};
-  var t=$('runTitle'); $('runSub').textContent=TOUCH?'Tenés 20 segundos. Mantené apretado CORRER':'Tenés 20 segundos. Mantené apretada SHIFT para correr'; t.hidden=false; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); setTimeout(function(){ t.hidden=true; t.classList.remove('on'); },4600);
+  var t=$('runTitle'); $('runSub').textContent=TOUCH?'Tenés 20 segundos. ¡Corrés solo, andá a la salida!':'Tenés 20 segundos. ¡Corrés solo, andá a la salida!'; t.hidden=false; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); setTimeout(function(){ t.hidden=true; t.classList.remove('on'); },4600);
   showCountdown('¡Corré a la SALIDA y poné el código!',20); say('¡La zombi viene caminando detrás tuyo! Corré hasta la puerta verde del fondo y poné la hora del reloj.'); }
 /* ---------- the zombie teacher (patrol, sight, chase) ---------- */
 var TCH=null, STA=null, tch={mode:'patrol',wp:1,dir:1,lost:0,cd:0,los:0,vis:false,h:0,g:0}, sta={cd:2,on:false,chk:0,watched:false,los:false,away:0,scr:0};
