@@ -1248,7 +1248,7 @@ function loadBoard(){ if(!window.BGLB||!THREE.GLTFLoader||!W.board) return; try{
     m.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; } }); var bb=new THREE.Box3().setFromObject(m), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), s=3.4/sz.z;
     var h=new THREE.Group(), inner=new THREE.Group(); inner.add(m); m.position.set(-c.x,-c.y,-c.z); h.add(inner); h.scale.setScalar(s); h.rotation.y=BOARDROT; h.position.set(6,1.6,9.895-sz.x*s/2); scene.add(h); W.boardModel=h;
     if(W.boardFrame) W.boardFrame.visible=false; BOARDCLEAR=true; W.board.position.z=9.895-sz.x*s-.006; W.board.material.transparent=true; W.board.material.map=S&&S.flags&&S.flags.aulaReturn?texBoard('NO TE VAYAS'):texBoard(); W.board.material.needsUpdate=true; },function(){}); }catch(e){} }
-var BOARDROT=PI/2;
+var BOARDROT=-PI/2;
 /* the courtyard wall with railings (stone base, iron bars) */
 function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
     gl.scene.traverse(function(o){ if(o.isMesh&&o.name==='panel') panel=o; }); if(!panel) return;
