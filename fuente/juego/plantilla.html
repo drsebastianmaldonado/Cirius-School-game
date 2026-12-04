@@ -962,6 +962,20 @@ function loadBoard(){ if(!window.BGLB||!THREE.GLTFLoader||!W.board) return; try{
     var h=new THREE.Group(), inner=new THREE.Group(); inner.add(m); m.position.set(-c.x,-c.y,-c.z); h.add(inner); h.scale.setScalar(s); h.rotation.y=BOARDROT; h.position.set(6,1.6,9.895-sz.x*s/2); scene.add(h); W.boardModel=h;
     if(W.boardFrame) W.boardFrame.visible=false; BOARDCLEAR=true; W.board.position.z=9.895-sz.x*s-.006; W.board.material.transparent=true; W.board.material.map=S&&S.flags&&S.flags.aulaReturn?texBoard('NO TE VAYAS'):texBoard(); W.board.material.needsUpdate=true; },function(){}); }catch(e){} }
 var BOARDROT=-PI/2;
+/* old computers of the computer room: the model sits on each seat; the keyboard keeps an invisible touch box */
+var PCS=.0022, PCSCR=[60*PCS,150*PCS,-(104-50)*PCS-.004];
+function loadPC(){ if(!window.PCGLB||!THREE.GLTFLoader||!W.pcSeats) return; try{ new THREE.GLTFLoader().parse(decodeB64(PCGLB),'',function(gl){ var m=gl.scene; m.updateMatrixWorld(true);
+    m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ if(mt.color) mt.color.multiplyScalar(.8); }); } });
+    var tpl=new THREE.Group(), inner=new THREE.Group(); inner.add(m); m.position.set(-60,0,-50); tpl.add(inner); tpl.scale.setScalar(PCS); tpl.rotation.y=PI;
+    W.pcSeats.forEach(function(st){ var c=tpl.clone(); if(st[3]){ st[3].add(c); } else { c.position.set(st[0],st[1],st[2]); scene.add(c); } });
+    W.pcOld.forEach(function(o){ o.visible=false; }); if(W.mon) tagAll(W.mon,'monitor');
+    if(W.kb){ var inv=new THREE.MeshBasicMaterial({visible:false}); W.kb.material=inv; W.kb.rotation.x=0; W.kb.scale.set(.44/.6,.08/.04,.28/.22); W.kb.position.set(11.3+60*PCS,.75+20*PCS,35.5-(180-50)*PCS); } },function(){}); }catch(e){} }
+/* gym: the basketball hoop on the back wall (its pole was cut off) and the ball */
+function loadHoop(){ if(!THREE.GLTFLoader) return;
+  if(window.HGLB&&W.hoopOld) try{ new THREE.GLTFLoader().parse(decodeB64(HGLB),'',function(gl){ var m=gl.scene, s=1.7; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ if(mt.color) mt.color.multiplyScalar(.85); }); } });
+    m.scale.setScalar(s); m.rotation.y=PI; m.position.set(62,2.95,13.83-.375*s); scene.add(m); W.hoopOld.forEach(function(o){ o.visible=false; }); },function(){}); }catch(e){}
+  if(window.BBGLB&&W.ball) try{ new THREE.GLTFLoader().parse(decodeB64(BBGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
+    var g=mesh.geometry.clone(); g.computeBoundingSphere(); var k=.12/g.boundingSphere.radius; g.scale(k,k,k); W.ball.geometry=g; W.ball.material=mesh.material; },function(){}); }catch(e){} }
 /* the courtyard wall with railings (stone base, iron bars) */
 function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
     gl.scene.traverse(function(o){ if(o.isMesh&&o.name==='panel') panel=o; }); if(!panel) return;
@@ -1264,7 +1278,8 @@ function buildExpansion(fakeWin){
   plane(3,1.3,M({map:texBoard('¿DÓNDE ESTÁ MARTINA?'),roughness:.95}),3,1.6,41.88,PI);
   box(1.5,.75,.7,M({color:0x4a3826,roughness:.6}),3,.375,40.6,{col:true,cast:true}); fakeWin(-1.88,1.7,38,PI/2,1.2,1);
   /* Computación: old monitors */
-  [[12.5,37],[17.5,37],[12.5,40],[17.5,40]].forEach(function(t){ box(3.6,.06,.9,wood2,t[0],.76,t[1],{col:true,cast:true}); for(var m=-1;m<=1;m++){ var mx=t[0]+m*1.15; box(.5,.42,.45,M({color:0xb8b2a0,roughness:.6}),mx,1.0,t[1]+.1,{cast:true}); var scr=plane(.4,.3,new THREE.MeshBasicMaterial({color:Math.random()<.3?0x1a5a2a:0x0a0c0a}),mx,1.02,t[1]-.13,PI); if(m===0&&t[0]===17.5&&t[1]===37){ var fp=plane(.36,.28,new THREE.MeshBasicMaterial({map:faceTex[0],transparent:true}),mx,1.02,t[1]-.135,PI); fp.visible=false; W.wins.push({x:mx,y:1.02,z:t[1]-.13,face:fp}); } } });
+  W.pcOld=[]; W.pcSeats=[];
+  [[12.5,37],[17.5,37],[12.5,40],[17.5,40]].forEach(function(t){ box(3.6,.06,.9,wood2,t[0],.76,t[1],{col:true,cast:true}); for(var m=-1;m<=1;m++){ var mx=t[0]+m*1.15; W.pcOld.push(box(.5,.42,.45,M({color:0xb8b2a0,roughness:.6}),mx,1.0,t[1]+.1,{cast:true})); W.pcSeats.push([mx,.79,t[1],null]); var scr=plane(.33,.28,new THREE.MeshBasicMaterial({color:Math.random()<.3?0x1a5a2a:0x0a0c0a}),mx+PCSCR[0],.79+PCSCR[1],t[1]+PCSCR[2],PI); if(m===0&&t[0]===17.5&&t[1]===37){ var fp=plane(.3,.25,new THREE.MeshBasicMaterial({map:faceTex[0],transparent:true}),mx+PCSCR[0],.79+PCSCR[1],t[1]+PCSCR[2]-.005,PI); fp.visible=false; W.wins.push({x:mx+PCSCR[0],y:.79+PCSCR[1],z:t[1]+PCSCR[2],face:fp}); } } });
   /* Baños: stalls, sinks and mirrors */
   [['banoN',22,28],['banoV',30,36]].forEach(function(b){ var x0=b[1], x1=b[2];
     for(var k=0;k<3;k++){ var sx=x0+.9+k*1.5; box(.05,1.9,1.6,white,sx+.75,.95,41.2,{col:true,cast:true}); box(1.4,.08,.04,white,sx,1.9,40.4,{}); }
@@ -1279,9 +1294,9 @@ function buildExpansion(fakeWin){
   /* puzzle objects in Computación and Profesores */
   var beige=M({color:0xc8c0a8,roughness:.6});
   box(1.4,.75,.7,M({color:0x4a3826,roughness:.6}),11.3,.375,35.5,{col:true,cast:true});
-  var mon=new THREE.Group(); mon.position.set(11.3,.75,35.6); scene.add(mon); box(.55,.45,.48,beige,0,.24,0,{parent:mon,cast:true});
-  plane(.44,.32,new THREE.MeshBasicMaterial({map:ct(256,192,function(x,w,h){ x.fillStyle='#062a10'; x.fillRect(0,0,w,h); x.fillStyle='#4cff7a'; x.font='bold 22px monospace'; x.fillText('C:\\> AYUDA',14,40); x.fillText('C:\\> NO PUEDO',14,76); x.fillText('C:\\> SALIR_',14,112); for(var i=0;i<h;i+=4){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(0,i,w,2); } })}),0,.25,-.245,PI,0,mon); tagAll(mon,'monitor'); addSpark('monitor',11.3,1.3,35.3);
-  var kb=box(.6,.04,.22,M({color:0xd8d0b8,roughness:.6,emissive:0x1a1a10}),11.3,.77,35.22,{cast:true}); kb.rotation.x=.08; tag(kb,'teclado'); addSpark('teclado',11.3,1.0,35.1);
+  var mon=new THREE.Group(); mon.position.set(11.3,.75,35.5); scene.add(mon); W.pcOld.push(box(.55,.45,.48,beige,0,.24,.1,{parent:mon,cast:true})); W.pcSeats.push([0,0,0,mon]); W.mon=mon;
+  plane(.44,.32,new THREE.MeshBasicMaterial({map:ct(256,192,function(x,w,h){ x.fillStyle='#062a10'; x.fillRect(0,0,w,h); x.fillStyle='#4cff7a'; x.font='bold 22px monospace'; x.fillText('C:\\> AYUDA',14,40); x.fillText('C:\\> NO PUEDO',14,76); x.fillText('C:\\> SALIR_',14,112); for(var i=0;i<h;i+=4){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(0,i,w,2); } })}),PCSCR[0],PCSCR[1],PCSCR[2],PI,0,mon); tagAll(mon,'monitor'); addSpark('monitor',11.3,1.3,35.3);
+  var kb=box(.6,.04,.22,M({color:0xd8d0b8,roughness:.6,emissive:0x1a1a10}),11.3,.77,35.22,{cast:true}); kb.rotation.x=.08; tag(kb,'teclado'); W.kb=kb; addSpark('teclado',11.3,1.0,35.1);
   box(.5,.7,.6,M({color:0x3a3a3a,metalness:.4,roughness:.6}),19.62,.35,38.5,{col:true,cast:true}); var prn=new THREE.Group(); prn.position.set(19.62,.7,38.5); prn.rotation.y=-PI/2; scene.add(prn);
   box(.5,.22,.4,beige,0,.11,0,{parent:prn,cast:true}); box(.3,.01,.25,M({color:0xf0ece0}),0,.23,.05,{parent:prn}); tagAll(prn,'impresora'); addSpark('impresora',19.6,1.25,38.5);
   var fol=box(.32,.03,.24,M({color:0x2a4a8a,roughness:.7}),42.2,.825,38.35,{cast:true}); tag(fol,'carpeta'); addSpark('carpeta',42.2,1.05,38.35);
@@ -1614,7 +1629,7 @@ function buildWorld(){
 
   /* ---------- GIMNASIO ---------- */
   var lineM=new THREE.MeshBasicMaterial({color:0xd8d0b0}); plane(10,.06,M({color:0xe0d8c0}),62,.005,8,0,-PI/2); var ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.47,40),M({color:0xe0d8c0})); ring.rotation.x=-PI/2; ring.position.set(62,.006,8); scene.add(ring);
-  box(1.8,1.05,.05,M({color:0xe8e8e0,roughness:.4}),62,3.2,13.8,{cast:true}); var hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.015,8,24),M({color:0xd04010,metalness:.6,roughness:.4})); hoop.rotation.x=PI/2; hoop.position.set(62,2.95,13.5); scene.add(hoop);
+  W.hoopOld=[box(1.8,1.05,.05,M({color:0xe8e8e0,roughness:.4}),62,3.2,13.8,{cast:true})]; var hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.015,8,24),M({color:0xd04010,metalness:.6,roughness:.4})); hoop.rotation.x=PI/2; hoop.position.set(62,2.95,13.5); scene.add(hoop); W.hoopOld.push(hoop);
   for(var st=0;st<3;st++) box(.6,.4+st*.4,9,M({color:0x5a4030,roughness:.6}),56.4+st*.6,(.4+st*.4)/2,8.5,{col:true,cast:true});
   W.scoreB=box(.06,.8,1.4,M({map:texScore(),emissive:0x220000,emissiveIntensity:.5}),67.86,2.6,8,{cast:true}); tag(W.scoreB,'tablero');
   var vit=new THREE.Group(); vit.position.set(65,0,2.4); scene.add(vit); box(1.4,1.7,.4,M({color:0x3a2a1a,roughness:.6}),0,.85,0,{parent:vit,cast:true}); box(1.3,1.5,.02,M({color:0x88aabb,transparent:true,opacity:.2,roughness:.05}),0,.9,.21,{parent:vit});
@@ -1716,7 +1731,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }

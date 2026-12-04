@@ -30,6 +30,9 @@ MODELOS = [
     ('MDGLB', 'metaldoor.glb'),  # puerta de metal doble (la salida, lleva a la carrera)
     ('ADGLB', 'aula_door.glb'),  # puerta de las aulas
     ('BGLB', 'board.glb'),    # pizarrón del aula
+    ('PCGLB', 'computer.glb'), # computadora vieja con teclado (sala de computación)
+    ('HGLB', 'hoop.glb'),     # aro de básquet con tablero (gimnasio)
+    ('BBGLB', 'ball.glb'),    # pelota de básquet
 ]
 
 
