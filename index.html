@@ -2499,23 +2499,30 @@ function tchSpot(){ tch.mode='chase'; tch.lost=0; cPlay(TCH,'run'); var p=TCH.ro
 function tchLose(){ tch.mode='patrol'; tch.cd=4; $('hurt').classList.remove('on'); cPlay(TCH,'walk'); var p=TCH.root.position, bi=0, bd=1e9;
   TWP.forEach(function(w,i){ var dd=Math.hypot(w[0]-p.x,w[1]-p.z); if(dd<bd){ bd=dd; bi=i; } }); tch.wp=bi; if(!busy) say(S.hidden?'La maestra pasa cerca del casillero… y sigue de largo.':'La maestra te perdió de vista. Volvió a su ronda.'); }
 /* ---------- the statue zombie ---------- */
-function updStatue(dt){ if(!STA||!S.running||cineOn) return; var r=STA.root, act=zone==='hall'&&!S.chase&&!finalRun&&!cineOn;
-  if(!act){ if(r.visible) r.visible=false; sta.on=false; return; }
+/* the statue lives in the entrance hall: it walks towards you whenever your flashlight is NOT on it, and freezes while lit.
+   It never leaves the hall: if you step into a corridor it stays at the edge, waiting. */
+var HALLB=[-13.6,-.45,-7.6,7.6];
+function staLit(p,d){ return S.lampOn&&S.bat>0&&!lightsOff&&d<16&&sta.los&&lookingAt(p.x,1.1,p.z,.86); }
+function updStatue(dt){ if(!STA||!S.running||cineOn) return; var r=STA.root, inHall=zone==='hall', dead=S.chase||finalRun||cineOn;
+  if(dead){ if(r.visible) r.visible=false; sta.on=false; return; }
+  if(!inHall){ if(sta.on&&Math.hypot(r.position.x-S.px,r.position.z-S.pz)>30){ r.visible=false; sta.on=false; } return; }
   if(busy||!$('modal').hidden) return;
   if(sta.cd>0){ sta.cd-=dt; return; }
-  if(!sta.on){ var c=SSP.filter(function(q){ var dd=Math.hypot(q[0]-S.px,q[1]-S.pz); return dd>=6.5&&dd<20&&!lookingAt(q[0],1,q[1],.2); }); if(!c.length) return;
-    var q=pick(c); r.position.set(q[0],0,q[1]); r.rotation.set(0,Math.atan2(S.px-q[0],S.pz-q[1]),0); r.visible=true; sta.on=true; sta.away=0; sta.chk=0; return; }
-  var p=r.position, dx=S.px-p.x, dz=S.pz-p.z, d=Math.hypot(dx,dz)||.01;
-  sta.chk-=dt; if(sta.chk<=0){ sta.chk=.12; sta.los=canSee(p.x,1.5,p.z); sta.watched=sta.los&&lookingAt(p.x,1.1,p.z,.6);
-    if(sta.watched&&d<14&&!S.flags.staSeen){ S.flags.staSeen=true; say('¿Esa estatua de un hombre estaba ahí? Parece que solo se mueve cuando NO la mirás… No le des la espalda.'); } }
-  if(!sta.los){ sta.away+=dt; if(sta.away>8&&d>12){ r.visible=false; sta.on=false; sta.cd=6; } return; } sta.away=0;
-  if(!sta.watched&&!S.hidden){ var st=Math.min(Math.max(0,d-.6),2.2*dt); p.x+=dx/d*st; p.z+=dz/d*st; r.rotation.set(0,Math.atan2(dx,dz),0);
-    sta.scr-=dt; if(sta.scr<=0&&d<10){ sta.scr=.55; snd.thud(.12,Math.max(-1,Math.min(1,sideOf(p.x,p.z)*.8))); } }
+  if(!sta.on){ var c=SSP.filter(function(q){ var dd=Math.hypot(q[0]-S.px,q[1]-S.pz); return dd>=6.5&&!lookingAt(q[0],1,q[1],.5); }); if(!c.length) c=SSP.filter(function(q){ return Math.hypot(q[0]-S.px,q[1]-S.pz)>=6; }); if(!c.length) return;
+    var q=pick(c); r.position.set(q[0],0,q[1]); r.rotation.set(0,Math.atan2(S.px-q[0],S.pz-q[1]),0); r.visible=true; sta.on=true; sta.chk=0; sta.ph=0; return; }
+  var p=r.position, dx=S.px-p.x, dz=S.pz-p.z, d=Math.hypot(dx,dz)||.01, m=r.children[0];
+  sta.chk-=dt; if(sta.chk<=0){ sta.chk=.1; sta.los=canSee(p.x,1.5,p.z); sta.watched=staLit(p,d);
+    if(sta.watched&&!S.flags.staSeen){ S.flags.staSeen=true; say('¡Una estatua que camina! Cuando la iluminás con la linterna se queda quieta… Si la dejás de iluminar, viene hacia vos.'); } }
+  if(!sta.watched&&!S.hidden){ var st=Math.min(Math.max(0,d-.6),(S.mode==='fuerte'?2.1:1.7)*dt); p.x+=dx/d*st; p.z+=dz/d*st;
+    p.x=Math.max(HALLB[0],Math.min(HALLB[1],p.x)); p.z=Math.max(HALLB[2],Math.min(HALLB[3],p.z)); r.rotation.set(0,Math.atan2(dx,dz),0);
+    sta.ph=(sta.ph||0)+dt*7; if(m){ m.rotation.z=Math.sin(sta.ph)*.06; m.position.y=Math.abs(Math.sin(sta.ph))*.05; }
+    sta.scr-=dt; if(sta.scr<=0&&d<12){ sta.scr=.45; snd.thud(.16,Math.max(-1,Math.min(1,sideOf(p.x,p.z)*.8))); }
+    if(!S.flags.staHint&&S.flags.staSeen&&(!S.lampOn||S.bat<=0)){ S.flags.staHint=true; say('¡Sin la linterna la estatua no se detiene! Prendela y apuntale.'); } }
   if(d<1.05&&!busy&&!S.hidden) statueCatch(); }
 function statueCatch(){ busy=true; sta.on=false; var r=STA.root; S.pitch=0; var f=fwd(); r.position.set(S.px+f.x*.72,0,S.pz+f.z*.72); r.rotation.set(0,Math.atan2(-f.x,-f.z),0); r.visible=true;
   flashBoost=4; shakeT=1; snd.scream(.75); vibrate(); hurt(); $('modal').hidden=true; unlockMouse();
   setTimeout(function(){ brainScene(function(){ S.lives--; renderLives(); if(S.lives<=0){ gameOver(); return; }
-    sta.cd=20; say('Perdiste una vida. La estatua solo se mueve cuando no la mirás: ¡no le des la espalda!'); busy=false; lockMouse(); },STA); },1200); }
+    sta.cd=20; say('Perdiste una vida. La estatua solo se frena cuando la iluminás con la linterna: ¡no dejes de apuntarle!'); busy=false; lockMouse(); },STA); },1200); }
 function gameOver(){ busy=false; ZC=null; hunt=null; finalRun=null; cineOn=false; finish();
   $('endEyebrow').textContent='Fin del juego'; $('endTitle').innerHTML='Te atrapó<span>cinco veces</span>';
   $('endText').textContent='La zombi se quedó con tu cerebro. Vas a tener que empezar todo de nuevo… con acertijos distintos.';
