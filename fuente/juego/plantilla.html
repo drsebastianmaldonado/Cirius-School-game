@@ -806,10 +806,11 @@ function makeTextures(){
   TEX.books=ct(512,512,function(x,w,h){ x.fillStyle='#2a1c10'; x.fillRect(0,0,w,h); var cols=['#6b2a22','#2c4a5e','#5a5a2a','#3e2d4e','#7a5a2a','#2f4f3a','#4a3a2a','#8a7a5a'];
     for(var r=0;r<4;r++){ var y0=r*128, bx=6; while(bx<w-10){ var bw=12+Math.floor(Math.random()*16), bh=82+Math.floor(Math.random()*34); x.fillStyle=cols[Math.floor(Math.random()*cols.length)]; x.fillRect(bx,y0+120-bh,bw,bh); x.fillStyle='rgba(255,255,255,.08)'; x.fillRect(bx+2,y0+120-bh+12,bw-4,3); x.fillRect(bx+2,y0+110,bw-4,3); bx+=bw+1; } x.fillStyle='#1a120a'; x.fillRect(0,y0+120,w,8); } speckle(x,w,h,12); });
 }
-function texBoard(text){ return ct(1024,448,function(x,w,h){ x.fillStyle='#1d3a2b'; x.fillRect(0,0,w,h); x.fillStyle='rgba(255,255,255,.05)'; for(var i=0;i<30;i++){ x.fillRect(Math.random()*w,Math.random()*h,Math.random()*200,Math.random()*30); }
+var BOARDCLEAR=false;
+function texBoard(text){ return ct(1024,448,function(x,w,h){ if(!BOARDCLEAR){ x.fillStyle='#1d3a2b'; x.fillRect(0,0,w,h); x.fillStyle='rgba(255,255,255,.05)'; for(var i=0;i<30;i++){ x.fillRect(Math.random()*w,Math.random()*h,Math.random()*200,Math.random()*30); } }
   x.textAlign='center'; x.fillStyle='#e9e5d3'; x.font='600 84px Caveat, cursive';
   if(!text){ x.fillText('No se queden después de hora',w/2,170); x.globalAlpha=.55; x.font='600 54px Caveat, cursive'; x.fillText('Cirius School · 6°C',w/2,270); x.globalAlpha=1; x.fillStyle='#c8141e'; x.font='600 52px Caveat, cursive'; x.textAlign='right'; x.fillText('no salgan',w-60,400); }
-  else { x.fillStyle='#c8141e'; x.font='600 150px Caveat, cursive'; x.save(); x.translate(w/2,280); x.rotate(-.06); x.fillText(text,0,0); x.restore(); } speckle(x,w,h,10); }); }
+  else { x.fillStyle='#c8141e'; x.font='600 150px Caveat, cursive'; x.save(); x.translate(w/2,280); x.rotate(-.06); x.fillText(text,0,0); x.restore(); } if(!BOARDCLEAR) speckle(x,w,h,10); }); }
 function texClock(h,m){ return ct(256,256,function(x){ x.fillStyle='#d9d2bb'; x.beginPath(); x.arc(128,128,124,0,7); x.fill(); x.fillStyle='#222'; x.font='bold 26px Georgia, serif'; x.textAlign='center'; x.textBaseline='middle';
   for(var i=1;i<=12;i++){ var a=i/12*PI*2; x.fillText(String(i),128+Math.sin(a)*96,128-Math.cos(a)*96); }
   if(h>0){ x.strokeStyle='#111'; x.lineCap='round'; var ha=(h+m/60)/12*PI*2, ma=m/60*PI*2; x.lineWidth=9; x.beginPath(); x.moveTo(128,128); x.lineTo(128+Math.sin(ha)*55,128-Math.cos(ha)*55); x.stroke(); x.lineWidth=5; x.beginPath(); x.moveTo(128,128); x.lineTo(128+Math.sin(ma)*85,128-Math.cos(ma)*85); x.stroke(); }
@@ -955,6 +956,12 @@ function loadDoors(){ if(!THREE.GLTFLoader) return;
     hideOldLeaf(d); d.g.add(wrap(R,1.65*sx));
     var g2=new THREE.Group(); g2.position.set(d.g.position.x,0,d.g.position.z+w); g2.add(wrap(L,-1.65*sx)); scene.add(g2); d.g2=g2; g2.rotation.y=-d.cur;
     var fw=new THREE.Group(); fw.position.set(d.g.position.x,0,d.g.position.z+w/2); fw.add(wrap(F,0)); scene.add(fw); },function(){}); }catch(e){} }
+/* the classroom blackboard model; the chalk writing stays on a see-through layer in front */
+function loadBoard(){ if(!window.BGLB||!THREE.GLTFLoader||!W.board) return; try{ new THREE.GLTFLoader().parse(decodeB64(BGLB),'',function(gl){ var m=gl.scene; m.updateMatrixWorld(true);
+    m.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; } }); var bb=new THREE.Box3().setFromObject(m), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), s=3.4/sz.z;
+    var h=new THREE.Group(), inner=new THREE.Group(); inner.add(m); m.position.set(-c.x,-c.y,-c.z); h.add(inner); h.scale.setScalar(s); h.rotation.y=BOARDROT; h.position.set(6,1.6,9.895-sz.x*s/2); scene.add(h); W.boardModel=h;
+    if(W.boardFrame) W.boardFrame.visible=false; BOARDCLEAR=true; W.board.position.z=9.895-sz.x*s-.006; W.board.material.transparent=true; W.board.material.map=S&&S.flags&&S.flags.aulaReturn?texBoard('NO TE VAYAS'):texBoard(); W.board.material.needsUpdate=true; },function(){}); }catch(e){} }
+var BOARDROT=PI/2;
 /* the courtyard wall with railings (stone base, iron bars) */
 function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
     gl.scene.traverse(function(o){ if(o.isMesh&&o.name==='panel') panel=o; }); if(!panel) return;
@@ -1512,7 +1519,7 @@ function buildWorld(){
   box(.5,.9,.4,M({color:0x6a6a6a,metalness:.6,roughness:.4}),59,.45,1.7,{col:true,cast:true});
 
   /* ---------- AULA ---------- */
-  W.board=plane(3.2,1.4,M({map:texBoard(),roughness:.95}),6,1.6,9.88,PI); tag(W.board,'pizarra'); box(3.4,1.6,.06,M({color:0x5a4630}),6,1.6,9.94,{});
+  W.board=plane(3.2,1.4,M({map:texBoard(),roughness:.95}),6,1.6,9.88,PI); tag(W.board,'pizarra'); W.boardFrame=box(3.4,1.6,.06,M({color:0x5a4630}),6,1.6,9.94,{});
   W.clock=new THREE.Mesh(new THREE.CircleGeometry(.24,32),M({roughness:.5})); W.clock.position.set(6,2.62,9.87); W.clock.rotation.y=PI; scene.add(W.clock); tag(W.clock,'reloj');
   box(1.6,.75,.7,M({color:0x4a3826,roughness:.6}),6,.375,9.0,{col:true,cast:true});
   [3.0,4.6,7.4,9.0].forEach(function(x){ [3.85,5.6,7.35].forEach(function(z){ desk(x,z,PI); }); });
@@ -1709,7 +1716,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); loadYard(); loadDoors(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }
