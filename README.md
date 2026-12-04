@@ -3,7 +3,7 @@
 Sala de escape de terror en 3D que se juega en el navegador (PC, tablet o celular).
 Te quedaste dormido en el aula de 6°C de una escuela abandonada: para salir hay que
 resolver acertijos sala por sala mientras te persiguen una zombi, una maestra zombi,
-una estatua que se mueve cuando no la mirás y, al final, un monstruo gigante.
+una estatua en el hall que camina hacia vos si no la iluminás con la linterna y, al final, un monstruo gigante.
 
 ## Jugar
 
