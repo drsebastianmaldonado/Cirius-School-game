@@ -29,6 +29,7 @@ MODELOS = [
     ('YGLB', 'yard.glb'),     # muro con rejas que cierra el patio
     ('MDGLB', 'metaldoor.glb'),  # puerta de metal doble (la salida, lleva a la carrera)
     ('ADGLB', 'aula_door.glb'),  # puerta de las aulas
+    ('BGLB', 'board.glb'),    # pizarrón del aula
 ]
 
 
