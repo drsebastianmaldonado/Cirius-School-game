@@ -1245,7 +1245,9 @@ function loadDoors(){ if(!THREE.GLTFLoader) return;
     function wrap(o,off){ var h=new THREE.Group(); h.add(o.clone()); h.rotation.y=PI/2; h.scale.set(sx,sy,sx); h.position.z=off; return h; }
     hideOldLeaf(d); d.g.add(wrap(R,1.65*sx));
     var g2=new THREE.Group(); g2.position.set(d.g.position.x,0,d.g.position.z+w); g2.add(wrap(L,-1.65*sx)); scene.add(g2); d.g2=g2; g2.rotation.y=-d.cur;
-    var fw=new THREE.Group(); fw.position.set(d.g.position.x,0,d.g.position.z+w/2); fw.add(wrap(F,0)); scene.add(fw); },function(){}); }catch(e){} }
+    var fw=new THREE.Group(); fw.position.set(d.g.position.x,0,d.g.position.z+w/2); fw.add(wrap(F,0)); scene.add(fw);
+    var eA=new THREE.Group(), eB=new THREE.Group(), eF=new THREE.Group(); eA.position.set(222.02,0,-.9); eA.add(wrap(R,1.65*sx)); eB.position.set(222.02,0,.9); eB.add(wrap(L,-1.65*sx)); eF.position.set(222.02,0,0); eF.add(wrap(F,0));
+    [eA,eB,eF].forEach(function(o){ scene.add(o); }); W.exitDoor={a:eA,b:eB,f:eF}; exitDoorOpen(1); },function(){}); }catch(e){} }
 /* the classroom blackboard model; the chalk writing stays on a see-through layer in front */
 function loadBoard(){ if(!window.BGLB||!THREE.GLTFLoader||!W.board) return; try{ new THREE.GLTFLoader().parse(decodeB64(BGLB),'',function(gl){ var m=gl.scene; m.updateMatrixWorld(true);
     m.traverse(function(o){ if(o.isMesh){ o.receiveShadow=true; } }); var bb=new THREE.Box3().setFromObject(m), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), s=3.4/sz.z;
@@ -1266,6 +1268,60 @@ function loadHoop(){ if(!THREE.GLTFLoader) return;
     m.scale.setScalar(s); m.rotation.y=PI; m.position.set(62,2.95,13.83-.375*s); scene.add(m); W.hoopOld.forEach(function(o){ o.visible=false; }); },function(){}); }catch(e){}
   if(window.BBGLB&&W.ball) try{ new THREE.GLTFLoader().parse(decodeB64(BBGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var g=mesh.geometry.clone(); g.computeBoundingSphere(); var k=.12/g.boundingSphere.radius; g.scale(k,k,k); W.ball.geometry=g; W.ball.material=mesh.material; },function(){}); }catch(e){} }
+/* ---------- outside the school: the facade you see after escaping, and the explosion ---------- */
+function texFacade(glow){ return ct(512,576,function(x,w,h){
+  if(glow){ x.fillStyle='#000'; x.fillRect(0,0,w,h); }
+  else { x.fillStyle='#4a2a22'; x.fillRect(0,0,w,h); for(var y=0;y<h;y+=16){ for(var bx=((y/16)%2)*24;bx<w;bx+=48){ x.fillStyle='rgba('+(60+Math.random()*40|0)+','+(28+Math.random()*20|0)+','+(20+Math.random()*14|0)+',1)'; x.fillRect(bx+1,y+1,46,14); } }
+    x.fillStyle='rgba(0,0,0,.25)'; for(var i=0;i<40;i++) x.fillRect(Math.random()*w,Math.random()*h*.3,2+Math.random()*3,40+Math.random()*120); }
+  [[0,1]].forEach(function(){}); for(var c=0;c<2;c++){ var wx=64+c*256, wy=150, ww=130, wh=230;
+    if(glow){ x.fillStyle='#fff'; x.fillRect(wx+8,wy+8,ww-16,wh-16); }
+    else { x.fillStyle='#d8d0c0'; x.fillRect(wx,wy,ww,wh); x.fillStyle=Math.random()<.2?'#3a3018':'#0a0d14'; x.fillRect(wx+8,wy+8,ww-16,wh-16); x.fillStyle='#d8d0c0'; x.fillRect(wx+wh*0+ww/2-3,wy,6,wh); x.fillRect(wx,wy+wh/2-3,ww,6); x.fillStyle='#bab2a2'; x.fillRect(wx-8,wy+wh,ww+16,12); } } }); }
+function buildOutside(){ var g=new THREE.Group(); scene.add(g); W.outside=g; W.facade=[];
+  var base=texFacade(false), glow=texFacade(true), mat=function(w,h){ var a=base.clone(), b=glow.clone(); a.needsUpdate=b.needsUpdate=true; a.repeat.set(w/4,h/4.5); b.repeat.set(w/4,h/4.5); return M({map:a,emissiveMap:b,emissive:0x000000,roughness:.9}); };
+  [[-10.475,19.05,4.5,9],[10.475,19.05,4.5,9],[0,1.9,5.725,6.55]].forEach(function(q){ var m=mat(q[1],q[3]); var fp2=plane(q[1],q[3],m,222.16,q[2],q[0],PI/2,0,g); fp2.userData.y0=q[2]; W.facade.push(fp2); });
+  W.facadeTop=box(.7,.5,40.8,M({color:0x2a1c18,roughness:.9}),222.45,9.2,0,{parent:g});
+  W.facadeSign=plane(3.4,.6,new THREE.MeshBasicMaterial({map:texSign('CIRIUS SCHOOL','#1a1612','#d8c9a0',512,96)}),222.2,3.2,0,PI/2,0,g);
+  plane(44,64,M({color:0x22201e,roughness:1,map:TEX.floor||null}),244,.002,0,0,-PI/2,g);
+  [[-6,1],[6,1]].forEach(function(q){ box(.12,3.2,.12,M({color:0x1a1a1a,metalness:.5}),226,1.6,q[0],{parent:g}); });
+  W.cineFx=new THREE.Group(); scene.add(W.cineFx); }
+function exitDoorOpen(k){ if(!W.exitDoor) return; W.exitDoor.a.rotation.y=1.7*k; W.exitDoor.b.rotation.y=-1.7*k; }
+function resetExit(){ if(!W.outside) return; W.outside.visible=true; W.facade.forEach(function(f){ f.visible=true; f.material.emissive.setHex(0); f.position.y=f.userData.y0; f.rotation.z=0; }); W.facadeTop.visible=W.facadeSign.visible=true; if(W.exitDoor){ W.exitDoor.a.visible=W.exitDoor.b.visible=W.exitDoor.f.visible=true; W.exitDoor.a.position.y=W.exitDoor.b.position.y=0; W.exitDoor.a.rotation.x=W.exitDoor.b.rotation.x=0; } exitDoorOpen(1);
+  if(W.exitGlow) W.exitGlow.visible=true; if(W.endL){ W.endL.position.set(219.5,2,0); W.endL.intensity=2.2; W.endL.distance=16; W.endL.color.setHex(0xdfe8ff); } W.shakeAmp=0;
+  while(W.cineFx&&W.cineFx.children.length){ var o=W.cineFx.children[0]; W.cineFx.remove(o); if(o.geometry) o.geometry.dispose(); } }
+var FIRETEX=null; function fireTex(){ if(!FIRETEX) FIRETEX=ct(128,128,function(x,w,h){ var gr=x.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,'rgba(255,250,210,1)'); gr.addColorStop(.25,'rgba(255,190,60,.95)'); gr.addColorStop(.55,'rgba(230,80,20,.6)'); gr.addColorStop(1,'rgba(80,10,0,0)'); x.fillStyle=gr; x.fillRect(0,0,w,h); }); return FIRETEX; }
+var SMOKETEX=null; function smokeTex(){ if(!SMOKETEX) SMOKETEX=ct(128,128,function(x,w,h){ var gr=x.createRadialGradient(64,64,6,64,64,62); gr.addColorStop(0,'rgba(40,36,34,.9)'); gr.addColorStop(.6,'rgba(30,28,26,.5)'); gr.addColorStop(1,'rgba(20,20,20,0)'); x.fillStyle=gr; x.fillRect(0,0,w,h); }); return SMOKETEX; }
+function boom(){ if(!AC) return; var t=AC.currentTime, n=noise(3.2), lp=AC.createBiquadFilter(), g=envG(t,.01,1.6,3.2); lp.type='lowpass'; lp.frequency.setValueAtTime(1800,t); lp.frequency.exponentialRampToValueAtTime(120,t+2.6); n.connect(lp); lp.connect(g); n.start(t); n.stop(t+3.2);
+  var o=AC.createOscillator(), g2=envG(t,.01,1.2,1.8); o.frequency.setValueAtTime(70,t); o.frequency.exponentialRampToValueAtTime(22,t+1.6); o.connect(g2); o.start(t); o.stop(t+1.8); }
+function rumble(sec){ if(!AC) return; var t=AC.currentTime, n=noise(sec), lp=AC.createBiquadFilter(), g=envG(t,.6,.5,sec); lp.type='lowpass'; lp.frequency.value=160; n.connect(lp); lp.connect(g); n.start(t); n.stop(t+sec); }
+function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'); f.textContent=''; f.classList.add('on'); snd.chime(); musicStop();
+  var fx=W.cineFx, parts=[], debris=[], t0=0, phase=0, fire=W.redL&&W.redL[0];
+  setTimeout(function(){
+    if(W.exitGlow) W.exitGlow.visible=false; zHide(); if(GIANT&&GIANT.ready){ GIANT.root.visible=true; GIANT.root.position.set(216.5,0,0); GIANT.piv.rotation.set(0,0,0); GIANT.root.lookAt(230,0,0); }
+    S.px=233; S.pz=1.2; S.py=0; S.yaw=PI/2+.08; S.pitch=.2; if(W.endL){ W.endL.position.set(229,5,2); W.endL.distance=30; W.endL.intensity=3; W.endL.color.setHex(0x9aa8d0); }
+    f.classList.remove('on'); say('¡Saliste! Atrás tuyo, el monstruo llega a la puerta…'); t0=performance.now(); requestAnimationFrame(step); setTimeout(function(){ f.classList.remove('white'); },900); },800);
+  function spawnFire(n,big){ for(var i=0;i<n;i++){ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex(),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false})), z=(Math.random()-.5)*(big?26:6), y=1+Math.random()*(big?9:3);
+      sp.position.set(222.6+Math.random()*1.5,y,z); sp.scale.setScalar(.5); sp.userData={v:new THREE.Vector3(1.5+Math.random()*4,1+Math.random()*3,(Math.random()-.5)*3),grow:4+Math.random()*7,life:1.1+Math.random()*1.2,age:-Math.random()*.4,fire:true}; fx.add(sp); parts.push(sp); } }
+  function spawnSmoke(n){ for(var i=0;i<n;i++){ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex(),transparent:true,depthWrite:false,opacity:0})); sp.position.set(221+Math.random()*2,3+Math.random()*6,(Math.random()-.5)*22); sp.scale.setScalar(3); sp.userData={v:new THREE.Vector3(.3+Math.random()*.6,1.2+Math.random()*1.5,(Math.random()-.5)*.6),grow:2.5,life:4+Math.random()*2,age:-Math.random()*1.5,smoke:true}; fx.add(sp); parts.push(sp); } }
+  function spawnDebris(n){ var bm=M({color:0x5a3428,roughness:.9}); for(var i=0;i<n;i++){ var s2=.2+Math.random()*.6, b=box(s2,s2*.6,s2,bm,222.6,1+Math.random()*8,(Math.random()-.5)*20,{parent:fx}); b.userData={v:new THREE.Vector3(3+Math.random()*9,3+Math.random()*7,(Math.random()-.5)*8),r:new THREE.Vector3(Math.random()*8,Math.random()*8,Math.random()*8)}; debris.push(b); } }
+  function step(){ var now=performance.now(), t=(now-t0)/1000, dt=1/60;
+    if(phase===0&&t>1.3){ phase=1; if(GIANT&&GIANT.ready) roar(0); }
+    if(phase>=1&&phase<2){ var k=Math.min(1,(t-1.3)/.35); exitDoorOpen(1-k*k); if(GIANT&&GIANT.ready){ GIANT.root.position.x=Math.min(219.6,216.5+(t-1.3)*3); GIANT.ph=(GIANT.ph||0)+dt*6; GIANT.piv.position.y=Math.abs(Math.sin(GIANT.ph))*.1; } if(k>=1){ phase=2; snd.thud(1); shakeT=.4; if(GIANT) GIANT.root.visible=false; say('¡La puerta se cerró de un golpe! Adentro, algo empieza a temblar…'); } }
+    if(phase===2&&t>2.3){ phase=3; rumble(2.2); }
+    if(phase===3){ var kk=Math.min(1,(t-2.3)/1.6); W.shakeAmp=kk*2.5; shakeT=.1; W.facade.forEach(function(fc){ fc.material.emissive.setRGB(kk*(.7+Math.random()*.3),kk*(.25+Math.random()*.15),0); }); if(Math.random()<.08) snd.thud(.4+kk*.4); if(t>3.9){ phase=4;
+        boom(); W.shakeAmp=6; shakeT=1.6; flashBoost=8; f.classList.add('white'); f.style.background='#ffb050'; f.classList.add('on'); setTimeout(function(){ f.classList.remove('on'); setTimeout(function(){ f.style.background=''; f.classList.remove('white'); },800); },180);
+        W.facade[2].visible=false; W.facadeTop.visible=false; W.facadeSign.visible=false; if(W.exitDoor){ W.exitDoor.f.visible=false; [W.exitDoor.a,W.exitDoor.b].forEach(function(d){ d.userData.fly={vy:6+Math.random()*3,vx:7+Math.random()*3,rx:3+Math.random()*3}; }); }
+        spawnFire(LOWQ?26:46,true); spawnSmoke(LOWQ?10:18); spawnDebris(LOWQ?18:34); if(fire){ fire.color.setHex(0xff7a2a); fire.position.set(225,4,0); fire.distance=45; }
+        say('¡BOOM! La Cirius School voló por los aires.'); } }
+    if(phase>=4){ var te=t-3.9; W.shakeAmp=Math.max(0,6-te*2.2); if(fire) fire.intensity=Math.max(0,(4-te*.5))*(.8+Math.random()*.4);
+      W.facade.forEach(function(fc){ fc.material.emissive.setRGB(.9+Math.random()*.1,.35+Math.random()*.1,.05); });
+      if(W.exitDoor) [W.exitDoor.a,W.exitDoor.b].forEach(function(d){ var fl=d.userData.fly; if(!fl) return; fl.vy-=9.8*dt; d.position.y=Math.max(-1,d.position.y+fl.vy*dt); d.position.x=(d.position.x||0)+fl.vx*dt; d.rotation.x+=fl.rx*dt; });
+      S.px=Math.min(236,S.px+dt*.6); if(te>1.2&&te<4&&Math.random()<.15) spawnFire(1,true);
+      if(te>.5) W.facade.forEach(function(fc,i){ if(i===2) return; var lim=fc.userData.y0-5.4; if(fc.position.y>lim){ fc.position.y=Math.max(lim,fc.position.y-dt*(1.2+te*.9)); fc.rotation.z=(i?-1:1)*Math.min(.05,(fc.userData.y0-fc.position.y)*.01); if(Math.random()<.05) snd.thud(.5); } });
+      if(te>.6&&te<3.5&&Math.random()<.25) spawnSmoke(1); }
+    parts.forEach(function(p2){ var u=p2.userData; u.age+=dt; if(u.age<0){ p2.visible=false; return; } p2.visible=true; p2.position.addScaledVector(u.v,dt); var a=u.age/u.life; p2.scale.setScalar((u.smoke?3:.5)+u.grow*Math.min(1,a*1.5)); p2.material.opacity=u.smoke?Math.min(.8,a*2)*(1-Math.max(0,a-.6)/.4):Math.max(0,1-a); if(u.fire) u.v.multiplyScalar(.97); });
+    debris.forEach(function(b){ var u=b.userData; if(b.position.y<=.1&&u.v.y<0){ u.v.set(0,0,0); return; } u.v.y-=9.8*dt; b.position.addScaledVector(u.v,dt); b.rotation.x+=u.r.x*dt; b.rotation.y+=u.r.y*dt; if(b.position.y<.1) b.position.y=.1; });
+    if(phase===4&&t>8.2){ phase=5; f.classList.add('white'); f.textContent='¡Escapaste!'; f.classList.add('on'); snd.chime(); setTimeout(function(){ cineOn=false; W.shakeAmp=0; if(fire) fire.intensity=0; done(); f.classList.remove('on'); setTimeout(function(){ f.classList.remove('white'); f.textContent=''; },900); },1800); return; }
+    requestAnimationFrame(step); } }
 /* the courtyard wall with railings (stone base, iron bars) */
 function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
     gl.scene.traverse(function(o){ if(o.isMesh&&o.name==='panel') panel=o; }); if(!panel) return;
@@ -1945,9 +2001,9 @@ function buildWorld(){
   /* ---------- final chase hallway (reached through the exit door) ---------- */
   floorP(100,-2.5,222,2.5,'tile'); floorP(100,-2.5,222,2.5,'ceil',3,true);
   wallX(-2.5,100,222,[],'esc','esc'); wallX(2.5,100,222,[],'esc','esc'); wallZ(100,-2.5,2.5,[],'esc','esc'); wallZ(222,-2.5,2.5,[{c:0,w:1.8,y1:2.4}],'esc','esc');
-  plane(1.8,2.4,new THREE.MeshBasicMaterial({color:0xf2f6ff}),222.12,1.2,0,-PI/2);
+  W.exitGlow=plane(1.8,2.4,new THREE.MeshBasicMaterial({color:0xf2f6ff}),222.12,1.2,0,-PI/2); buildOutside();
   plane(1.1,.32,new THREE.MeshBasicMaterial({map:texSign('SALIDA','#0c3a1c','#8cf7a8')}),221.88,2.65,0,-PI/2);
-  var endL=new THREE.PointLight(0xdfe8ff,2.2,16,2); endL.position.set(219.5,2,0); scene.add(endL);
+  var endL=new THREE.PointLight(0xdfe8ff,2.2,16,2); endL.position.set(219.5,2,0); scene.add(endL); W.endL=endL;
   W.redL=[0,1].map(function(v){ var l=new THREE.PointLight(0xff2a1a,0,9,2); if(!LOWQ||v===0) scene.add(l); return l; });
   var tbl=M({color:0x5a4634,roughness:.6}), mtl=M({color:0x3a3a3a,metalness:.6,roughness:.5}), lk=M({map:TEX.locker,metalness:.4,roughness:.55});
   /* the chase hallway: a zig-zag of furniture, slippery spots and lockers that fall when you get close */
@@ -2100,14 +2156,14 @@ function update(dt,time){
   var tf=running?80:(window.innerWidth<window.innerHeight?82:72); if(Math.abs(camera.fov-tf)>.1){ camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
   if((S.py||0)>0||(S.vy||0)>0){ S.vy-=20*dt; S.py=(S.py||0)+S.vy*dt; if(S.py<=0){ S.py=0; S.vy=0; if(snd.thud) snd.thud(.25); } }
   var rbl=autoRun?'SALTAR':'CORRER'; if(runBtnEl&&runBtnEl.textContent!==rbl) runBtnEl.textContent=rbl;
-  S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn&&!W.peek) collide();
+  S.px+=(-sy*fw+cy*st)*sp*dt; S.pz+=(-cy*fw-sy*st)*sp*dt; if(!S.hidden&&!cineOn&&!W.peek){ collide(); clampHall(); }
   /* time spent walking or running along the main corridor: at 10 s the Girl Scout screams and comes */
   if(zone!=='pasillo'||S.chase) S.corrMove=0; else if(mag>.1&&!S.hidden&&!busy&&!cineOn&&!hunt&&$('modal').hidden) S.corrMove=(S.corrMove||0)+dt;
   if(S.hidden){ var hb=S.hidden.byaw!==undefined?S.hidden.byaw:(S.pz<0?PI:0), hd=((S.yaw-hb)%(2*PI)+3*PI)%(2*PI)-PI; if(hd>.9) S.yaw=hb+.9; if(hd<-.9) S.yaw=hb-.9; S.pitch=Math.max(-.4,Math.min(.4,S.pitch)); }
   /* room door closes behind you */
   if(S.rs&&zone===S.rs.room&&!S.rs.closed&&!S.cleared[S.rs.room]&&!cineOn){ var dpi=doorIn(S.rs.room,.2); if(Math.hypot(S.px-dpi.x,S.pz-dpi.z)>1.7){ S.rs.closed=true; slamDoor(S.rs.room); say('¡La puerta se cerró detrás tuyo! Resolvé los 3 acertijos para ganar el spray. Cuidado: cada error trae a la zombi más cerca.'); } }
   if(mag>.1){ bobT+=dt*mag*(running?14:9); stepT-=dt*mag; if(stepT<=0){ snd.step(running?.18:.1); stepT=running?.3:.46; } }
-  var bob=Math.sin(bobT)*.035*Math.min(1,mag*2), sx=0, syk=0; if(shakeT>0){ shakeT-=dt; sx=(Math.random()-.5)*.09; syk=(Math.random()-.5)*.09; }
+  var bob=Math.sin(bobT)*.035*Math.min(1,mag*2), sx=0, syk=0; if(shakeT>0){ shakeT-=dt; var sa=1+(W.shakeAmp||0); sx=(Math.random()-.5)*.09*sa; syk=(Math.random()-.5)*.09*sa; }
   camera.position.set(S.px+sx,1.6+bob+syk+(S.py||0),S.pz); camera.rotation.y=S.yaw+Math.sin(bobT*.5)*.004; camera.rotation.x=S.pitch; camera.rotation.z=Math.sin(bobT*.5)*.006;
   var bf=!S.lampOn?0:(S.bat<=0?(Math.random()<.08?.35:.06):(.5+.5*Math.min(1,S.bat/60))*((S.bat<20&&Math.random()<.06)?.25:1));
   var fl=lightsOff?0:(4.6+flashBoost+(Math.random()<.012?-3:0)+Math.sin(time*13)*.1)*bf; flash.intensity=Math.max(0,fl); flashFill.intensity=lightsOff?0:.35*bf;
@@ -2196,6 +2252,7 @@ function update(dt,time){
   $('cross').classList.toggle('on',!!target); $('prompt').textContent=S.hidden?(TOUCH?'':'Clic para salir del casillero'):(target?(TOUCH?'':'Revisar: ')+ITEMS[target].title:''); $('act').hidden=!(TOUCH&&canMove&&(target||S.hidden)); $('act').textContent=S.hidden?'Salir':'Revisar';
   var z=zoneAt(S.px,S.pz); if(z!==zone){ var prev=zone; zone=z; $('place').textContent=ZN[z]; enterZone(z,prev); }
 }
+function clampHall(){ if(S.px>99&&S.px<222.5&&!W.peek){ S.pz=Math.max(-2.15,Math.min(2.15,S.pz)); S.px=Math.max(100.35,Math.min(221.6,S.px)); } }
 function collide(){ var r=.28, air=(S.py||0)>.3; for(var it=0;it<2;it++){ for(var i=0;i<colliders.length;i++){ var c=colliders[i]; if(air&&c.low) continue; var nx=Math.max(c.x0,Math.min(S.px,c.x1)), nz=Math.max(c.z0,Math.min(S.pz,c.z1)), dx=S.px-nx, dz=S.pz-nz, d2=dx*dx+dz*dz;
   if(d2<r*r){ if(d2<1e-8){ var l=S.px-c.x0, rr=c.x1-S.px, t=S.pz-c.z0, b=c.z1-S.pz, m=Math.min(l,rr,t,b); if(m===l) S.px=c.x0-r; else if(m===rr) S.px=c.x1+r; else if(m===t) S.pz=c.z0-r; else S.pz=c.z1+r; } else { var d=Math.sqrt(d2); S.px=nx+dx/d*r; S.pz=nz+dz/d*r; } } } } }
 
@@ -2237,7 +2294,7 @@ function updFalls(dt){ if(!W.falls) return; W.falls.forEach(function(f){ if(f.t<
 function startChase(retry){
   musicStart(2);
   if(!zombie){ $('fade').classList.remove('on'); busy=false; win(); return; }
-  S.py=0; S.vy=0; S.chase=true; busy=true; chase={on:false,t:0,g:1.5,base:S.mode==='fuerte'?4.05:3.6}; resetFalls(); $('chaseOver').hidden=true; $('modal').hidden=true; $('notes').hidden=true;
+  resetExit(); S.py=0; S.vy=0; S.chase=true; busy=true; chase={on:false,t:0,g:1.5,base:S.mode==='fuerte'?4.05:3.6}; resetFalls(); $('chaseOver').hidden=true; $('modal').hidden=true; $('notes').hidden=true;
   zs=null; ZC=null; hunt=null; finalRun=null; hideCountdown(); runner=null; behind=null; glimpse=null; gymWatch=null; ghost.visible=false; keys={};
   S.px=104.6; S.pz=0; S.yaw=PI/2; S.pitch=0; zone='escape'; $('place').textContent=ZN.escape; $('fade').classList.remove('on');
   if(GIANT&&GIANT.ready){ S.giant=true; S.px=105.8; var wait;
@@ -2253,8 +2310,7 @@ function startChase(retry){
   setTimeout(function(){ busy=false; zPlay('run'); chase.on=true; },retry?900:2400);
 }
 function caught(){ if(chaser()===GIANT){ giantCatch(); return; } chase.on=false; $('hurt').classList.remove('on'); attackAndLoseLife('chase'); }
-function escaped(){ chase.on=false; busy=true; $('hurt').classList.remove('on'); var f=$('fade'); f.classList.add('white'); f.textContent='¡Saliste!'; f.classList.add('on'); snd.chime();
-  setTimeout(function(){ zHide(); zombie.dead=false; if(GIANT) GIANT.root.visible=false; S.chase=false; busy=false; f.classList.remove('on'); setTimeout(function(){ f.classList.remove('white'); f.textContent=''; },900); win(); },1800); }
+function escaped(){ chase.on=false; busy=true; $('hurt').classList.remove('on'); escapeCine(function(){ zHide(); zombie.dead=false; if(GIANT) GIANT.root.visible=false; S.chase=false; busy=false; win(); }); }
 $('chaseAgain').addEventListener('click',function(){ $('chaseOver').hidden=true; lockMouse(); startChase(true); });
 (function(){ var rb=$('runBtn'); runBtnEl=rb; function on(e){ e.preventDefault(); if(S.chase||finalRun){ jump(); rb.classList.add('on'); initAudio(); return; } runHeld=true; rb.classList.add('on'); initAudio(); } function off(){ runHeld=false; rb.classList.remove('on'); }
   rb.addEventListener('pointerdown',on); rb.addEventListener('pointerup',off); rb.addEventListener('pointercancel',off); rb.addEventListener('pointerleave',off); })();
@@ -3012,7 +3068,7 @@ function win(){
   finish(); snd.chime();
   var used=S.time, best=parseInt(store('escuela8_best')||'0',10), rec=!best||used<best; if(rec) store('escuela8_best',String(used));
   $('endEyebrow').textContent='Saliste a la calle'; $('endTitle').innerHTML='¡Escapaste!'+(rec?'<span>Nuevo récord</span>':'');
-  $('endText').textContent='El aire frío de la noche te pega en la cara. Atrás tuyo, en una ventana de la Cirius School, alguien te saluda con la mano. La próxima vez que entres, los acertijos van a ser otros.';
+  $('endText').textContent='El aire frío de la noche te pega en la cara. Atrás tuyo, la Cirius School es una montaña de escombros que todavía humea… pero en una ventana que quedó en pie, alguien te saluda con la mano. La próxima vez que entres, los acertijos van a ser otros.';
   stats([fmt(used),'tiempo'],[S.errors,'errores'],[S.hintsUsed,'pistas usadas']); showScreen('end');
 }
 function lose(){
