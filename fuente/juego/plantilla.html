@@ -245,6 +245,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .czone{position:absolute;top:0;bottom:0;background:#5fbf6a}
 .cneedle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#c8141e;box-shadow:0 0 8px #ff6a6a}
 .cview{height:90px;border-radius:50%;width:90px;align-self:center;background:radial-gradient(circle,#d8e8c8,#8aa078);border:6px solid #2a2a2a;display:grid;place-items:center;font-family:var(--f-chalk);font-size:1.6rem;color:#2a3a20}
+.skcv{width:100%;max-width:440px;height:auto;align-self:center;border-radius:8px;border:3px solid #333;touch-action:none;cursor:crosshair;display:block}
+.skrow{display:flex;gap:10px;justify-content:center}.skrow .tbtn{align-self:auto;font-size:1.6rem;padding:10px 34px;touch-action:none;user-select:none}
+.topo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;width:100%;align-self:center}
+.topo .hole{aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 60%,#050403 45%,#3a2e22 47%,#1e1812 70%);font-size:2.6rem;line-height:1;touch-action:none;position:relative;overflow:hidden}
+.topo .hole::after{content:'🖐';position:absolute;left:50%;top:50%;transform:translate(-50%,140%);filter:hue-rotate(70deg) saturate(.6) brightness(.8);transition:transform .12s}
+.topo .hole.up::after{transform:translate(-50%,-50%)}.topo .hole.hit{background:radial-gradient(circle at 50% 60%,#5a0a0a 45%,#3a2e22 47%,#1e1812 70%)}
 .ecg{width:100%;height:auto;background:#04140a;border-radius:6px;border:3px solid #333}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{padding:9px 13px;background:#fff9e6;border:1px solid #b9ad8c;border-radius:20px;color:#1d1a14;font-size:.95rem}
@@ -659,7 +665,7 @@ function showLlave(announce){ var k=S.G.llave; if(!k||!W.llave) return; W.llave.
   if(announce) setTimeout(function(){ snd.thud(.6); say('Afuera se escuchó algo metálico… En el patio, '+junto(k.lugar)+', algo brilla.'); },1600); }
 function takeLlave(){ if(S.solved.llave) return; S.solved.llave=true; W.llave.visible=false; removeSpark('llave'); addNote(ITEMS.llave.note); snd.chime(); say('¡Encontraste la llave de la Sala de Profesores! La sala está en el pasillo sur.'); }
 function cajaluzItem(){ return {kind:'task',task:'cables',cat:'tarea',title:'La caja de luz del patio',intro:'Es la caja de luz que le da corriente al teclado de la SALIDA. Alguien arrancó los cables. Uní cada cable con el de su mismo color.',q:'Conectá los cables',reward:'¡Volvió la luz! Se escucha un "bip" lejos, del lado de la salida: el teclado ya tiene corriente.',note:'Caja de luz del patio: conectada (la salida tiene corriente)'}; }
-var FIXEDT=['pizarra','libroV','microscopio','lamina','bombo','bandeja','tablero','monitor','carpeta'];
+var FIXEDT=['pizarra','libroV','libroR','microscopio','lamina','bombo','bandeja','tablero','monitor','carpeta'];
 function newGame(){
   var used={}, G={items:{}, ids:[]};
   STATIONS.forEach(function(s){ var q=s[4]==='mat'?mathQ():bankQ(s[4],used); if(q.id!==undefined) G.ids.push(q.id);
@@ -680,9 +686,22 @@ function newGame(){
     libroV:{task:'libros',title:'El estante desordenado',intro:'Alguien desordenó el estante de la biblioteca. Tocá los libros en orden alfabético, de la A a la Z, para acomodarlos.',q:'Ordená los libros'},
     carpeta:{task:'corregir',title:'La prueba sin corregir',intro:'En la carpeta hay una prueba de matemática sin corregir. Tocá las cuentas que están MAL y después entregá la corrección.',q:'Corregí la prueba'},
     boletin:{task:'sudoku',title:'El sudoku del tablero',intro:'Entre los avisos hay un sudoku a medio hacer. Tocá cada casilla vacía para cambiar el número. En cada fila, cada columna y cada cuadrado de 2×2 tienen que estar el 1, el 2, el 3 y el 4.',q:'Completá el sudoku'},
+    menu:{task:'mosca',title:'El menú del comedor',intro:'Una mosca enorme da vueltas sobre el menú y no te deja leerlo. Aplastala tocándola 3 veces: cada vez vuela más rápido.',q:'Aplastá la mosca'},
+    impresora:{task:'equilibrio',title:'La impresora',intro:'La hoja sale torcida porque una canica se metió en la bandeja. Inclinala para dejar la canica en la zona verde hasta que salga la hoja.',q:'Mantené el equilibrio'},
+    trofeos:{task:'apilar',title:'La vitrina de trofeos',intro:'La pista está en el estante de arriba de la vitrina. Apilá cajas para llegar: soltá cada una justo arriba de la anterior.',q:'Apilá las cajas'},
+    notaDir:{task:'linterna',title:'La nota de la dirección',intro:'Cuando agarrás la nota, una sombra se mueve por la pared. Seguila con la luz de la linterna sin soltarla.',q:'Seguí la sombra'},
+    esqueleto:{task:'manos',title:'El esqueleto',intro:'Del piso, alrededor del esqueleto, salen manos de zombi. Tocalas antes de que se escondan.',q:'Atrapá las manos'},
     bandeja:{task:'basura',title:'La bandeja',intro:'La bandeja está llena de comida podrida mezclada con cubiertos. Tirá lo podrido al tacho y dejá los cubiertos en la bandeja.',q:'Limpiá la bandeja'}
   };
   /* one fixed puzzle per room, about the room, plus three random extra ones */
+  /* the red book always has one skill game, chosen at random */
+  var SKILL=[['mosca','Del libro rojo sale volando una mosca gigante que tenía la letra pegada en la pata. Aplastala tocándola 3 veces.','Aplastá la mosca'],
+    ['equilibrio','En la tapa del libro rojo hay una canica y una regla. Inclinala para dejar la canica en la zona verde hasta que se abra el libro.','Mantené el equilibrio'],
+    ['apilar','El libro rojo quedó en el estante más alto. Apilá cajas para alcanzarlo: soltá cada una justo arriba de la anterior.','Apilá las cajas'],
+    ['linterna','Al abrir el libro rojo se apagan las luces y una sombra se mueve por la pared. Seguila con la linterna sin soltarla.','Seguí la sombra'],
+    ['manos','Cuando tocás el libro rojo, del piso salen manos de zombi. Tocalas antes de que se escondan.','Atrapá las manos']], sk=pick(SKILL);
+  TASKS.libroR={task:sk[0],title:'El libro rojo',intro:sk[1],q:sk[2]};
+  Object.keys(TASKS).forEach(function(k){ if(k!=='libroR'&&TASKS[k].task===sk[0]) delete TASKS[k]; });
   var tkeys=FIXEDT.slice().concat(shuffle(Object.keys(TASKS).filter(function(k){ return FIXEDT.indexOf(k)<0; })).slice(0,3));
   tkeys.forEach(function(k){ var t=TASKS[k], it=G.items[k]; it.kind='task'; it.task=t.task; it.title=t.title; it.intro=t.intro; it.q=t.q; it.cat='tarea'; it.opts=null; it.answer=null; });
   function piece(id,reward,note){ G.items[id].reward=reward; G.items[id].note=note; }
@@ -2389,6 +2408,92 @@ function renderTask(type,body,done){
     nz(); requestAnimationFrame(function anim2(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-lt)/1000); lt=now; pos2+=dir2*spd2*dt; if(pos2>100){ pos2=100; dir2=-1; } if(pos2<0){ pos2=0; dir2=1; } hoop.style.left=pos2+'%'; requestAnimationFrame(anim2); });
     shoot.addEventListener('click',function(){ if(hits2>=3) return; if(pos2>=zl2&&pos2<=zl2+zw2){ hits2++; spd2+=15; snd.thud(.4); snd.note(500+hits2*90,.25); msg('¡Adentro! '+hits2+' de 3'); if(hits2===3){ shoot.disabled=true; finish(); } else nz(); } else { snd.ball&&snd.thud(.2); msg('¡Afuera! Esperá que el aro esté en la zona verde.',true); } });
     msg('Tocá ¡Tirar! cuando el aro esté adentro de la zona verde.');
+  }
+  /* ---- skill puzzles (they replace the old proverbs) ---- */
+  else if(type==='mosca'){
+    var cvM=el('canvas','skcv'); cvM.width=420; cvM.height=260; box.appendChild(cvM); box.appendChild(info); var gM=cvM.getContext('2d');
+    var fl={x:210,y:130,a:Math.random()*6}, hitM=0, spM=140, ltM=performance.now(), splat=[];
+    (function frM(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-ltM)/1000); ltM=now;
+      if(hitM<3){ fl.a+=(Math.random()-.5)*7*dt; if(Math.random()<dt*1.4) fl.a+=(Math.random()-.5)*3.5; fl.x+=Math.cos(fl.a)*spM*dt; fl.y+=Math.sin(fl.a)*spM*dt;
+        if(fl.x<22||fl.x>398){ fl.a=PI-fl.a; fl.x=Math.max(22,Math.min(398,fl.x)); } if(fl.y<22||fl.y>238){ fl.a=-fl.a; fl.y=Math.max(22,Math.min(238,fl.y)); } }
+      gM.fillStyle='#e6dcc0'; gM.fillRect(0,0,420,260); gM.strokeStyle='rgba(90,110,160,.35)'; gM.lineWidth=1; for(var ly=30;ly<260;ly+=22){ gM.beginPath(); gM.moveTo(0,ly); gM.lineTo(420,ly); gM.stroke(); }
+            splat.forEach(function(s){ gM.fillStyle='rgba(90,10,10,.6)'; gM.beginPath(); gM.arc(s[0],s[1],7,0,7); gM.fill(); });
+      if(hitM<3){ var wing=Math.sin(now/18)*.6; gM.save(); gM.translate(fl.x,fl.y); gM.rotate(fl.a); gM.scale(1.6,1.6); gM.fillStyle='rgba(200,220,255,.55)'; gM.beginPath(); gM.ellipse(-2,-9,10,5,wing,0,7); gM.fill(); gM.beginPath(); gM.ellipse(-2,9,10,5,-wing,0,7); gM.fill();
+        gM.fillStyle='#111'; gM.beginPath(); gM.ellipse(0,0,12,7,0,0,7); gM.fill(); gM.fillStyle='#6a0a0a'; gM.beginPath(); gM.arc(10,-3,3,0,7); gM.arc(10,3,3,0,7); gM.fill(); gM.restore(); }
+      requestAnimationFrame(frM); })();
+    cvM.addEventListener('pointerdown',function(e){ if(hitM>=3) return; var r=cvM.getBoundingClientRect(), x=(e.clientX-r.left)*420/r.width, y=(e.clientY-r.top)*260/r.height;
+      if(Math.hypot(x-fl.x,y-fl.y)<36){ hitM++; splat.push([fl.x,fl.y]); spM+=70; fl.a+=PI; snd.thud(.3); snd.note(520+hitM*80,.2); msg('¡La aplastaste! '+hitM+' de 3'); if(hitM===3) finish(); }
+      else { snd.step(.2); msg('¡Se escapó! Tocala justo encima.',true); } });
+    msg('Tocá la mosca 3 veces. Cada vez vuela más rápido.');
+  }
+  else if(type==='equilibrio'){
+    var cvE=el('canvas','skcv'); cvE.width=420; cvE.height=180; var rowE=el('div','skrow'), bl=el('button','tbtn','◀'), br=el('button','tbtn','▶');
+    rowE.appendChild(bl); rowE.appendChild(br); box.appendChild(cvE); box.appendChild(rowE); box.appendChild(info); var gE=cvE.getContext('2d');
+    var bx=0, bv=0, tilt=0, inp=0, drift=0, zc=0, zt=0, prog=0, GOAL=4, ltE=performance.now(), doneE=false;
+    function hold(b,v){ b.addEventListener('pointerdown',function(e){ e.preventDefault(); inp=v; }); ['pointerup','pointerleave','pointercancel'].forEach(function(n){ b.addEventListener(n,function(){ if(inp===v) inp=0; }); }); }
+    hold(bl,-1); hold(br,1);
+    function key(e){ if(!alive()){ document.removeEventListener('keydown',key); document.removeEventListener('keyup',key); return; } if(e.key==='ArrowLeft'||e.key==='a') inp=e.type==='keydown'?-1:0; if(e.key==='ArrowRight'||e.key==='d') inp=e.type==='keydown'?1:0; }
+    document.addEventListener('keydown',key); document.addEventListener('keyup',key);
+    (function frE(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-ltE)/1000); ltE=now;
+      if(!doneE){ tilt+=(inp*.35-tilt)*Math.min(1,dt*6); drift+=(Math.random()-.5)*dt*2.2; drift*=.985; bv+=(tilt*3.2+drift*.9)*dt; bv*=.995; bx+=bv*dt;
+        zt-=dt; if(zt<=0){ zt=2+Math.random()*2; zc=(Math.random()-.5)*.9; }
+        var inZ=Math.abs(bx-zcur())<.21; prog=inZ?prog+dt:Math.max(0,prog-dt*.6);
+        if(Math.abs(bx)>1){ bx=0; bv=0; tilt=0; prog=0; snd.wrong(); msg('¡Se cayó la canica! Empezá de nuevo.',true); }
+        else if(prog>=GOAL){ doneE=true; snd.chime(); finish(); } }
+      gE.fillStyle='#14120e'; gE.fillRect(0,0,420,180); gE.save(); gE.translate(210,120); gE.rotate(tilt);
+      gE.fillStyle='#a07a4a'; gE.fillRect(-190,0,380,12); gE.fillStyle='rgba(60,200,90,.55)'; gE.fillRect(zcur()*190-40,-4,80,6);
+      gE.fillStyle='#4a3a2a'; for(var tk=-180;tk<=180;tk+=20) gE.fillRect(tk,4,1,6);
+      gE.fillStyle='#d8e4ff'; gE.beginPath(); gE.arc(bx*190,-11,11,0,7); gE.fill(); gE.fillStyle='rgba(255,255,255,.7)'; gE.beginPath(); gE.arc(bx*190-4,-15,3,0,7); gE.fill(); gE.restore();
+      gE.fillStyle='#5a4a3a'; gE.beginPath(); gE.moveTo(200,134); gE.lineTo(220,134); gE.lineTo(210,118); gE.fill();
+      gE.fillStyle='#333'; gE.fillRect(20,160,380,10); gE.fillStyle='#3ac05a'; gE.fillRect(20,160,380*Math.min(1,prog/GOAL),10);
+      requestAnimationFrame(frE); })();
+    var zcs=0; function zcur(){ zcs+=(zc-zcs)*.02; return zcs; }
+    msg('Mantené apretado ◀ o ▶ (o las flechas) para inclinar la regla. Dejá la canica en la zona verde hasta llenar la barra.');
+  }
+  else if(type==='apilar'){
+    var cvA=el('canvas','skcv'); cvA.width=300; cvA.height=340; var drop=el('button','tbtn','⬇ Soltar'); box.appendChild(cvA); box.appendChild(drop); box.appendChild(info); var gA=cvA.getContext('2d');
+    var GOALA=7, stack=[{x:80,w:140}], mv={x:0,w:140,d:1}, spA=120, ltA=performance.now(), falling=null, doneA=false;
+    function reset(){ stack=[{x:80,w:140}]; mv={x:0,w:140,d:1}; spA=120; }
+    function dropIt(){ if(doneA) return; var top=stack[stack.length-1], a=Math.max(mv.x,top.x), b=Math.min(mv.x+mv.w,top.x+top.w);
+      if(b-a<6){ snd.wrong(); msg('¡Se cayó toda la pila! Empezá de nuevo.',true); falling={x:mv.x,w:mv.w,y:0}; reset(); return; }
+      if(b-a<mv.w) falling={x:(mv.x<top.x?mv.x:b),w:mv.w-(b-a),y:0};
+      stack.push({x:a,w:b-a}); snd.thud(.35); snd.note(330+stack.length*40,.15); spA+=22; mv={x:Math.random()<.5?0:300-(b-a),w:b-a,d:Math.random()<.5?1:-1};
+      if(stack.length-1>=GOALA){ doneA=true; drop.disabled=true; snd.chime(); finish(); } else msg('Cajas: '+(stack.length-1)+' de '+GOALA); }
+    drop.addEventListener('click',dropIt); cvA.addEventListener('pointerdown',function(e){ e.preventDefault(); dropIt(); });
+    (function frA(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-ltA)/1000); ltA=now;
+      if(!doneA){ mv.x+=mv.d*spA*dt; if(mv.x<0){ mv.x=0; mv.d=1; } if(mv.x+mv.w>300){ mv.x=300-mv.w; mv.d=-1; } }
+      gA.fillStyle='#16130f'; gA.fillRect(0,0,300,340); var H=28, base=320, off=Math.max(0,stack.length-8)*H;
+      function crate(x,y,w,c){ gA.fillStyle=c; gA.fillRect(x,y,w,H-2); gA.strokeStyle='rgba(0,0,0,.45)'; gA.lineWidth=2; gA.strokeRect(x+1,y+1,w-2,H-4); gA.beginPath(); gA.moveTo(x+2,y+2); gA.lineTo(x+w-2,y+H-4); gA.stroke(); }
+      stack.forEach(function(s,i){ crate(s.x,base-(i+1)*H+off,s.w,i===0?'#5a4a3a':'#a8783e'); });
+      if(!doneA) crate(mv.x,base-(stack.length+1)*H+off-16,mv.w,'#c8944e');
+      if(falling){ falling.y+=dt*420; crate(falling.x,base-(stack.length)*H+off-16+falling.y,falling.w,'rgba(200,148,78,.6)'); if(falling.y>340) falling=null; }
+      requestAnimationFrame(frA); })();
+    msg('Tocá Soltar (o la pantalla) cuando la caja esté justo arriba de la pila. Lo que sobra se cae. Apilá '+GOALA+'.');
+  }
+  else if(type==='linterna'){
+    var cvL=el('canvas','skcv'); cvL.width=420; cvL.height=260; box.appendChild(cvL); box.appendChild(info); var gL=cvL.getContext('2d');
+    var lp={x:210,y:130}, sh={x:100,y:80}, tL=Math.random()*10, ph=[.7+Math.random()*.4,1.1+Math.random()*.5,Math.random()*6], progL=0, GOALL=4, ltL=performance.now(), doneL=false, onSh=false;
+    function mv2(e){ var r=cvL.getBoundingClientRect(); lp.x=(e.clientX-r.left)*420/r.width; lp.y=(e.clientY-r.top)*260/r.height; }
+    cvL.addEventListener('pointermove',mv2); cvL.addEventListener('pointerdown',function(e){ e.preventDefault(); mv2(e); });
+    (function frL(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-ltL)/1000); ltL=now;
+      if(!doneL){ tL+=dt*(1+progL*.12); sh.x=210+Math.sin(tL*ph[0]+ph[2])*165; sh.y=130+Math.sin(tL*ph[1])*95;
+        onSh=Math.hypot(lp.x-sh.x,lp.y-sh.y)<42; progL=onSh?progL+dt:Math.max(0,progL-dt*.5); if(progL>=GOALL){ doneL=true; snd.chime(); finish(); } }
+      gL.fillStyle='#2a2620'; gL.fillRect(0,0,420,260); for(var bx2=0;bx2<420;bx2+=60) for(var by=0;by<260;by+=30){ gL.fillStyle=((bx2/60+by/30)%2)?'#332e26':'#2d2922'; gL.fillRect(bx2+((by/30)%2)*30,by,58,28); }
+      gL.fillStyle='rgba(0,0,0,.92)'; gL.beginPath(); gL.ellipse(sh.x,sh.y,30,40,Math.sin(tL)*.3,0,7); gL.fill(); gL.fillStyle=onSh?'#ff3a2a':'#8a1a10'; gL.beginPath(); gL.arc(sh.x-9,sh.y-12,3.5,0,7); gL.arc(sh.x+9,sh.y-12,3.5,0,7); gL.fill();
+      var gr=gL.createRadialGradient(lp.x,lp.y,10,lp.x,lp.y,90); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.55,'rgba(0,0,0,.35)'); gr.addColorStop(1,'rgba(0,0,0,.93)'); gL.fillStyle=gr; gL.fillRect(0,0,420,260);
+      gL.fillStyle='#333'; gL.fillRect(20,244,380,8); gL.fillStyle='#ffd23a'; gL.fillRect(20,244,380*Math.min(1,progL/GOALL),8);
+      requestAnimationFrame(frL); })();
+    msg('Mové el mouse (o el dedo) para que la luz quede encima de la sombra. No la sueltes hasta llenar la barra.');
+  }
+  else if(type==='manos'){
+    var gridT=el('div','topo'), holes=[], hitT=0, GOALT=8, missT=0, doneT=false; box.appendChild(gridT); box.appendChild(info);
+    for(var hi=0;hi<6;hi++){ (function(k){ var b=el('button','hole'); b.setAttribute('aria-label','agujero '+(k+1)); b.addEventListener('pointerdown',function(e){ e.preventDefault(); if(doneT) return;
+        if(b.classList.contains('up')){ b.classList.remove('up'); b.classList.add('hit'); setTimeout(function(){ b.classList.remove('hit'); },250); hitT++; snd.thud(.35); snd.note(300+hitT*40,.15); msg('¡Le diste! '+hitT+' de '+GOALT); if(hitT>=GOALT){ doneT=true; snd.chime(); finish(); } }
+        else { snd.step(.2); } }); gridT.appendChild(b); holes.push(b); })(hi); }
+    function pop(){ if(!alive()||doneT) return; var free=holes.filter(function(h){ return !h.classList.contains('up'); }); if(free.length){ var h=pick(free), life=Math.max(520,1150-hitT*80); h.classList.add('up'); snd.creak&&Math.random()<.3&&snd.creak();
+        setTimeout(function(){ if(h.classList.contains('up')){ h.classList.remove('up'); if(!doneT){ missT++; msg('¡Se escondió! Llevás '+hitT+' de '+GOALT+'.',true); } } },life); }
+      setTimeout(pop,Math.max(380,900-hitT*60)*(.7+Math.random()*.6)); } setTimeout(pop,700);
+    msg('Tocá las manos de zombi antes de que se escondan. Necesitás '+GOALT+'.');
   }
   else if(type==='circuito'){
     var CW=5, CH=4, sy=Math.floor(Math.random()*CH), path=null;
