@@ -1062,14 +1062,14 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
       if(W.mound&&W.mound.scale.y<1.6) W.mound.scale.y=Math.min(1.6,W.mound.scale.y+dt*.6);
       /* the fire keeps going on the rubble, and a dark column of smoke rises */
       if(te>.8&&Math.random()<.5) puff('fire',221.5+Math.random()*2,.6+Math.random()*2,(Math.random()-.5)*22,.3,1.2+Math.random(),0,.8,2+Math.random()*2,.8+Math.random()*.6);
-      if(te>.6&&Math.random()<(W.boomM?.12:.35)) puff('smoke',222+Math.random()*2,3+Math.random()*3,(Math.random()-.5)*18,.2+Math.random()*.5,2+Math.random()*1.5,(Math.random()-.5)*.5,2.5,6,4.5+Math.random()*2);
+      if(te>.6&&Math.random()<(W.boomM?.06:.35)) puff('smoke',222+Math.random()*2,3+Math.random()*3,(Math.random()-.5)*18,.2+Math.random()*.5,2+Math.random()*1.5,(Math.random()-.5)*.5,2.5,6,4.5+Math.random()*2);
       if(te>1&&Math.random()<.2) puff('ember',222+Math.random()*2,1,(Math.random()-.5)*16,(Math.random()-.5),3+Math.random()*3,(Math.random()-.5),.1,0,1.5+Math.random());
-      if(W.boomM&&W.boomM.visible){ var gk=1-Math.pow(1-Math.min(1,te/1.2),3), bs=.03+gk*.4+te*.018; W.boomM.scale.set(bs,bs*(1+te*.03),bs); W.boomM.position.y=-.4+te*.12; W.boomM.rotation.y=PI/2+te*.04;
-        var ht=Math.min(1,te/5.5), mt=W.boomMat; mt.emissive.setRGB(1-ht*.75,.46-ht*.36,.1-ht*.07); mt.emissiveIntensity=(te<.25?1.6:1.15-ht*.75)*(.85+Math.random()*.15); mt.color.setRGB(.22-ht*.12,.12-ht*.05,.07-ht*.02);
-        mt.opacity=te<5.4?1:Math.max(0,1-(te-5.4)/.9); mt.depthWrite=mt.opacity>.6; if(mt.opacity<=0) W.boomM.visible=false; }
+      if(W.boomM&&W.boomM.visible){ var gk=1-Math.pow(1-Math.min(1,te/1.2),3), bs=.03+gk*.44+te*.018; W.boomM.scale.set(bs,bs*(1+te*.03),bs); W.boomM.position.y=-.4+te*.12; W.boomM.rotation.y=PI/2+te*.04;
+        var ht=Math.min(1,te/5.5), mt=W.boomMat; mt.emissive.setRGB(1-ht*.45,.26-ht*.18,.05-ht*.03); mt.emissiveIntensity=(te<.25?2:1.6-ht*.7)*(.88+Math.random()*.12); mt.color.setRGB(.4-ht*.15,.08-ht*.03,.03);
+        mt.opacity=te<5.8?1:Math.max(0,1-(te-5.8)/.8); mt.depthWrite=mt.opacity>.6; if(mt.opacity<=0) W.boomM.visible=false; }
       if(ring){ var rk=Math.min(1,te/.9); ring.scale.setScalar(1+rk*30); ring.material.opacity=.7*(1-rk); if(rk>=1){ fx.remove(ring); ring=null; } } }
     for(var i=parts.length-1;i>=0;i--){ var p2=parts[i], u=p2.userData; u.age+=dt; var a=u.age/u.life; if(a>=1){ fx.remove(p2); p2.material.dispose(); parts.splice(i,1);
-        if(u.k==='fire'&&Math.random()<(W.boomM?.2:.5)) puff('smoke',p2.position.x,p2.position.y,p2.position.z,u.v.x*.3,1.5+Math.random(),u.v.z*.3,p2.scale.x*.8,4,3+Math.random()*2); continue; }
+        if(u.k==='fire'&&Math.random()<(W.boomM?.1:.5)) puff('smoke',p2.position.x,p2.position.y,p2.position.z,u.v.x*.3,1.5+Math.random(),u.v.z*.3,p2.scale.x*.8,4,3+Math.random()*2); continue; }
       var drag=u.k==='ember'?.995:(u.k==='dust'?.94:.92); u.v.multiplyScalar(Math.pow(drag,60*dt));
       if(u.k==='fire'||u.k==='smoke') u.v.y+=(u.k==='fire'?2.2:1.1)*dt; if(u.k==='ember'){ u.v.y-=6*dt; if(p2.position.y<.05){ p2.position.y=.05; u.v.set(0,0,0); } }
       p2.position.addScaledVector(u.v,dt); p2.material.rotation+=u.spin*dt; p2.scale.setScalar(u.s0+u.grow*(1-Math.pow(1-Math.min(1,a),2)));
