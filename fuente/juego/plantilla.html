@@ -388,7 +388,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 <script>
 /*ASSETS*/
 /* models kept as separate files (web version): start downloading them right away */
-if(window.MODEL_FILES){ window.__assetP=Promise.all(Object.keys(MODEL_FILES).map(function(k){ return fetch(MODEL_FILES[k]).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b){ window[k]=b; }).catch(function(){}); })); }
+if(window.MODEL_FILES){ window.__assetP=Promise.all(Object.keys(MODEL_FILES).map(function(k){ return fetch(MODEL_FILES[k]).then(function(r){ if(!r.ok) throw 0; return /\.txt(\?|$)/.test(MODEL_FILES[k])?r.text():r.arrayBuffer(); }).then(function(b){ window[k]=b; }).catch(function(){}); })); }
 </script>
 <script>
 /*BANCO*/
@@ -1080,6 +1080,10 @@ function loadProps(){
       else if(/cork/i.test(n)){ o.material=new THREE.MeshStandardMaterial({color:0x9a7650,roughness:.95}); }
       else { o.material=o.material.clone(); o.material.roughness=.8; if(o.material.emissive) o.material.emissive.setRGB(0,0,0); } });
     var g=fitBox(m,null,.3,null,0); g.position.set(25.55,.962,7.5); g.rotation.y=PI; scene.add(g); (W.cones||[]).forEach(hideOld); });
+  glbOf(window.JRGLB,function(m){ if(!W.jar) return; /* glass jar with a greenish liquid; the old cylinder stays (invisible) so it can still be touched */
+    m.traverse(function(o){ if(!o.isMesh) return; var glass=o.material&&o.material.transparent; o.material=glass?new THREE.MeshStandardMaterial({color:0x5aa86a,transparent:true,opacity:.38,roughness:.05,metalness:.1,depthWrite:false}):new THREE.MeshStandardMaterial({color:0x2a4a34,roughness:.4}); o.renderOrder=3; o.castShadow=false; });
+    var g=fitBox(m,null,.32,null,0); W.jar.parent.add(g); hideOld(W.jar); });
+  glbOf(window.EYGLB,function(m){ if(!W.eye) return; var g=fitBox(m,.1,null,null,0); g.children[0].position.y-=.05; g.rotation.y=-PI/2; W.eye.add(g); [].concat(W.eye.material).forEach(function(mt){ mt.visible=false; }); });
   glbOf(window.SKGLB,function(m){ if(!W.sk||!W.skull) return; var mesh=null; m.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var geo=mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); var bb=geo.boundingBox, k=1.68/(bb.max.y-bb.min.y), cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
     geo.translate(-cx,-bb.min.y,-cz); geo.scale(k,k,k); geo.translate(0,.05,0); geo.rotateY(SKROT); if(geo.index) geo=geo.toNonIndexed();
@@ -1749,7 +1753,7 @@ function buildWorld(){
   var mic=new THREE.Group(); mic.position.set(22.8,.96,7.5); scene.add(mic);
   box(.22,.03,.18,mm,0,0,0,{parent:mic,cast:true}); box(.04,.32,.04,mm,-.06,.16,0,{parent:mic,cast:true}); var tube=cyl(.03,.035,.26,mm,0,.3,0,{parent:mic}); tube.rotation.z=-.4; box(.14,.02,.12,mm,0,.12,0,{parent:mic}); tagAll(mic,'microscopio');
   var jarG=new THREE.Group(); jarG.position.set(25,.96,7.5); scene.add(jarG);
-  var jar=cyl(.11,.11,.3,M({color:0x3d8a3a,transparent:true,opacity:.5,roughness:.05,metalness:.1}),0,.15,0,{parent:jarG}); tag(jar,'frasco');
+  var jar=cyl(.11,.11,.3,M({color:0x3d8a3a,transparent:true,opacity:.5,roughness:.05,metalness:.1}),0,.15,0,{parent:jarG}); tag(jar,'frasco'); W.jar=jar;
   W.eye=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),new THREE.MeshBasicMaterial({map:ct(64,64,function(x){ x.fillStyle='#eee8d8'; x.fillRect(0,0,64,64); x.fillStyle='#3a5a8a'; x.beginPath(); x.arc(16,32,10,0,7); x.fill(); x.fillStyle='#000'; x.beginPath(); x.arc(16,32,5,0,7); x.fill(); x.strokeStyle='#a33'; x.beginPath(); x.moveTo(40,20); x.lineTo(30,30); x.stroke(); })}));
   W.eye.position.set(0,.15,0); W.eye.rotation.y=-PI/2; jarG.add(W.eye);
   [[23.6,0x5aa4b8],[24.4,0xc9943a],[26.3,0xa04090]].forEach(function(f){ var fl=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,16),M({color:f[1],transparent:true,opacity:.55,roughness:.05})); fl.position.set(f[0],1.07,7.4); scene.add(fl); (W.cones=W.cones||[]).push(fl); });

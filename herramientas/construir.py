@@ -8,7 +8,8 @@ Genera:
                         Los modelos 3D NO van adentro: se bajan de fuente/modelos/ al entrar.
     Cirius_School.html  versión para abrir con doble clic en la PC (todo adentro, un solo archivo)
     salida/escuela.html versión para el artefacto de claude.ai (no se sube al repositorio);
-                        igual que la web: se publica junto con los archivos de fuente/modelos/
+                        se publica junto con salida/modelos/*.txt (los modelos en base64,
+                        porque el artefacto no sirve archivos .glb)
 """
 import base64
 import hashlib
@@ -49,6 +50,8 @@ MODELOS = [
     ('LBGLB', 'lab_table.glb'),    # mesada del laboratorio con pileta
     ('SKGLB', 'skeleton.glb'),     # esqueleto de biología
     ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
+    ('JRGLB', 'jar.glb'),          # frasco de vidrio del laboratorio
+    ('EYGLB', 'eye.glb'),          # el ojo que flota adentro del frasco
 ]
 
 
@@ -69,7 +72,7 @@ def b64(*partes):
     return base64.b64encode(leer(*partes, binario=True)).decode()
 
 
-def armar(modelos_aparte=False):
+def armar(modelos_aparte=False, como_texto=False):
     plantilla = leer(FUENTE, 'juego', 'plantilla.html')
     banco = leer(FUENTE, 'juego', 'banco.js')
     carpeta_sonidos = os.path.join(FUENTE, 'sonidos')
@@ -80,7 +83,10 @@ def armar(modelos_aparte=False):
         rutas = {}
         for var, archivo in MODELOS:
             h = hashlib.md5(leer(FUENTE, 'modelos', archivo, binario=True)).hexdigest()[:8]
-            rutas[var] = 'fuente/modelos/%s?v=%s' % (archivo, h)
+            if como_texto:  # el artefacto de claude.ai no sirve .glb: van en base64 dentro de un .txt
+                rutas[var] = 'modelos/%s.txt?v=%s' % (archivo[:-4], h)
+            else:
+                rutas[var] = 'fuente/modelos/%s?v=%s' % (archivo, h)
         partes.append('var MODEL_FILES=' + json.dumps(rutas) + ';')
     else:
         for var, archivo in MODELOS:
@@ -124,11 +130,16 @@ def pagina(cabeza, cuerpo):
 def main():
     juego = armar()
     web = armar(modelos_aparte=True)
+    artefacto = armar(modelos_aparte=True, como_texto=True)
+    os.makedirs(os.path.join(RAIZ, 'salida', 'modelos'), exist_ok=True)
+    for var, archivo in MODELOS:
+        with open(os.path.join(RAIZ, 'salida', 'modelos', archivo[:-4] + '.txt'), 'w') as f:
+            f.write(b64(FUENTE, 'modelos', archivo))
     os.makedirs(os.path.join(RAIZ, 'salida'), exist_ok=True)
     salidas = {
         os.path.join(RAIZ, 'index.html'): pagina(CABEZA_WEB, web),
         os.path.join(RAIZ, 'Cirius_School.html'): pagina(CABEZA_PC, juego),
-        os.path.join(RAIZ, 'salida', 'escuela.html'): web,
+        os.path.join(RAIZ, 'salida', 'escuela.html'): artefacto,
     }
     for ruta, texto in salidas.items():
         with open(ruta, 'w', encoding='utf-8') as f:
