@@ -33,6 +33,7 @@ MODELOS = [
     ('PCGLB', 'computer.glb'), # computadora vieja con teclado (sala de computación)
     ('HGLB', 'hoop.glb'),     # aro de básquet con tablero (gimnasio)
     ('BBGLB', 'ball.glb'),    # pelota de básquet
+    ('EXGLB', 'explosion.glb'),  # explosión final (forma de hongo de fuego)
 ]
 
 
