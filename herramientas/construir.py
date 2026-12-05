@@ -34,6 +34,7 @@ MODELOS = [
     ('HGLB', 'hoop.glb'),     # aro de básquet con tablero (gimnasio)
     ('BBGLB', 'ball.glb'),    # pelota de básquet
     ('EXGLB', 'explosion.glb'),  # explosión final (forma de hongo de fuego)
+    ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
 ]
 
 
