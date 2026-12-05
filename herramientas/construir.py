@@ -51,6 +51,8 @@ MODELOS = [
     ('TDGLB', 'teacher_desk.glb'), # escritorio del profesor (aula)
     ('SBGLB', 'scoreboard.glb'),   # marcador del gimnasio
     ('GRGLB', 'bleachers.glb'),    # gradas de madera del gimnasio
+    ('CNGLB', 'candle.glb'),# vela de la biblioteca
+    ('EXTGLB', 'extinguisher.glb'),# matafuegos (pasillo y pasillo de la carrera)
     ('LRGLB', 'lab_room.glb'),     # laboratorio amueblado completo (mesadas, mesas, sillas tiradas)
     ('SKGLB', 'skeleton.glb'),     # esqueleto de biología
     ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
