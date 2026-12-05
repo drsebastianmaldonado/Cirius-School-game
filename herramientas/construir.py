@@ -4,11 +4,14 @@ Uso (desde la carpeta del repositorio):
     python3 herramientas/construir.py
 
 Genera:
-    index.html          versión web / celular (la que publica GitHub Pages)
-    Cirius_School.html  versión para abrir con doble clic en la PC
-    salida/escuela.html versión para el artefacto de claude.ai (no se sube al repositorio)
+    index.html          versión web / celular (la que publica GitHub Pages).
+                        Los modelos 3D NO van adentro: se bajan de fuente/modelos/ al entrar.
+    Cirius_School.html  versión para abrir con doble clic en la PC (todo adentro, un solo archivo)
+    salida/escuela.html versión para el artefacto de claude.ai (no se sube al repositorio);
+                        igual que la web: se publica junto con los archivos de fuente/modelos/
 """
 import base64
+import hashlib
 import json
 import os
 
@@ -35,6 +38,17 @@ MODELOS = [
     ('BBGLB', 'ball.glb'),    # pelota de básquet
     ('EXGLB', 'explosion.glb'),  # explosión final (forma de hongo de fuego)
     ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
+    ('BP1GLB', 'mochila1.glb'),  # mochila 1 (aparece al azar en las sillas)
+    ('BP2GLB', 'mochila2.glb'),  # mochila 2 (aparece al azar en las sillas)
+    ('BP3GLB', 'mochila3.glb'),  # mochila 3 (aparece al azar en las sillas)
+    ('BP4GLB', 'mochila4.glb'),  # mochila 4 (aparece al azar en las sillas)
+    ('LKGLB', 'lockers.glb'),      # casilleros del pasillo
+    ('SHGLB', 'bookshelf.glb'),    # biblioteca de madera con libros
+    ('CKGLB', 'wall_clock.glb'),   # reloj de pared del aula (la hora sigue siendo la del acertijo)
+    ('BDGLB', 'hospital_bed.glb'), # camilla de la enfermería
+    ('LBGLB', 'lab_table.glb'),    # mesada del laboratorio con pileta
+    ('SKGLB', 'skeleton.glb'),     # esqueleto de biología
+    ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
 ]
 
 
@@ -55,15 +69,22 @@ def b64(*partes):
     return base64.b64encode(leer(*partes, binario=True)).decode()
 
 
-def armar():
+def armar(modelos_aparte=False):
     plantilla = leer(FUENTE, 'juego', 'plantilla.html')
     banco = leer(FUENTE, 'juego', 'banco.js')
     carpeta_sonidos = os.path.join(FUENTE, 'sonidos')
     sonidos = {f[:-4]: b64(carpeta_sonidos, f) for f in sorted(os.listdir(carpeta_sonidos)) if f.endswith('.mp3')}
     partes = ['var SOUNDS=' + json.dumps(sonidos) + ';',
               'var ANIM=' + leer(FUENTE, 'modelos', 'anim.json') + ';']
-    for var, archivo in MODELOS:
-        partes.append('var %s="%s";' % (var, b64(FUENTE, 'modelos', archivo)))
+    if modelos_aparte:
+        rutas = {}
+        for var, archivo in MODELOS:
+            h = hashlib.md5(leer(FUENTE, 'modelos', archivo, binario=True)).hexdigest()[:8]
+            rutas[var] = 'fuente/modelos/%s?v=%s' % (archivo, h)
+        partes.append('var MODEL_FILES=' + json.dumps(rutas) + ';')
+    else:
+        for var, archivo in MODELOS:
+            partes.append('var %s="%s";' % (var, b64(FUENTE, 'modelos', archivo)))
     for var, archivo in TEXTURAS:
         partes.append('var %s="%s";' % (var, b64(FUENTE, 'texturas', archivo)))
     return plantilla.replace('/*ASSETS*/', '\n'.join(partes)).replace('/*BANCO*/', banco)
@@ -102,18 +123,22 @@ def pagina(cabeza, cuerpo):
 
 def main():
     juego = armar()
+    web = armar(modelos_aparte=True)
     os.makedirs(os.path.join(RAIZ, 'salida'), exist_ok=True)
     salidas = {
-        os.path.join(RAIZ, 'index.html'): pagina(CABEZA_WEB, juego),
+        os.path.join(RAIZ, 'index.html'): pagina(CABEZA_WEB, web),
         os.path.join(RAIZ, 'Cirius_School.html'): pagina(CABEZA_PC, juego),
-        os.path.join(RAIZ, 'salida', 'escuela.html'): juego,
+        os.path.join(RAIZ, 'salida', 'escuela.html'): web,
     }
     for ruta, texto in salidas.items():
         with open(ruta, 'w', encoding='utf-8') as f:
             f.write(texto)
         print('%-60s %.2f MB' % (os.path.relpath(ruta, RAIZ), len(texto.encode('utf-8')) / 1e6))
-    if len(juego.encode('utf-8')) > 16_000_000:
+    if len(web.encode('utf-8')) > 16_000_000:
         print('ATENCIÓN: salida/escuela.html pasa los 16 MB: el artefacto de claude.ai no lo va a aceptar.')
+    for var, archivo in MODELOS:
+        if os.path.getsize(os.path.join(FUENTE, 'modelos', archivo)) > 15_000_000:
+            print('ATENCIÓN: %s pasa los 15 MB: el artefacto no lo va a aceptar.' % archivo)
 
 
 if __name__ == '__main__':
