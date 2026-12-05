@@ -20,7 +20,7 @@
   `makeClips(rest)` escala la cadera al personaje; `fitClip` saca las pistas de huesos que el modelo no tiene
   (si no, three.js mueve el cuerpo entero: la Girl Scout no tiene huesos de ojos).
 - Los huesos se renombran `zb_<nombre>`. Algunos GLB traen un esqueleto por malla: se re-vinculan al primero.
-- El monstruo gigante es una malla sin esqueleto: se mueve con balanceo por código (`updGiant`).
+- El monstruo gigante (`giant.glb`) tiene un esqueleto armado a mano en Blender con la animación Zombie Walk (de Mixamo, pasada por dirección de huesos y pesos geodésicos). `updGiant` avanza el clip según lo que se mueve.
 - La reacción al spray usa cinemática inversa de dos huesos por brazo (`coverEyes`).
 - iOS: no usar regex con lookbehind.
 - Pruebas: Playwright con swiftshader es muy lento (2–8 fps); para capturar escenas con tiempo, usar cámara lenta (ver historial).
