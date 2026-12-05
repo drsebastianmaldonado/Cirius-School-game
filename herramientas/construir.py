@@ -47,7 +47,7 @@ MODELOS = [
     ('SHGLB', 'bookshelf.glb'),    # biblioteca de madera con libros
     ('CKGLB', 'wall_clock.glb'),   # reloj de pared del aula (la hora sigue siendo la del acertijo)
     ('BDGLB', 'hospital_bed.glb'), # camilla de la enfermería
-    ('LBGLB', 'lab_table.glb'),    # mesada del laboratorio con pileta
+    ('LRGLB', 'lab_room.glb'),     # laboratorio amueblado completo (mesadas, mesas, sillas tiradas)
     ('SKGLB', 'skeleton.glb'),     # esqueleto de biología
     ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
     ('JRGLB', 'jar.glb'),          # frasco de vidrio del laboratorio
