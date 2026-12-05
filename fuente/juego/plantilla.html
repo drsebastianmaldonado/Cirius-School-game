@@ -274,7 +274,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 <section id="start" class="screen">
   <div class="eyebrow">Sala de escape en 3D · 15 cuartos · 5 vidas</div>
   <h1>Cirius <span>School</span></h1>
-  <div class="eyebrow" style="font-size:.7rem;opacity:.75;text-align:center;align-self:center;margin-top:-4px">by Ciro Maldonado y Sebastián Maldonado</div>
+  <p class="byline" style="text-align:center;margin:-6px 0 4px;font-size:.82rem;letter-spacing:.08em;opacity:.7">by Ciro Maldonado y Sebastián Maldonado</p>
   <p>Te quedaste dormido en el aula de 6°C de la Cirius School, una escuela abandonada hace años. Cuando abriste los ojos era de noche, las luces estaban cortadas y todo estaba cerrado con llave.</p>
   <p>Recorré las ocho salas y resolvé sus acertijos. En cada cuarto la puerta se cierra: con el primer error se abre sola, con el segundo se escucha el grito de la zombi y, con el tercero, entra y te come. Si resolvés todo, ganás un spray espanta-zombis: al salir al pasillo la zombi viene caminando y tenés 5 segundos para usarlo. Si salís sin el spray, te ataca.</p>
   <p>Algunos acertijos son tareas para hacer con las manos: conectar cables, enfocar un microscopio, tomar el pulso, repetir un ritmo…</p>
@@ -649,7 +649,7 @@ var LOOKS={
   busto:{title:'El busto del fundador',kind:'look',q:'Un busto de bronce verdoso sobre un pedestal de piedra. La placa dice: "Al fundador de la Cirius School, 1931". Los ojos están gastados, como si alguien los hubiera rayado… pero parece que te siguen.'},
   hamaca:{title:'Las hamacas',kind:'look',q:'Las hamacas se mueven solas, despacio, aunque no hay viento.'},
   espejo:{title:'El espejo',kind:'look',q:'Te mirás en el espejo. Por un segundo, tu reflejo no hizo lo mismo que vos.'},
-  camilla:{title:'La camilla',kind:'look',q:'Hay algo debajo de la sábana. Tiene forma de persona. No se mueve… por ahora.'},
+  camilla:{title:'La camilla',kind:'look',q:'Es el portero. Está atado a la camilla con cinta gris y te sigue con la mirada. Gruñe y tira de la cinta… pero no se puede soltar. Por ahora.'},
   piano:{title:'El piano',kind:'look',q:'Las teclas están cubiertas de polvo, menos unas pocas. Alguien las tocó hace muy poco.'},
   muneca:{title:'La muñeca',kind:'look',q:'Una muñeca de porcelana con la cara rajada. Estás seguro de que antes estaba en otra silla.'},
   telefono:{title:'El teléfono',kind:'look',q:'Levantás el tubo. Silencio. Después, una voz que susurra: "Ya sé dónde estás".'},
@@ -1076,8 +1076,18 @@ function fitBox(m,w,h,d,ry){ var g=new THREE.Group(), inner=new THREE.Group(); i
 function hideOld(me){ if(!me) return; me.material=me.material.clone?me.material.clone():me.material; [].concat(me.material).forEach(function(mt){ mt.visible=false; }); me.castShadow=false; }
 function matByName(root,re){ var hit=null; root.traverse(function(o){ if(o.isMesh&&!hit&&[].concat(o.material).some(function(mt){ return re.test(mt.name||''); })) hit=o; }); return hit; }
 var MAPROT=PI/2, MAPROTZ=PI/2, LOCKROT=0, SHELFROT=-PI/2, LABROT=PI, SKROT=0;
-var EYEX=.033, EYEY=.55, EYEZ=.035, TDROT=0, SBROT=0;
+var EYEROT=0, EYEX=.033, EYEY=.55, EYEZ=.035, TDROT=0, SBROT=0;
 var BINS=[[9.5,9.45,.4],[2.5,2.55,-.7],[13.6,1.68,2.1],[31.5,-1.68,.3],[43.5,1.68,-1.2],[60.5,-1.68,.9]];
+var ZLIFT=.0;
+function bedZombie(dt,time){ var Z=W.bedZ, d=Math.hypot(S.px-33,S.pz+6); if(d>14) return;
+  Z.next-=dt; if(Z.next<=0){ Z.fit=.8+Math.random()*1.4; Z.next=Z.fit+1.5+Math.random()*3.5; }
+  var a=Z.fit>0?1:.18; if(Z.fit>0) Z.fit-=dt; var j=function(f,p){ return Math.sin(time*f+p)*a; };
+  Z.body.rotation.x=j(23,0)*.035+j(7,1)*.02; Z.body.position.y=-.025+Math.abs(j(17,2))*.02;
+  if(Z.head) { Z.head.rotation.z=j(11,.5)*.25; Z.head.rotation.x=j(6,1.3)*.2; }
+  if(Z.boots) Z.boots.rotation.x=j(19,.7)*.18;
+  if(Z.hands&&Z.h0) Z.hands.position.set(Z.h0.x+j(29,.2)*.6,Z.h0.y,Z.h0.z+j(31,1.1)*.6);
+  Z.snd-=dt; if(Z.snd<=0&&zone==='enf'&&!busy&&!cineOn){ Z.snd=2.5+Math.random()*4; var ang=Math.atan2(33-S.px,-6-S.pz), rel=ang-(S.yaw+PI), pan=Math.max(-1,Math.min(1,-Math.sin(rel)));
+    if(BUF.grunido) play('grunido',Math.max(.15,.7-d*.06),pan,{rate:.7+Math.random()*.25}); else snd.growl(pan); } }
 function loadProps(){
   glbOf(window.LKGLB,function(m){ (W.lockBanks||[]).forEach(function(bk){ var g=fitBox(m.clone(),2,1.8,.42,LOCKROT); g.position.set(bk.position.x,0,bk.position.z); g.rotation.y=bk.rotation.y; scene.add(g); hideOld(bk); }); });
   glbOf(window.SHGLB,function(m){ (W.shelves||[]).forEach(function(me){ var g=fitBox(m.clone(),2.1,2.4,.45,SHELFROT); g.position.set(me.position.x,0,me.position.z); g.rotation.y=me.rotation.y; scene.add(g); me.material=me.material.map(function(mt){ var c=mt.clone(); c.visible=false; return c; }); me.castShadow=false; }); });
@@ -1107,6 +1117,28 @@ function loadProps(){
       x.fillStyle='#141414'; x.fillRect(.127*w,.56*h,.091*w,.034*h); x.fillStyle='#ff2a1a'; x.font='bold '+Math.round(h*.03)+'px monospace'; x.fillText('00:00',.1725*w,.578*h);
       var t=new THREE.CanvasTexture(c); t.flipY=mat.map.flipY; t.encoding=mat.map.encoding; t.wrapS=mat.map.wrapS; t.wrapT=mat.map.wrapT; mat.map=t; mat.emissive=new THREE.Color(1,1,1); mat.emissiveMap=t; mat.emissiveIntensity=.25; mat.needsUpdate=true; }
     var g=fitBox(m,1.7,null,null,SBROT); g.position.set(67.9,2.15,8); g.rotation.y=-PI/2; scene.add(g); hideOld(W.scoreB); });
+  glbOf(window.SGLB,function(m){ if(!W.torso||!W.cam) return; /* the janitor zombie, taped down on the infirmary bed: it writhes and growls but cannot get up */
+    var lie=new THREE.Group(); lie.add(m); m.rotation.x=-PI/2; var g=new THREE.Group(); g.add(lie); lie.rotation.y=PI/2; g.updateMatrixWorld(true);
+    var bb=new THREE.Box3().setFromObject(g), k=1.72/(bb.max.x-bb.min.x); g.scale.setScalar(k); g.updateMatrixWorld(true); bb.setFromObject(g);
+    var cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, tor=null; m.traverse(function(o){ if(o.isMesh&&/torso/i.test(o.name)) tor=o; }); var tb=tor?new THREE.Box3().setFromObject(tor):bb; /* rest on his back: the torso touches the mattress, the posed arm and leg stick out */
+    var body=new THREE.Group(); body.add(g); g.position.set(-cx-.04,-tb.min.y+ZLIFT,-cz);
+    body.position.set(.01,-.03+.005,0); W.torso.add(body); /* W.torso sits .82 above the bed frame, the mattress top is at .79 */
+    var parts={}; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ mt.roughness=.85; mt.metalness=0; }); var n=o.name.toLowerCase(); if(/head/.test(n)) parts.head=o; else if(/hand/.test(n)) parts.hands=o; else if(/boot/.test(n)) parts.boots=o; } });
+    /* pivot the head at the neck and the boots at the ankles so they can move on their own */
+    function pivot(me,atTop){ if(!me) return null; me.geometry.computeBoundingBox(); var b=me.geometry.boundingBox, pv=new THREE.Group(), par=me.parent; par.add(pv); pv.position.set((b.min.x+b.max.x)/2,atTop?b.max.y:b.min.y,(b.min.z+b.max.z)/2); pv.updateMatrixWorld(true); pv.attach(me); return pv; }
+    var hp=pivot(parts.head,false), bp=pivot(parts.boots,true);
+    /* duct tape across chest, belly, thighs and shins, wrapped round the bed */
+    body.updateMatrixWorld(true); var inv=new THREE.Matrix4().copy(W.torso.matrixWorld).invert(), pts=[], v=new THREE.Vector3();
+    m.traverse(function(o){ if(!o.isMesh) return; var P=o.geometry.attributes.position, M2=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld); for(var i=0;i<P.count;i+=7){ v.fromBufferAttribute(P,i).applyMatrix4(M2); if(Math.abs(v.z)<.13) pts.push(v.x,v.y); } });
+    W.torso.children.forEach(function(c){ if(c.isMesh) hideOld(c); }); hideOld(W.sheetLegs);
+    var tapeM=new THREE.MeshStandardMaterial({color:0x1c1c1a,roughness:.55,metalness:.2}), x0=bb.min.x-cx-.04+.01, L=bb.max.x-bb.min.x;
+    [.3,.46,.64].forEach(function(f){ var tx=x0+L*f, top=-.03; for(var i=0;i<pts.length;i+=2){ if(Math.abs(pts[i]-tx)<.04&&pts[i+1]>top&&pts[i+1]<.17) top=pts[i+1]; }
+      box(.06,.006,.3,tapeM,tx,top+.004,0,{parent:W.torso}); [-1,1].forEach(function(sd){ var dz=.15, dy=top+.03, len=Math.hypot(dz,dy); var sb=box(.06,.006,len+.01,tapeM,tx,top-dy/2,sd*(.15+dz/2),{parent:W.torso}); sb.rotation.x=sd*Math.atan2(dy,dz); }); });
+    W.bedZ={body:body,head:hp,boots:bp,hands:parts.hands,h0:parts.hands?parts.hands.position.clone():null,t:0,fit:0,next:2,snd:3}; });
+  glbOf(window.GRGLB,function(m){ /* wooden bleachers along the gym's west wall, the high side against the wall */
+    m.traverse(function(o){ if(o.isMesh){ [].concat(o.material).forEach(function(mt){ mt.color=new THREE.Color(0x6a4a2e); mt.roughness=.85; mt.metalness=0; }); } });
+    [4.65,8.7].forEach(function(z){ var g=fitBox(m.clone(),null,1.32,null,0); g.rotation.y=PI; g.updateMatrixWorld(true); var bb=new THREE.Box3().setFromObject(g); g.position.set(56.08-bb.min.x,0,z-(bb.min.z+bb.max.z)/2); scene.add(g);
+      g.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; } }); colliders.push({x0:56,x1:56.08+(bb.max.x-bb.min.x),z0:z-(bb.max.z-bb.min.z)/2,z1:z+(bb.max.z-bb.min.z)/2}); }); });
   glbOf(window.TCGLB,function(m){ /* metal trash cans in the classroom and along the corridor */
     BINS.forEach(function(b){ var g=fitBox(m.clone(),null,.9,null,0); g.position.set(b[0],0,b[1]); g.rotation.y=b[2]; g.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; } }); scene.add(g); colliders.push({x0:b[0]-.3,x1:b[0]+.3,z0:b[1]-.3,z1:b[1]+.3}); }); });
   glbOf(window.LRGLB,function(m){ /* the whole furnished laboratory (counters, tables, shelves, two knocked-over chairs), laid out to fill the room */
@@ -1136,7 +1168,7 @@ function loadProps(){
     old.forEach(function(c){ c.traverse(function(o){ if(o.isMesh) hideOld(o); }); });
     var body=new THREE.Mesh(mk(bodyP,bodyN),bone); body.castShadow=!LOWQ; W.sk.add(body); tag(body,'esqueleto'); var head=new THREE.Mesh(mk(headP,headN),bone); head.castShadow=!LOWQ; W.skull.add(head); tag(head,'esqueleto');
     glbOf(window.EYGLB,function(em){ head.geometry.computeBoundingBox(); var hb=head.geometry.boundingBox, ey=hb.min.y+(hb.max.y-hb.min.y)*EYEY, ez=hb.max.z-EYEZ;
-      [-1,1].forEach(function(sd){ var e=fitBox(em.clone(),.042,null,null,0); e.children[0].position.y-=.021; e.position.set(sd*EYEX,ey,ez); e.rotation.y=-PI/2; W.skull.add(e); }); }); });
+      [-1,1].forEach(function(sd){ var e=fitBox(em.clone(),.042,null,null,0); e.children[0].position.y-=.021; e.position.set(sd*EYEX,ey,ez); e.rotation.y=EYEROT; W.skull.add(e); }); }); });
 }
 /* turn the wall clock's hands: the stopped time once the note is read, otherwise ten past ten */
 function clockHands(){ if(!W.ckHands) return; var st=S&&S.solved&&S.solved.notaDir&&S.G&&S.G.clock, h=st?S.G.clock.h:10, m=st?S.G.clock.m:9;
@@ -1826,7 +1858,7 @@ function buildWorld(){
   var bot=new THREE.Group(); bot.position.set(29.15,1.5,-6); scene.add(bot); box(.22,.6,.5,white,0,0,0,{parent:bot,cast:true}); box(.02,.16,.05,M({color:0xb01818}),.12,.05,0,{parent:bot}); box(.02,.05,.16,M({color:0xb01818}),.12,.05,0,{parent:bot}); tagAll(bot,'botiquin');
   var bal=new THREE.Group(); bal.position.set(35.9,0,-8.9); scene.add(bal); box(.4,.08,.4,steel,0,.04,0,{parent:bal,cast:true}); cyl(.03,.03,1.3,steel,0,.7,-.15,{parent:bal}); box(.3,.25,.06,white,0,1.35,-.15,{parent:bal,cast:true}); tagAll(bal,'balanza'); colliders.push({x0:35.6,x1:36.2,z0:-9.2,z1:-8.6});
   var cam=new THREE.Group(); cam.position.set(33,0,-6); scene.add(cam); box(1.9,.06,.7,steel,0,.75,0,{parent:cam,cast:true}); [[-.85,-.3],[.85,-.3],[-.85,.3],[.85,.3]].forEach(function(p){ cyl(.02,.02,.75,steel,p[0],.375,p[1],{parent:cam,seg:6}); }); W.cam=cam; W.camOld=cam.children.slice();
-  var sheet=M({color:0xd9d6cc,roughness:.95}); box(.95,.18,.55,sheet,.45,.87,0,{parent:cam,cast:true});
+  var sheet=M({color:0xd9d6cc,roughness:.95}); W.sheetLegs=box(.95,.18,.55,sheet,.45,.87,0,{parent:cam,cast:true});
   W.torso=new THREE.Group(); W.torso.position.set(0,.82,0); cam.add(W.torso); box(.85,.2,.55,sheet,-.42,.08,0,{parent:W.torso,cast:true}); var hd=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),sheet); hd.position.set(-.82,.14,0); hd.castShadow=true; W.torso.add(hd);
   tagAll(cam,'camilla'); colliders.push({x0:32,x1:34,z0:-6.4,z1:-5.6});
   box(.5,.06,.4,white,36.65,.85,-4.5,{cast:true}); cyl(.05,.05,.85,white,36.65,.42,-4.5,{});
@@ -2061,6 +2093,7 @@ function update(dt,time){
   if(flashBoost>0) flashBoost=Math.max(0,flashBoost-dt*4);
   Object.keys(doors).forEach(function(k){ var d=doors[k]; if(Math.abs(d.cur-d.target)>.001){ var s2=d.fast?9:1.6; d.cur+=Math.sign(d.target-d.cur)*Math.min(Math.abs(d.target-d.cur),dt*s2); d.g.rotation.y=d.cur; if(d.g2) d.g2.rotation.y=-d.cur; } });
   sparks.forEach(function(s,i){ s.material.opacity=.25+.75*Math.max(0,Math.sin(time*2.2+i)); var k=.12+(.5+.5*Math.sin(time*3))*.06; s.scale.set(k,k,k); });
+  if(W.bedZ) bedZombie(dt,time);
   candleLight.intensity=1+Math.random()*.4; W.flame.scale.y=1.6+Math.random()*.5;
   var lp=RLP[zone], li=0; if(lp&&!lightsOff) li=rlMode(lp.m,time);
   if(W.roomL){ if(W.rlz!==zone){ W.rlz=zone; if(lp){ W.roomL.position.set(lp.p[0],lp.p[1],lp.p[2]); W.roomL.color.setHex(lp.c); W.roomL.distance=lp.d||10; } } W.roomL.intensity=lp?lp.i*li:0; }
@@ -2486,7 +2519,7 @@ function enterZone(z,prev){
   if(z==='pasillo'&&!F.leftAula){ F.leftAula=true; say('El pasillo. Hay casilleros por todos lados: si escuchás un grito, tenés 5 segundos para esconderte en uno. Al fondo brilla un cartel verde: SALIDA.'); return; }
   if(z==='bib'&&!F.bib){ F.bib=true; say('La biblioteca. Huele a papel viejo.'); return; }
   if(z==='lab'&&!F.lab){ F.lab=true; flicker(); say('El laboratorio. Hay frascos por todos lados, y no todos están vacíos.'); return; }
-  if(z==='enf'&&!F.enf){ F.enf=true; say('La enfermería. Hay alguien acostado en la camilla, tapado con una sábana.'); return; }
+  if(z==='enf'&&!F.enf){ F.enf=true; say('La enfermería. En la camilla hay un zombi atado con cinta: se retuerce y gruñe, pero no se puede soltar.'); return; }
   if(z==='mus'&&!F.mus){ F.mus=true; say('La sala de música. El piano empieza a sonar solo.'); if(!snd.piano()) [0,.5,1,1.6,2.1].forEach(function(t,i){ snd.note([329.6,311.1,329.6,246.9,293.7][i],.3,t,.3); }); return; }
   if(z==='com'&&!F.com){ F.com=true; say('El comedor. Las bandejas siguen servidas. Hace años.'); return; }
   if(z==='gim'&&!F.gim){ F.gim=true; say('El gimnasio. Una pelota empieza a picar sola…'); ballAnim={t:0,vx:(S.px-66)/4,vz:(S.pz-12.5)/4,vy:3,quiet:snd.ball()}; return; }
