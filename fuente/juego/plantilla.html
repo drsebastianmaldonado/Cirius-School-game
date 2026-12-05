@@ -1079,15 +1079,15 @@ function loadProps(){
         W.ckHands[k]={pv:pv,a0:ang}; }); clockHands(); } });
   glbOf(window.BDGLB,function(m){ if(!W.cam) return; var g=fitBox(m,1.95,null,null,0); W.cam.add(g); g.updateMatrixWorld(true); var mat=matByName(g,/Mattres/i); var top=mat?new THREE.Box3().setFromObject(mat).max.y-W.cam.position.y:.7;
     g.position.y+=.79-top; (W.camOld||[]).forEach(hideOld); });
-  glbOf(window.LBGLB,function(m){ if(!W.labOld) return; [[24,7.5,4,0],[20.5,6,3,1]].forEach(function(b){ var g=fitBox(m.clone(),b[2],null,null,LABROT); g.position.set(b[0],0,b[1]); g.rotation.y=b[3]?PI/2:0; scene.add(g); g.updateMatrixWorld(true);
-      var tt=matByName(g,/BlackTableTop/i), top=tt?new THREE.Box3().setFromObject(tt).max.y:.96; g.position.y+=.96-top; }); W.labOld.forEach(hideOld); });
+  glbOf(window.LRGLB,function(m){ /* the whole furnished laboratory (counters, tables, shelves, two knocked-over chairs), laid out to fill the room */
+    m.scale.setScalar(.03); m.rotation.y=PI; m.position.set(24.966,1.173,5.148); m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; if(o.material){ o.material.metalness=0; o.material.roughness=.85; } } }); scene.add(m); });
   glbOf(window.PTGLB,function(m){ /* four potion bottles: tinted glass, glowing liquid, corks */
     m.traverse(function(o){ if(!o.isMesh) return; var n=(o.material&&o.material.name)||'', c=o.material.color?o.material.color.clone():new THREE.Color(1,1,1);
       if(/glass/i.test(n)){ var tint={green:0x3aa860,blue:0x3a70c8,yellow:0xc8b040,purple:0x8a40b0}[(n.split('_')[1]||'').toLowerCase()]||0x9ab0b8; o.material=new THREE.MeshStandardMaterial({color:tint,transparent:true,opacity:.32,roughness:.05,metalness:.1,depthWrite:false}); o.renderOrder=2; }
       else if(/^Material/i.test(n)){ o.material=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35,roughness:.3}); }
       else if(/cork/i.test(n)){ o.material=new THREE.MeshStandardMaterial({color:0x9a7650,roughness:.95}); }
       else { o.material=o.material.clone(); o.material.roughness=.8; if(o.material.emissive) o.material.emissive.setRGB(0,0,0); } });
-    var g=fitBox(m,null,.3,null,0); g.position.set(25.55,.962,7.5); g.rotation.y=PI; scene.add(g); (W.cones||[]).forEach(hideOld); });
+    var g=fitBox(m,null,.3,null,0); var lp=W.LP.pot; g.position.set(lp[0],lp[1],lp[2]); g.rotation.y=PI; scene.add(g); (W.cones||[]).forEach(hideOld); });
   glbOf(window.JRGLB,function(m){ if(!W.jar) return; /* glass jar with a greenish liquid; the old cylinder stays (invisible) so it can still be touched */
     m.traverse(function(o){ if(!o.isMesh) return; var glass=o.material&&o.material.transparent; o.material=glass?new THREE.MeshStandardMaterial({color:0x5aa86a,transparent:true,opacity:.38,roughness:.05,metalness:.1,depthWrite:false}):new THREE.MeshStandardMaterial({color:0x2a4a34,roughness:.4}); o.renderOrder=3; o.castShadow=false; });
     var g=fitBox(m,null,.32,null,0); W.jar.parent.add(g); hideOld(W.jar); });
@@ -1762,16 +1762,18 @@ function buildWorld(){
 
   /* ---------- LABORATORIO ---------- */
   var bench=M({color:0x2f3534,roughness:.35,metalness:.2}), cab=M({color:0x262c2b,roughness:.7}), mm=M({color:0x2a2a2a,metalness:.7,roughness:.35});
-  W.labOld=[box(4,.08,.8,bench,24,.92,7.5,{cast:true}), box(3.9,.88,.75,cab,24,.44,7.5,{col:true}), box(.8,.08,3,bench,20.5,.92,6,{cast:true}), box(.75,.88,2.9,cab,20.5,.44,6,{col:true})];
-  W.poster=plane(1.9,1.2,M({map:texPeriodic()}),24,1.85,9.88,PI); tag(W.poster,'poster');
-  var mic=new THREE.Group(); mic.position.set(22.8,.96,7.5); scene.add(mic);
-  box(.22,.03,.18,mm,0,0,0,{parent:mic,cast:true}); box(.04,.32,.04,mm,-.06,.16,0,{parent:mic,cast:true}); var tube=cyl(.03,.035,.26,mm,0,.3,0,{parent:mic}); tube.rotation.z=-.4; box(.14,.02,.12,mm,0,.12,0,{parent:mic}); tagAll(mic,'microscopio');
-  var jarG=new THREE.Group(); jarG.position.set(25,.96,7.5); scene.add(jarG);
+  var LABNEW=!!window.LRGLB, LP=LABNEW?{mic:[27.02,1.047,5.79],jar:[23.83,1.044,5.63],pot:[22.87,1.056,8.93],sk:[20.6,3.3,PI/2],po:[21.6,1.85,2.13,0]}:{mic:[22.8,.96,7.5],jar:[25,.96,7.5],pot:[25.55,.962,7.5],sk:[27.2,4.4,-PI/2],po:[24,1.85,9.88,PI]};
+  if(LABNEW){ [[21.85,24.1,4.12,6.18],[21.1,24.45,8.5,9.95],[24.45,25.25,8.9,9.95],[20,21.1,4.25,5.25],[26.85,28,4.85,7],[27.05,28,7.95,9.95],[26.85,28,2.25,3.98],[21.75,22.75,5.6,6.75],[25.15,26.55,5.15,6.3]].forEach(function(c){ colliders.push({x0:c[0],x1:c[1],z0:c[2],z1:c[3]}); }); }
+  else W.labOld=[box(4,.08,.8,bench,24,.92,7.5,{cast:true}), box(3.9,.88,.75,cab,24,.44,7.5,{col:true}), box(.8,.08,3,bench,20.5,.92,6,{cast:true}), box(.75,.88,2.9,cab,20.5,.44,6,{col:true})];
+  W.poster=plane(1.9,1.2,M({map:texPeriodic()}),LP.po[0],LP.po[1],LP.po[2],LP.po[3]); tag(W.poster,'poster');
+  var mic=new THREE.Group(); mic.position.set(LP.mic[0],LP.mic[1],LP.mic[2]); scene.add(mic);
+  box(.22,.03,.18,mm,0,0,0,{parent:mic,cast:true}); box(.04,.32,.04,mm,-.06,.16,0,{parent:mic,cast:true}); var tube=cyl(.03,.035,.26,mm,0,.3,0,{parent:mic}); tube.rotation.z=-.4; box(.14,.02,.12,mm,0,.12,0,{parent:mic}); tagAll(mic,'microscopio'); if(LABNEW){ mic.scale.setScalar(2.6); mic.traverse(function(o){ if(o.isMesh) hideOld(o); }); } /* the lab's own microscope is what you see; the old one stays invisible so it can be touched */
+  var jarG=new THREE.Group(); jarG.position.set(LP.jar[0],LP.jar[1],LP.jar[2]); scene.add(jarG);
   var jar=cyl(.11,.11,.3,M({color:0x3d8a3a,transparent:true,opacity:.5,roughness:.05,metalness:.1}),0,.15,0,{parent:jarG}); tag(jar,'frasco'); W.jar=jar;
   W.eye=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),new THREE.MeshBasicMaterial({map:ct(64,64,function(x){ x.fillStyle='#eee8d8'; x.fillRect(0,0,64,64); x.fillStyle='#3a5a8a'; x.beginPath(); x.arc(16,32,10,0,7); x.fill(); x.fillStyle='#000'; x.beginPath(); x.arc(16,32,5,0,7); x.fill(); x.strokeStyle='#a33'; x.beginPath(); x.moveTo(40,20); x.lineTo(30,30); x.stroke(); })}));
   W.eye.position.set(0,.15,0); W.eye.rotation.y=-PI/2; jarG.add(W.eye);
   [[23.6,0x5aa4b8],[24.4,0xc9943a],[26.3,0xa04090]].forEach(function(f){ var fl=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,16),M({color:f[1],transparent:true,opacity:.55,roughness:.05})); fl.position.set(f[0],1.07,7.4); scene.add(fl); (W.cones=W.cones||[]).push(fl); });
-  var bone=M({color:0xd8d2bd,roughness:.55}); var sk=new THREE.Group(); sk.position.set(27.2,0,4.4); sk.rotation.y=-PI/2; scene.add(sk);
+  var bone=M({color:0xd8d2bd,roughness:.55}); var sk=new THREE.Group(); sk.position.set(LP.sk[0],0,LP.sk[1]); sk.rotation.y=LP.sk[2]; scene.add(sk);
   box(.3,.05,.3,mm,0,.025,0,{parent:sk}); cyl(.015,.015,1,mm,0,.5,0,{parent:sk,seg:6});
   W.skull=new THREE.Group(); W.skull.position.set(0,1.62,0); sk.add(W.skull); W.skull.add(new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),bone));
   [-.04,.04].forEach(function(s){ var e=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),new THREE.MeshBasicMaterial({color:0x050505})); e.position.set(s,.01,.09); W.skull.add(e); });
@@ -1779,8 +1781,8 @@ function buildWorld(){
   cyl(.02,.02,.62,bone,0,1.2,0,{parent:sk,seg:6});
   for(var r=0;r<5;r++){ var rib=new THREE.Mesh(new THREE.TorusGeometry(.12-r*.008,.012,4,12,PI*1.4),bone); rib.position.set(0,1.42-r*.065,.02); rib.rotation.x=PI/2; rib.rotation.z=-PI*.2; sk.add(rib); }
   box(.26,.08,.1,bone,0,.88,0,{parent:sk}); [-1,1].forEach(function(s){ var a=cyl(.018,.015,.6,bone,s*.2,1.2,0,{parent:sk,seg:6}); a.rotation.z=s*.1; cyl(.022,.018,.8,bone,s*.08,.45,0,{parent:sk,seg:6}); });
-  sk.traverse(function(o){ if(o.isMesh){ o.castShadow=true; tag(o,'esqueleto'); } }); W.sk=sk; colliders.push({x0:26.9,x1:27.5,z0:4.1,z1:4.7});
-  addSpark('poster',24.6,2.1,9.8); addSpark('microscopio',22.8,1.35,7.5); addSpark('esqueleto',27.1,1.4,4.4); addSpark('d_enf',33.4,1.25,-1.88);
+  sk.traverse(function(o){ if(o.isMesh){ o.castShadow=true; tag(o,'esqueleto'); } }); W.sk=sk; colliders.push({x0:LP.sk[0]-.3,x1:LP.sk[0]+.3,z0:LP.sk[1]-.3,z1:LP.sk[1]+.3}); W.LP=LP;
+  addSpark('poster',LP.po[0]+.6,2.1,LP.po[2]+(LP.po[3]?-.08:.08)); addSpark('microscopio',LP.mic[0],LP.mic[1]+.45,LP.mic[2]); addSpark('esqueleto',LP.sk[0]+Math.sin(LP.sk[2])*.1,1.4,LP.sk[1]); addSpark('d_enf',33.4,1.25,-1.88);
 
   /* ---------- ENFERMERÍA ---------- */
   var white=M({color:0xd8d8d0,roughness:.45,metalness:.1}), steel=M({color:0x9a9a9a,metalness:.8,roughness:.3});
@@ -2035,7 +2037,7 @@ function update(dt,time){
   hallLights.forEach(function(h,i){ var on=Math.sin(time*.7+i*2)>.6&&Math.random()<.4; h.l.intensity=on?.9+Math.random()*.6:0; h.t.material.color.setHex(on?0xc8dcff:0x334044); });
   dust.position.set(Math.floor(S.px/8)*8+4,0,Math.floor(S.pz/8)*8); dust.rotation.y+=dt*.01;
   if(eyeBlink>0){ eyeBlink-=dt; W.eye.scale.y=eyeBlink%0.3<0.12?0.1:1; } else W.eye.scale.y=1;
-  if(skullLook){ W.skull.rotation.y=Math.atan2(S.px-27.2,S.pz-4.4)+PI/2; }
+  if(skullLook){ W.skull.rotation.y=Math.atan2(S.px-W.LP.sk[0],S.pz-W.LP.sk[1])-W.LP.sk[2]; }
   /* runner */
   if(runner){ var gx=ghost.position.x, gz=ghost.position.z, dd=Math.hypot(S.px-gx,S.pz-gz)||1, spd=runner.speed*dt; ghost.position.x+=(S.px-gx)/dd*spd; ghost.position.z+=(S.pz-gz)/dd*spd; ghost.lookAt(S.px,0,S.pz); ghost.position.y=Math.abs(Math.sin(time*18))*.05;
     if(dd<1.1){ var cb=runner.cb; runner=null; ghost.visible=false; cb(); } }
