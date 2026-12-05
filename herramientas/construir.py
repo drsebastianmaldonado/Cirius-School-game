@@ -52,6 +52,7 @@ MODELOS = [
     ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
     ('JRGLB', 'jar.glb'),          # frasco de vidrio del laboratorio
     ('EYGLB', 'eye.glb'),          # el ojo que flota adentro del frasco
+    ('MPGLB', 'world_map.glb'),    # mapamundi enrollado del aula
 ]
 
 
