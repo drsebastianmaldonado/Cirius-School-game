@@ -253,6 +253,13 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tgrid button{padding:12px 0;font-size:1.2rem;font-weight:700;background:#fff9e6;border:1px solid #b9ad8c;border-radius:4px;color:#1d1a14}
 .tgrid button.ok{background:#9fd3a0;border-color:#4a8a4a;color:#1d3a1d}
+.syrCnt{text-align:center;font-weight:700;margin:4px 0}
+.syr{position:relative;height:48px;margin:16px 46px 16px 14px;border:3px solid #c8d4d0;border-left-width:8px;border-radius:6px;background:rgba(220,240,240,.08)}
+.syr::after{content:'';position:absolute;right:-42px;top:50%;width:40px;height:4px;margin-top:-2px;background:#c8d4d0;border-radius:0 2px 2px 0}
+.syrZone{position:absolute;top:0;bottom:0;background:rgba(42,176,74,.35);border-left:2px solid #2ab04a;border-right:2px solid #2ab04a}
+.syrFill{position:absolute;left:0;top:5px;bottom:5px;width:0;background:#e8c020;border-radius:3px;opacity:.85}
+.syrBtn{align-self:center;font-size:1.3rem;padding:14px 34px;touch-action:none;user-select:none;-webkit-user-select:none}
+.syrBtn.on{background:#2ab04a}
 .jars{display:flex;justify-content:center;gap:14px;padding:14px 6px;background:#1e2420;border-radius:6px}
 .jar{width:58px;display:flex;flex-direction:column;gap:3px;padding:6px 5px 5px;border:3px solid #c8d4d0;border-top-width:1px;border-radius:4px 4px 22px 22px;background:rgba(220,240,240,.08);transition:transform .15s}
 .jar.sel{transform:translateY(-12px);border-color:#ffd060}
@@ -390,6 +397,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   <div class="sprayflash" id="sprayflash"></div>
   <div class="whisper" id="whisper"></div>
   <button class="bombBtn" id="bombBtn" hidden>¡ACTIVAR LA BOMBA!</button>
+  <button class="bombBtn" id="vacBtn" hidden style="background:#1e8a4a;box-shadow:0 0 30px rgba(40,220,110,.8)">💉 ¡VACUNAR!</button>
   <div class="countdown" id="countdown" hidden><span id="cdText"></span><b id="cdNum"></b></div>
   <div class="lifeMsg" id="lifeMsg" hidden></div>
   <div class="cross" id="cross"></div>
@@ -686,7 +694,7 @@ var STATIONS=[
  ['cafetera','prof','La cafetera','Pegado en la cafetera con cinta:','cul'],
  ['boletin','prof','El tablero de avisos','Entre los avisos hay uno escrito a mano:','geo']
 ];
-var CHAIN=['pizarra','mapa','cuaderno','d_bib','libroV','libroR','notaBib','d_lab','esqueleto','microscopio','poster','d_enf','lamina','botiquin','balanza','d_mus','partitura','bombo','guitarra','d_com','menu','heladera','bandeja','d_gim','tablero','trofeos','mochila','d_compu','monitor','teclado','impresora','llave','d_prof','carpeta','cafetera','boletin','d_dir','notaDir','cajaluz','salida'];
+var CHAIN=['pizarra','mapa','cuaderno','d_bib','libroV','libroR','notaBib','d_lab','esqueleto','microscopio','poster','d_enf','lamina','balanza','botiquin','d_mus','partitura','bombo','guitarra','d_com','menu','heladera','bandeja','d_gim','tablero','trofeos','mochila','d_compu','monitor','teclado','impresora','llave','d_prof','carpeta','cafetera','boletin','d_dir','notaDir','cajaluz','salida'];
 var LOOKS={
   reloj:{title:'El reloj',kind:'look'},
   ventana:{title:'La ventana',kind:'look',q:'Afuera solo se ve el patio vacío y la luna. Pero el vidrio está empañado… desde afuera.'},
@@ -698,7 +706,7 @@ var LOOKS={
   busto:{title:'El busto del fundador',kind:'look',q:'Un busto de bronce verdoso sobre un pedestal de piedra. La placa dice: "Al fundador de la Cirius School, 1931". Los ojos están gastados, como si alguien los hubiera rayado… pero parece que te siguen.'},
   hamaca:{title:'Las hamacas',kind:'look',q:'Las hamacas se mueven solas, despacio, aunque no hay viento.'},
   espejo:{title:'El espejo',kind:'look',q:'Te mirás en el espejo. Por un segundo, tu reflejo no hizo lo mismo que vos.'},
-  camilla:{title:'La camilla',kind:'look',q:'Es el portero. Está atado a la camilla con cinta gris y te sigue con la mirada. Gruñe y tira de la cinta… pero no se puede soltar. Por ahora.'},
+  camilla:{title:'La camilla',kind:'look',q:'Es el portero. Está atado a la camilla con cinta gris y te sigue con la mirada. Gruñe y tira de la cinta… pero no se puede soltar. Por ahora. Si armás una vacuna con las cosas de la enfermería, quizás se cure.'},
   piano:{title:'El piano',kind:'look',q:'Las teclas están cubiertas de polvo, menos unas pocas. Alguien las tocó hace muy poco.'},
   muneca:{title:'La muñeca',kind:'look',q:'Una muñeca de porcelana con la cara rajada. Estás seguro de que antes estaba en otra silla.'},
   telefono:{title:'El teléfono',kind:'look',q:'Levantás el tubo. Silencio. Después, una voz que susurra: "Ya sé dónde estás".'},
@@ -731,7 +739,7 @@ function showLlave(announce){ var k=S.G.llave; if(!k||!W.llave) return; W.llave.
   if(announce) setTimeout(function(){ snd.thud(.6); say('Afuera se escuchó algo metálico… En el patio, '+junto(k.lugar)+', algo brilla.'); },1600); }
 function takeLlave(){ if(S.solved.llave) return; S.solved.llave=true; W.llave.visible=false; removeSpark('llave'); addNote(ITEMS.llave.note); snd.chime(); say('¡Encontraste la llave de la Sala de Profesores! La sala está en el pasillo sur.'); }
 function cajaluzItem(){ return {kind:'task',task:'cables',cat:'tarea',title:'La caja de luz del patio',intro:'Es la caja de luz que le da corriente al teclado de la SALIDA. Alguien arrancó los cables. Uní cada cable con el de su mismo color.',q:'Conectá los cables',reward:'¡Volvió la luz! Se escucha un "bip" lejos, del lado de la salida: el teclado ya tiene corriente.',note:'Caja de luz del patio: conectada (la salida tiene corriente)'}; }
-var FIXEDT=['pizarra','libroV','libroR','microscopio','esqueleto','poster','lamina','bombo','bandeja','tablero','monitor','carpeta'];
+var FIXEDT=['pizarra','libroV','libroR','microscopio','esqueleto','poster','lamina','balanza','botiquin','bombo','bandeja','tablero','monitor','carpeta'];
 function newGame(){
   var used={}, G={items:{}, ids:[]};
   STATIONS.forEach(function(s){ var q=s[4]==='mat'?mathQ():bankQ(s[4],used); if(q.id!==undefined) G.ids.push(q.id);
@@ -745,7 +753,8 @@ function newGame(){
     lamina:{task:'pulso',title:'El monitor cardíaco',intro:'Al lado de la lámina hay un monitor cardíaco viejo que se prende solo. Contá cuántos latidos hay en 10 segundos.',q:'Tomá el pulso'},
     bombo:{task:'simon',title:'Los tambores',intro:'Los tambores se iluminan y suenan solos. Mirá el orden y repetilo tocándolos. Son tres rondas.',q:'Repetí el ritmo'},
     notaBib:{task:'memoria',title:'El fichero de la biblioteca',intro:'Al lado de la vela hay un fichero con tarjetas dadas vuelta. Encontrá todos los pares de dibujos iguales.',q:'Encontrá los pares'},
-    balanza:{task:'balanza',title:'La balanza',intro:'En un platillo de la balanza hay un frasco con un número escrito. Poné pesas en el otro platillo hasta que quede justo equilibrada.',q:'Equilibrá la balanza'},
+    balanza:{task:'balanza',title:'Vacuna (1 de 2): la dosis',intro:'Para hacer la vacuna que cura al portero hay que pesar el polvo justo. En un platillo está el frasco con el polvo: poné pesas en el otro platillo hasta que quede justo equilibrada.',q:'Pesá el polvo de la vacuna'},
+    botiquin:{task:'jeringa',title:'Vacuna (2 de 2): la jeringa',intro:'En el botiquín hay una jeringa. Mezclá el polvo y cargá la jeringa con la cantidad justa: mantené apretado «Cargar» y soltalo cuando el líquido esté en la zona verde. Hacelo 3 veces.',q:'Cargá la jeringa'},
     mochila:{task:'laberinto',title:'El cuaderno de la mochila',intro:'En la mochila hay un cuaderno con un laberinto dibujado. Llevá el punto rojo hasta la salida verde.',q:'Resolvé el laberinto'},
     monitor:{task:'circuito',title:'La computadora sin corriente',intro:'La computadora no prende: el circuito de adentro está desarmado. Tocá las piezas para girarlas y uní la pila con la lamparita.',q:'Arreglá el circuito'},
     pizarra:{task:'magico',title:'El pizarrón',intro:'En el pizarrón quedó un cuadrado mágico a medio hacer. Completalo con los números que faltan: cada fila, cada columna y las dos diagonales tienen que sumar 15.',q:'Completá el cuadrado mágico'},
@@ -791,7 +800,7 @@ function newGame(){
   G.items.d_enf={title:'Enfermería: cerradura de tubos',kind:'tubes',q:'La puerta de la enfermería tiene 5 tubos de colores. Hay que tocar 3, en el orden correcto.',answer:cs.map(function(c){ return c[0]; }),door:'enf',hint:'Seguí las tres pistas del laboratorio en orden y pensá qué color es cada una.'};
   /* Enfermería: pills to add */
   var pl=[rnd(2,9),rnd(2,9),rnd(2,9)], fr=['A','B','C'];
-  ['lamina','botiquin','balanza'].forEach(function(id,i){ piece(id,(G.items[id].kind==='task'?'El monitor se apaga y deja ver un frasco escondido atrás, con la etiqueta "':'Aparece un frasco con la etiqueta "')+fr[i]+'". Adentro hay '+pl[i]+' pastillas.','Frasco '+fr[i]+': '+pl[i]+' pastillas'); });
+  ['lamina','botiquin','balanza'].forEach(function(id,i){ piece(id,(G.items[id].kind==='task'?['El monitor se apaga y deja ver un frasco escondido atrás','Al fondo del botiquín hay un frasco','Debajo del platillo hay un frasco'][i]+', con la etiqueta "':'Aparece un frasco con la etiqueta "')+fr[i]+'". Adentro hay '+pl[i]+' pastillas.','Frasco '+fr[i]+': '+pl[i]+' pastillas'); });
   G.items.d_mus={title:'Música: candado médico',kind:'code',q:'Un candado con forma de cruz roja. Debajo dice:',big:'"Sumá las pastillas de los tres frascos"',answer:[String(pl[0]+pl[1]+pl[2])],door:'mus',hint:'Sumá las pastillas de los frascos A, B y C que anotaste en la enfermería.'};
   /* Música: notes */
   var ns=shuffle(NOTES).slice(0,3), on=['1ª','2ª','3ª'];
@@ -818,7 +827,7 @@ function newGame(){
 }
 function hintFor(it){
   if(it.kind==='free') return 'No hay que resolver nada: tocalo y la pista queda en la libreta.';
-  if(it.kind==='task') return {liquidos:'Usá el frasco vacío para ir guardando un color mientras ordenás los otros. Solo se puede echar un líquido arriba de otro del mismo color.',armar:'Seguí la receta en orden: tocá el líquido y después el objeto donde va.',cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.',magico:'El número del medio siempre es 5. Buscá una fila o columna a la que le falte un solo número: es 15 menos los otros dos.',libros:'Mirá la primera letra de cada título. Si dos empiezan igual, mirá la segunda.',aro:'No apures el tiro: esperá a que el aro entre en la zona verde y tocá Tirar.',circuito:'Empezá por la pieza que toca la pila y seguí el camino hasta la lamparita. Las piezas encendidas brillan amarillo.',corregir:'Hacé cada cuenta en voz baja. Las que están mal suelen errar por poquito.'}[it.task]||'Seguí las instrucciones.';
+  if(it.kind==='task') return {jeringa:'Mantené apretado Cargar y soltalo apenas el líquido amarillo entre en la zona verde. Si te pasás, se vacía y probás de nuevo.',liquidos:'Usá el frasco vacío para ir guardando un color mientras ordenás los otros. Solo se puede echar un líquido arriba de otro del mismo color.',armar:'Seguí la receta en orden: tocá el líquido y después el objeto donde va.',cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.',magico:'El número del medio siempre es 5. Buscá una fila o columna a la que le falte un solo número: es 15 menos los otros dos.',libros:'Mirá la primera letra de cada título. Si dos empiezan igual, mirá la segunda.',aro:'No apures el tiro: esperá a que el aro entre en la zona verde y tocá Tirar.',circuito:'Empezá por la pieza que toca la pila y seguí el camino hasta la lamparita. Las piezas encendidas brillan amarillo.',corregir:'Hacé cada cuenta en voz baja. Las que están mal suelen errar por poquito.'}[it.task]||'Seguí las instrucciones.';
   if(it.hint) return it.hint;
   if(it.kind==='opts'){ var wrong=it.opts.filter(function(o){ return o!==it.answer; }); wrong=shuffle(wrong).slice(0,2); return 'No es «'+wrong[0]+'» ni «'+wrong[1]+'».'; }
   if(it.kind==='text'){ var a=it.answer[0]; return 'Empieza con «'+a[0].toUpperCase()+'» y tiene '+a.replace(/ /g,'').length+' letras.'; }
@@ -1132,6 +1141,52 @@ var MAPROT=PI/2, MAPROTZ=PI/2, LOCKROT=0, SHELFROT=-PI/2, LABROT=PI, SKROT=0;
 var EYEROT=0, EYEX=.033, EYEY=.55, EYEZ=.035, TDROT=0, SBROT=0;
 var BOMBSPOT=[31.5,15.5];
 /* the lab bomb: you get it when the lab is cleared, leave it on the red X of the patio, and at the very end you set it off */
+/* ---- the janitor: two infirmary tasks make a vaccine; when the room is done he tears the tape and walks at you, and you have 3 seconds to vaccinate him ---- */
+var JAN=null, jan=null;
+function giveVacuna(){ if(S.flags.vacuna) return; S.flags.vacuna=true; addNote('Vacuna para el portero: lista.'); snd.chime(); say('¡Armaste la VACUNA! Guardala: el portero de la camilla no va a quedarse atado para siempre.'); }
+function janBody(on){ if(W.bedZ&&W.bedZ.body) W.bedZ.body.visible=on; W.janFree=!on; }
+function janRelease(){ if(jan||S.flags.janCured) return; if(!JAN){ S.flags.janCured=true; if(roomDone('enf')&&!S.cleared.enf) spawnSpray('enf'); return; } if(zone!=='enf'||!S.running||busy) return;
+  if(!S.flags.vacuna) giveVacuna();
+  /* the cutscene: he fights the tape, it rips, he gets up from the bed, looks at you, screams and starts walking */
+  var r=JAN.root, m=r.children[0], my={cine:true}; jan=my; busy=true; $('modal').hidden=true; if(S.hidden){ $('vents').hidden=true; S.hidden=null; } unlockMouse();
+  var look={x:32.9,y:.95,z:-6}; function aim(x,y,z){ var dx=x-S.px, dz=z-S.pz; S.yaw=Math.atan2(-dx,-dz); S.pitch=Math.atan2(y-1.6,Math.hypot(dx,dz)); }
+  /* S.yaw looks along (-sin,-cos): face the point */
+  var t0=performance.now(); musicStop&&musicStop();
+  if(W.bedZ){ W.bedZ.fit=2.2; W.bedZ.next=3; } snd.growl(); shakeT=.3; say('El portero se sacude y tira de la cinta con todas sus fuerzas…');
+  setTimeout(function(){ if(jan!==my) return; snd.thud(.9,0); setTimeout(function(){ snd.thud(.8,0); },180); setTimeout(function(){ snd.thud(1,0); snd.creak(); },380); shakeT=.5; vibrate(); say('¡RRRAC! ¡Se rompió la cinta!'); },1400);
+  setTimeout(function(){ if(jan!==my) return; janBody(false); r.rotation.order='YXZ'; if(m){ m.rotation.set(0,0,0); m.position.y=0; }
+    var ex=33, ez=-5.05, fy=Math.atan2(S.px-ex,S.pz-ez), t1=performance.now(); r.position.set(33.8,.86,-6); r.rotation.set(-PI/2,PI/2,0); r.visible=true; snd.creak();
+    (function up(){ if(jan!==my) return; var k=Math.min(1,(performance.now()-t1)/1300), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      r.position.set(33.8+(ex-33.8)*e,.86*(1-e),-6+(ez+6)*e); r.rotation.x=-PI/2*(1-e); var dy=fy-PI/2; while(dy>PI) dy-=2*PI; while(dy<-PI) dy+=2*PI; r.rotation.y=PI/2+dy*e; if(m) m.rotation.z=Math.sin(k*40)*.05*(1-k);
+      look.x+=(r.position.x-look.x)*.15; look.y+=(1.2+.4*e-look.y)*.15; look.z+=(r.position.z-look.z)*.15; if(k<1) requestAnimationFrame(up); })(); },2000);
+  setTimeout(function(){ if(jan!==my) return; snd.scream(.8); setTimeout(function(){ snd.growl(); },300); shakeT=.8; flashBoost=2.5; vibrate(); say('¡Se soltó! Te mira… y viene hacia vos.'); },3500);
+  (function cam(){ if(jan!==my) return; aim(look.x,look.y,look.z); requestAnimationFrame(cam); })();
+  setTimeout(function(){ if(jan!==my) return; var dx=S.px-r.position.x, dz=S.pz-r.position.z, d=Math.hypot(dx,dz); busy=false; S.pitch=0;
+    jan={t:3,pre:.9,spd:Math.max(1.2,(d-.85-.9*1.1)/3),ph:0}; },4300); }
+function janArm(){ say('¡VACUNALO antes de que te agarre!'); var vb=$('vacBtn'); vb.hidden=false; unlockMouse(); showCountdown(TOUCH?'¡Tocá VACUNAR antes de que te agarre!':'¡Apretá ESPACIO o hacé clic para vacunarlo!',3);
+  vb.onclick=function(e){ e.stopPropagation(); janVaccinate(); }; W.bombArm=janVaccinate; }
+function janArmOff(){ $('vacBtn').hidden=true; $('vacBtn').onclick=null; if(W.bombArm===janVaccinate) W.bombArm=null; hideCountdown(); }
+function janCancel(){ if(!jan&&!W.janFree) return; if(jan&&jan.cine) busy=false; jan=null; janArmOff(); if(JAN&&!S.flags.janCured) JAN.root.visible=false; if(!S.flags.janCured) janBody(true); }
+function updJan(dt){ if(!jan||jan.cine||!JAN||busy||cineOn) return; var r=JAN.root, p=r.position, m=r.children[0], dx=S.px-p.x, dz=S.pz-p.z, d=Math.hypot(dx,dz)||.01;
+  if(jan.pre>0){ jan.pre-=dt; var s0=Math.min(Math.max(0,d-1.6),1.1*dt); p.x+=dx/d*s0; p.z+=dz/d*s0; r.rotation.y=Math.atan2(dx,dz); jan.ph+=dt*6; if(m){ m.rotation.z=Math.sin(jan.ph)*.07; m.position.y=Math.abs(Math.sin(jan.ph))*.05; } if(jan.pre<=0) janArm(); return; }
+  jan.t-=dt; showCountdown(TOUCH?'¡Tocá VACUNAR antes de que te agarre!':'¡Apretá ESPACIO o hacé clic para vacunarlo!',Math.max(0,Math.ceil(jan.t)));
+  var st=Math.min(Math.max(0,d-.8),jan.spd*dt); p.x+=dx/d*st; p.z+=dz/d*st; r.rotation.y=Math.atan2(dx,dz);
+  jan.ph+=dt*7; if(m){ m.rotation.z=Math.sin(jan.ph)*.07; m.position.y=Math.abs(Math.sin(jan.ph))*.05; }
+  $('hurt').classList.toggle('on',d<2.5);
+  if(jan.t<=0||d<.85) janCatch(); }
+function janVaccinate(){ if(!jan||jan.cine||jan.pre>0) return; jan=null; janArmOff(); $('hurt').classList.remove('on'); var r=JAN.root, m=r.children[0];
+  snd.spray(); setTimeout(function(){ snd.scream(1.35); },200); shakeT=.6; flashBoost=2; vibrate(); say('¡Le clavaste la vacuna en el brazo!');
+  var t0=performance.now(); (function shake(){ var k=(performance.now()-t0)/1300; if(k<1){ if(m){ m.rotation.z=Math.sin(k*70)*.09; m.rotation.x=Math.sin(k*53)*.05; } requestAnimationFrame(shake); return; }
+    var t1=performance.now(); r.rotation.order='YXZ'; if(m){ m.rotation.set(0,0,0); m.position.y=0; } snd.thud(1,0);
+    (function fall(){ var q=Math.min(1,(performance.now()-t1)/700); r.rotation.x=-PI/2*q*q; r.position.y=.12*q; if(q<1) requestAnimationFrame(fall); else { snd.thud(.8,0); shakeT=.3; } })();
+    S.flags.janCured=true; say('El portero se cayó al piso y se quedó dormido. La vacuna lo curó: ya no es un zombi.'); setTimeout(function(){ if(roomDone('enf')&&!S.cleared.enf) spawnSpray('enf'); lockMouse(); },1800); })(); }
+function janCatch(){ jan=null; janArmOff(); busy=true; var r=JAN.root, m=r.children[0]; S.pitch=0; var f=fwd(); r.position.set(S.px+f.x*.72,0,S.pz+f.z*.72); r.rotation.set(0,Math.atan2(-f.x,-f.z),0); if(m){ m.rotation.set(0,0,0); m.position.y=0; } r.visible=true;
+  flashBoost=4; shakeT=1; snd.scream(.75); vibrate(); hurt(); $('hurt').classList.remove('on'); $('modal').hidden=true; unlockMouse();
+  setTimeout(function(){ brainScene(function(){ S.lives--; renderLives(); if(S.lives<=0){ gameOver(); return; }
+    janBody(true); JAN.root.visible=false; var c=doorIn('enf',2.4); S.px=c.x; S.pz=c.z; S.yaw=PI; zone='enf'; busy=false; lockMouse();
+    say('Perdiste una vida. El portero volvió a la camilla… y ya está tirando de la cinta otra vez. ¡Cuando se suelte, vacunalo rápido!');
+    setTimeout(function(){ if(!S.flags.janCured&&roomDone('enf')&&!S.cleared.enf&&!busy) janRelease(); },3500); },JAN); },1200); }
+function janApply(){ $('vacBtn').hidden=true; if(!JAN) return; var r=JAN.root; jan=null; if(S.flags.janCured){ janBody(false); r.rotation.order='YXZ'; r.rotation.set(-PI/2,.4,0); r.position.set(32.3,.12,-4.6); r.visible=true; } else { r.visible=false; janBody(true); } }
 function giveBomb(){ if(S.flags.bomb) return; S.flags.bomb=true; addNote('Bomba del laboratorio: dejala en la X roja del PATIO.'); snd.chime(); say('¡Armaste la BOMBA! Llevala al PATIO y dejala en la X roja.'+(S.cleared.lab?'':' Ahora enfocá el microscopio para ganar el spray.')); }
 function plantBomb(){ S.flags.bombPlanted=true; if(ITEMS.bombaSpot) ITEMS.bombaSpot.title='La bomba'; if(W.bombG) W.bombG.visible=true; if(W.bombX) W.bombX.visible=false; var n=S.notes.indexOf('Bomba del laboratorio: dejala en la X roja del PATIO.'); if(n>=0) S.notes.splice(n,1); addNote('Bomba lista en el patio. Cuando escapes, activala.'); snd.note(660,.2); setTimeout(function(){ snd.note(880,.2); },180); say('Dejaste la bomba en la X roja. Cuando salgas de la escuela, vas a tener que activarla.'); saveGame(); }
 var EXTS=[[5.6,-1.72],[22.5,-1.72],[39.2,1.72],[64.6,1.72]], EXTROT=0;
@@ -1144,7 +1199,7 @@ var SZ=null; function seizurePose(t){ if(SZ===false) return null; if(!SZ){ var c
   function d(arr){ if(!arr) return new THREE.Euler(); SZ.qb.fromArray(arr,0).invert(); SZ.qa.fromArray(arr,f*4).premultiply(SZ.qb); return new THREE.Euler().setFromQuaternion(SZ.qa); }
   function ang(arr){ if(!arr) return 0; var e=d(arr); return e.x+e.y*.5+e.z*.5; }
   return {hips:d(SZ.hips),head:d(SZ.head),leg:ang(SZ.leg),arm:ang(SZ.arm)*.9,arm2:ang(SZ.arm2)*.9,up:(c.hy[f]-c.hy[0])/10}; }
-function bedZombie(dt,time){ var Z=W.bedZ, d=Math.hypot(S.px-33,S.pz+6); if(d>14) return;
+function bedZombie(dt,time){ if(W.janFree) return; var Z=W.bedZ, d=Math.hypot(S.px-33,S.pz+6); if(d>14) return;
   Z.next-=dt; if(Z.next<=0){ Z.fit=.8+Math.random()*1.4; Z.next=Z.fit+1.5+Math.random()*3.5; }
   var a=Z.fit>0?1:.18; if(Z.fit>0) Z.fit-=dt; var j=function(f,p){ return Math.sin(time*f+p)*a; };
   var sz=seizurePose(time*1.15);
@@ -1205,7 +1260,7 @@ function loadProps(){
     var tapeM=new THREE.MeshStandardMaterial({color:0x1c1c1a,roughness:.55,metalness:.2}), x0=bb.min.x-cx-.04+.01, L=bb.max.x-bb.min.x;
     [.3,.46,.64].forEach(function(f){ var tx=x0+L*f, top=-.03; for(var i=0;i<pts.length;i+=2){ if(Math.abs(pts[i]-tx)<.04&&pts[i+1]>top&&pts[i+1]<.17) top=pts[i+1]; }
       box(.06,.006,.3,tapeM,tx,top+.004,0,{parent:W.torso}); [-1,1].forEach(function(sd){ var dz=.15, dy=top+.03, len=Math.hypot(dz,dy); var sb=box(.06,.006,len+.01,tapeM,tx,top-dy/2,sd*(.15+dz/2),{parent:W.torso}); sb.rotation.x=sd*Math.atan2(dy,dz); }); });
-    W.bedZ={body:body,head:hp,boots:bp,hands:parts.hands,h0:parts.hands?parts.hands.position.clone():null,t:0,fit:0,next:2,snd:3}; });
+    W.bedZ={body:body,head:hp,boots:bp,hands:parts.hands,h0:parts.hands?parts.hands.position.clone():null,t:0,fit:0,next:2,snd:3}; if(S.flags&&S.flags.janCured) janBody(false); });
   glbOf(window.GRGLB,function(m){ /* wooden bleachers along the gym's west wall, the high side against the wall */
     m.traverse(function(o){ if(o.isMesh){ [].concat(o.material).forEach(function(mt){ mt.color=new THREE.Color(0x6a4a2e); mt.roughness=.85; mt.metalness=0; }); } });
     [4.65,8.7].forEach(function(z){ var g=fitBox(m.clone(),null,1.32,null,0); g.rotation.y=PI; g.updateMatrixWorld(true); var bb=new THREE.Box3().setFromObject(g); g.position.set(56.08-bb.min.x,0,z-(bb.min.z+bb.max.z)/2); scene.add(g);
@@ -2125,7 +2180,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); loadBoomModel(); loadCeilLights(); loadBags(); loadProps(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); loadBoomModel(); loadCeilLights(); loadBags(); loadProps(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); JAN=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }
@@ -2146,7 +2201,7 @@ function applyGame(){
   Object.keys(S.G.items).forEach(function(k){ var it=S.G.items[k]; if(it.kind==='task'&&it.task==='deslizar'&&!S.solved[k]){ var q=bankQ('geo',{}); it.kind=q.kind; it.q=q.q; it.opts=q.opts; it.answer=q.answer; it.n=q.n; it.cat=q.cat; it.task=null; it.title='El mapa'; it.intro='Pegado al mapa hay un papel:'; } });
   if(!S.G.items.cajaluz){ S.G.items.cajaluz=cajaluzItem(); ITEMS.cajaluz=S.G.items.cajaluz; }
   if(!S.G.items.bombaSpot){ S.G.items.bombaSpot={kind:'bombspot',title:'La X roja'}; ITEMS.bombaSpot=S.G.items.bombaSpot; }
-  if(W.bombG){ W.bombG.visible=!!S.flags.bombPlanted; W.bombX.visible=!S.flags.bombPlanted; } ITEMS.bombaSpot.title=S.flags.bombPlanted?'La bomba':'La X roja';
+  janApply(); if(W.bombG){ W.bombG.visible=!!S.flags.bombPlanted; W.bombX.visible=!S.flags.bombPlanted; } ITEMS.bombaSpot.title=S.flags.bombPlanted?'La bomba':'La X roja';
   if(S.flags.clockSeen&&S.solved.cajaluz&&S.flags.bombPlanted&&!S.solved.salida) S.flags.finalArmed=true;
   ['aula','bib','lab','enf','mus','com','gim','dir'].forEach(function(k){ var unlocked=k==='aula'||S.solved['d_'+k], inside=S.rs&&S.rs.room===k&&S.rs.closed&&!S.rs.open&&!roomDone(k)&&!S.cleared[k]; setDoor(k,!!S.cleared[k]||(unlocked&&!inside),true); });
   setDoor('salida',!!S.solved.salida,true); NEWROOMS.forEach(function(r){ setDoor(r[0],true,true); }); setDoor('compu',!!S.solved.d_compu,true); if(S.quick) QROOMS.forEach(function(k){ setDoor(k,false,true); }); setDoor('prof',!!S.solved.d_prof,true); if(W.llave){ if(S.flags.llaveOut) showLlave(false); else W.llave.visible=false; } if(!S.got) S.got={}; Object.keys(W.bonus).forEach(function(k){ W.bonus[k].visible=!S.got[k]; }); if(!S.pilaT) S.pilaT={}; if(S.bat===undefined){ S.bat=100; S.lampOn=true; } Object.keys(W.pilas).forEach(function(k){ W.pilas[k].visible=S.pilaT[k]===undefined; }); batShown=-1; $('lampBtn').classList.toggle('off',!S.lampOn); $('lampBtn').textContent=S.lampOn?'Linterna':'Linterna: apagada'; $('mapov').hidden=true;
@@ -2248,7 +2303,7 @@ function update(dt,time){
       if(fd<2.3&&zombie.curName==='run'&&ZC.mode!=='final') zPlay('attack');
       $('hurt').classList.toggle('on',fd<3.5); if(fd<ZC.catchDist&&!busy){ var oc=ZC.onCatch; ZC=null; $('hurt').classList.remove('on'); oc(); } }
     if(ZC&&ZC.face) zr3.lookAt(S.px,0,S.pz); }
-  updTeacher(dt); updStatue(dt);
+  updTeacher(dt); updStatue(dt); updJan(dt);
   /* faces in windows and mirrors, now and then */
   if(!busy&&$('modal').hidden&&!cineOn&&!S.hidden){ winCd-=dt; mirrorCd-=dt;
     if(winCd<=0){ for(var wi=0;wi<W.wins.length;wi++){ var wn=W.wins[wi]; if(Math.hypot(wn.x-S.px,wn.z-S.pz)<5&&lookingAt(wn.x,wn.y,wn.z,.95)){ winCd=9; if(Math.random()<.3) windowScare(wn); break; } } }
@@ -2386,7 +2441,7 @@ function roomError(){ var rs=S.rs; if(!rs) return;
 function roomBreakIn(){ var rs=S.rs; if(!rs||!zombie) return; var p=doorIn(rs.room,.6); setDoor(rs.room,true); snd.slam();
   zShow(p.x,p.z,'run'); snd.scream(); ZC={mode:'room',follow:true,speed:5.2,catchDist:1.25,onCatch:function(){ attackAndLoseLife('room'); }}; say('¡Entró la zombi!'); }
 /* leaving a room into the corridor */
-function leaveRoom(room){ if(S.cleared[room]) return;
+function leaveRoom(room){ if(room==='enf') janCancel(); if(S.cleared[room]) return;
   if(S.hasSpray&&S.sprayRoom===room) startEncounter(room); else ambushNoSpray(room); }
 function ambushNoSpray(room){ busy=true; snd.growl(); say('¡Saliste sin el spray espanta-zombis!');
   var sd=Math.random()<.5?-1:1, rx=Math.cos(S.yaw)*sd, rz=-Math.sin(S.yaw)*sd; snd.growl(sd*.85);
@@ -2436,7 +2491,7 @@ function afterLifeLost(kind){
 function resetRoom(room){ var used={};
   roomStations(room).forEach(function(id){ var it=ITEMS[id]; if(it.kind==='task'){ S.solved[id]=false; var ti=S.notes.indexOf(it.note); if(ti>=0) S.notes.splice(ti,1); return; } var st=STATIONS.filter(function(x){ return x[0]===id; })[0], q=st[4]==='mat'?mathQ():bankQ(st[4],used);
     S.solved[id]=false; it.cat=q.cat; it.q=q.q; it.kind=q.kind; it.opts=q.opts; it.answer=q.answer; it.n=q.n; var i=S.notes.indexOf(it.note); if(i>=0) S.notes.splice(i,1); });
-  renderNotes(); W.spray.visible=false; delete SPARKS.spray; S.sprayRoom=null; S.hasSpray=false; $('sprayBtn').hidden=true; removeDoorCol(); zHide(); ZC=null; placeSparks();
+  if(room==='enf') janCancel(); renderNotes(); W.spray.visible=false; delete SPARKS.spray; S.sprayRoom=null; S.hasSpray=false; $('sprayBtn').hidden=true; removeDoorCol(); zHide(); ZC=null; placeSparks();
   var r=ROOMDOOR[room], c=doorIn(room,2.4); S.px=c.x; S.pz=c.z; S.yaw=r[1]>0?0:PI; zone=room; $('place').textContent=ZN[room];
   enc=null; hideCountdown(); setDoor(room,false,true); S.rs={room:room,t:0,err:0,z:false,closed:true,open:false}; }
 var SPRAYPOS={aula:[6,5.6],bib:[15,-4],lab:[24,5],enf:[33,-3.4],mus:[51,-3],com:[42,3.4],gim:[62,6],dir:[66,-4.6]};
@@ -2642,7 +2697,7 @@ function say(t){ $('msg').textContent=t; }
 function slamDoor(id,reopen){ var d=doors[id]; d.fast=true; setDoor(id,false); snd.slam(); shakeT=.25; setTimeout(function(){ d.fast=false; if(reopen){ setDoor(id,true); snd.creak(); } },reopen||0); }
 
 function ambientEvent(){
-  if(!$('modal').hidden||busy||ZC||hunt||finalRun){ S.nextEvent=8; return; }
+  if(!$('modal').hidden||busy||ZC||hunt||finalRun||jan){ S.nextEvent=8; return; }
   pick([flicker,function(){ whisper(); },function(){ snd.steps(false,Math.random()<.5?-1:1,Math.random()<.5?-1:1); say('Pasos. Se acercan… y se alejan.'); },function(){ snd.slam(); say('Un portazo, en algún lugar de la escuela.'); },function(){ snd.laugh(); say('Una risa de nena, lejos.'); }])();
   S.nextEvent=25+Math.floor(Math.random()*25);
 }
@@ -2654,6 +2709,7 @@ function enterZone(z,prev){
   if(z==='pasillo'&&!F.leftAula){ F.leftAula=true; say('El pasillo. Hay casilleros por todos lados: si escuchás un grito, tenés 5 segundos para esconderte en uno. Al fondo brilla un cartel verde: SALIDA.'); return; }
   if(z==='bib'&&!F.bib){ F.bib=true; say('La biblioteca. Huele a papel viejo.'); return; }
   if(z==='lab'&&!F.lab){ F.lab=true; flicker(); say('El laboratorio. Hay frascos por todos lados, y no todos están vacíos.'); return; }
+  if(z==='enf'&&roomDone('enf')&&!S.cleared.enf&&!S.flags.janCured&&!jan) setTimeout(janRelease,900);
   if(z==='enf'&&!F.enf){ F.enf=true; say('La enfermería. En la camilla hay un zombi atado con cinta: se retuerce y gruñe, pero no se puede soltar.'); return; }
   if(z==='mus'&&!F.mus){ F.mus=true; say('La sala de música. El piano empieza a sonar solo.'); if(!snd.piano()) [0,.5,1,1.6,2.1].forEach(function(t,i){ snd.note([329.6,311.1,329.6,246.9,293.7][i],.3,t,.3); }); return; }
   if(z==='com'&&!F.com){ F.com=true; say('El comedor. Las bandejas siguen servidas. Hace años.'); return; }
@@ -2671,12 +2727,13 @@ function roomSolved(id){
   var room=null; STATIONS.forEach(function(s){ if(s[0]===id) room=s[1]; }); if(!room) return;
   var n=roomStations(room).filter(function(k){ return S.solved[k]; }).length;
   if(room==='enf'&&n===2&&!S.flags.bodyUp){ S.flags.bodyUp=true; S.flags.pendingBody=true; }
-  if(ROOMDOOR[room]&&roomDone(room)&&!S.cleared[room]&&S.sprayRoom!==room) S.flags.pendingSpray=room;
+  if(ROOMDOOR[room]&&roomDone(room)&&!S.cleared[room]&&S.sprayRoom!==room){ if(room==='enf'&&!S.flags.janCured) S.flags.pendingJan=true; else S.flags.pendingSpray=room; }
   if(room==='compu'&&roomDone('compu')&&!S.flags.llaveOut){ S.flags.llaveOut=true; showLlave(true); }
 }
 function afterClose(){
   var F=S.flags;
   if(F.pendingSpray){ var r=F.pendingSpray; F.pendingSpray=null; spawnSpray(r); }
+  if(F.pendingJan){ F.pendingJan=false; setTimeout(janRelease,700); }
   if(F.pendingBody){ F.pendingBody=false; setTimeout(function(){ snd.creak(); var t0=performance.now(); (function up(){ var k=Math.min(1,(performance.now()-t0)/350); W.torso.rotation.z=-1.1*k; if(k<1) requestAnimationFrame(up); })(); whisper('…¿ya es la hora del recreo?'); },700); }
 }
 
@@ -2700,6 +2757,7 @@ function openItem(id){
     if(it.bonus==='hint'){ S.hints++; $('hintBtn').textContent='Pista ('+S.hints+')'; say('¡Encontraste una pista extra! Ahora tenés '+S.hints+'.'); }
     else { S.lives++; renderLives(); say('¡Un botiquín! Recuperaste una vida.'); } return; }
   if(it.kind==='spray'){ pickupSpray(); return; }
+  if(id==='botiquin'&&!S.solved.botiquin&&!S.solved.balanza&&it.kind==='task'){ say('Primero pesá el polvo de la vacuna en la balanza.'); return; }
   if(id==='poster'&&!S.solved.poster&&!S.solved.esqueleto&&it.kind==='task'){ say('Primero separá los líquidos de los frascos de colores de la mesada.'); return; }
   if(it.kind==='bombspot'){ if(S.flags.bombPlanted){ say('La bomba ya está en su lugar. Ahora escapá… y activala afuera.'); return; } if(!S.flags.bomb){ say('Alguien pintó una X roja en el piso del patio. ¿Qué habrá que dejar acá?'); return; } plantBomb(); return; }
   curItem={id:id,it:it}; seqSel=[];
@@ -2772,7 +2830,20 @@ function renderTask(type,body,done){
   function finish(){ msg('¡Listo!'); setTimeout(function(){ if(alive()) done(); },500); }
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
 
-  if(type==='liquidos'){
+  if(type==='jeringa'){
+    /* hold to fill the syringe, let go inside the green band; three times, each band thinner */
+    var sy=el('div','syr'), zn=el('div','syrZone'), fl=el('div','syrFill'), ld=el('button','tbtn syrBtn','💉 Cargar'), lvl=0, hold=false, okN=0, zl=0, zw=16, spd=38, lt2=performance.now(), cnt=el('div','syrCnt','Jeringas cargadas: 0 / 3');
+    sy.appendChild(zn); sy.appendChild(fl); box.appendChild(cnt); box.appendChild(sy); box.appendChild(ld); box.appendChild(info);
+    function nz3(){ zw=[16,12,9][Math.min(okN,2)]; zl=35+Math.random()*(58-zw); zn.style.left=zl+'%'; zn.style.width=zw+'%'; lvl=0; fl.style.width='0%'; }
+    function rel(){ if(!hold) return; hold=false; ld.classList.remove('on');
+      if(lvl>=zl&&lvl<=zl+zw){ okN++; snd.note(480+okN*110,.25); cnt.textContent='Jeringas cargadas: '+okN+' / 3'; if(okN>=3){ ld.disabled=true; snd.chime(); msg('¡La vacuna está lista!'); finish(); return; } msg('¡Justo! Ahora otra, con la zona más chica.'); spd+=10; setTimeout(function(){ if(tok===TASKTOK) nz3(); },500); }
+      else { snd.wrong(); msg(lvl<zl?'Te faltó líquido. Se vació: probá de nuevo.':'¡Te pasaste! Se vació: probá de nuevo.',true); setTimeout(function(){ if(tok===TASKTOK){ lvl=0; fl.style.width='0%'; } },450); } }
+    ld.addEventListener('pointerdown',function(e){ e.preventDefault(); if(ld.disabled||lvl>0) return; hold=true; ld.classList.add('on'); snd.step(.2); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ ld.addEventListener(ev,rel); });
+    nz3(); requestAnimationFrame(function an3(now){ if(tok!==TASKTOK) return; now=now||performance.now(); var dt=Math.min(.05,(now-lt2)/1000); lt2=now; if(hold){ lvl=Math.min(100,lvl+spd*dt); fl.style.width=lvl+'%'; if(lvl>=100) rel(); } requestAnimationFrame(an3); });
+    msg('Mantené apretado Cargar y soltalo cuando el líquido esté en la zona verde.');
+  }
+  else if(type==='liquidos'){
     /* water sort: three colours mixed in three flasks plus an empty one; pour onto the same colour until each flask holds one */
     var LQ=[['rojo','#c8141e'],['verde','#2ab04a'],['azul','#2a7ad8']], CAP=3, st, start, selJ=-1, jr=el('div','jars'), moves=0;
     function ok3(t){ return t.every(function(j){ return !j.length||(j.length===CAP&&j.every(function(c){ return c===j[0]; })); }); }
@@ -3223,7 +3294,7 @@ $('againBtn').addEventListener('click',function(){ showScreen('start'); $('resum
 $('contBtn').addEventListener('click',function(){ begin(true); });
 function tick(){
   if(!S.running||paused||busy||S.chase||cineOn) return;
-  S.time++; updateTimer(); if(S.time%5===0) saveGame(); if(!S.flags.bomb&&((S.solved.esqueleto&&S.solved.poster)||S.cleared.lab)) giveBomb();
+  S.time++; updateTimer(); if(S.time%5===0) saveGame(); if(!S.flags.bomb&&((S.solved.esqueleto&&S.solved.poster)||S.cleared.lab)) giveBomb(); if(!S.flags.vacuna&&S.solved.balanza&&S.solved.botiquin) giveVacuna();
   if(S.pilaT&&S.time%5===0){ var resp=false; Object.keys(S.pilaT).forEach(function(k){ if(S.time-S.pilaT[k]>=150){ delete S.pilaT[k]; if(W.pilas[k]) W.pilas[k].visible=true; resp=true; } }); if(resp) placeSparks(); }
   if(S.time%5===0) snd.startDrone();
   if(S.flags.ringing&&S.time%4===0) snd.ring(zone==='dir'?0:(S.px<66?.6:-.6));
@@ -3259,7 +3330,7 @@ function lose(){
 function stats(){ var b=$('endStats'); b.innerHTML=''; Array.prototype.forEach.call(arguments,function(s){ var d=document.createElement('div'); d.className='stat'; var x=document.createElement('b'); x.textContent=s[0]; var y=document.createElement('span'); y.textContent=s[1]; d.appendChild(x); d.appendChild(y); b.appendChild(d); }); }
 function showBest(){ var b=parseInt(store('escuela8_best')||'0',10), el=$('bestTxt'); if(b){ el.hidden=false; el.textContent='Mejor tiempo en este dispositivo: '+fmt(b); } else el.hidden=true; }
 
-window.__escuela={win:function(){ win(); }, zst:function(){ return {vis:zombie&&zombie.root.visible,pos:zombie&&zombie.root.position.toArray().map(function(v){return +v.toFixed(2);}),zc:ZC&&{tx:ZC.tx,face:!!ZC.face,f:!!ZC.follow},hunt:hunt,clip:zombie&&zombie.curName,zone:zone}; }, huntLocker:function(x){ var bk=null; scene.traverse(function(o){ if(o.userData.bank&&o.userData.bank.x===x&&o.userData.bank.z===-1.78) bk=o; }); zone='pasillo'; S.px=x; S.pz=-.9; hideIn(bk); startHunt(); hunt.t=0; huntArrive(); zombie.root.position.x=x+3.5; }, open:function(id){ openItem(id); }, bomb:function(p){ giveBomb(); if(p) plantBomb(); }, boomTest:function(){ escapeCine(function(){ win(); }); }, wins:function(){ return W.wins.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, winScare:function(i){ windowScare(W.wins[i]); }, mirScare:function(i){ mirrorScare(W.mirrors[i]); }, mirs:function(){ return W.mirrors.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, scream:function(){ screamer2D(); }, wr:function(){ if(!WR) return null; var n=0,cp=0; WR.traverse(function(o){ if(o.isMesh){ n++; cp=[].concat(o.material)[0].clippingPlanes.length; } }); WR.updateMatrixWorld(true); var bx=new THREE.Box3().setFromObject(WR), gb=new THREE.Box3().setFromObject(ghost); return {bb:[bx.min.toArray(),bx.max.toArray()].map(function(a){return a.map(function(v){return +v.toFixed(2);});}),gb:[gb.min.y,gb.max.y],v:WR.visible,p:WR.position.toArray().map(function(v){return +v.toFixed(2);}),n:n,cp:cp,lc:renderer.localClippingEnabled,pl:WCLIP.map(function(q){ return [q.normal.x,q.normal.z,+q.constant.toFixed(2)]; })}; }, wrAt:function(x,y,z){ WR.position.set(x,y,z); WR.rotation.set(0,0,0); WR.visible=true; var info=[]; WR.traverse(function(o){ info.push(o.type+':'+o.visible+':'+(o.isMesh?[].concat(o.material).map(function(m){ return m.type+'/'+m.visible+'/'+m.opacity+'/'+m.transparent; }).join(','):'')); }); return info; }, apply:function(){ applyGame(); }, brainTest:function(w){ busy=true; brainScene(function(){ busy=false; },w==='g'?GIANT:(w==='s'?STA:(w==='t'?TCH:zombie))); }, cols:function(all){ return colliders.filter(function(c){ return all?c.x1<99&&c.x0>-50:c.x1>99; }).map(function(c){ return [c.x0,c.x1,c.z0,c.z1]; }); }, fallCols:function(){ return W.falls.map(function(f){ return [f.col.x0,f.col.x1,f.col.z0,f.col.z1]; }); }, chase:function(){ return chase; }, startChase:function(intro){ if(intro) S.flags.giantSeen=false; startChase(!intro); }, falls:function(){ return W.falls.map(function(f){ return [f.x,+f.t.toFixed(2),+f.g.rotation.x.toFixed(2),colliders.indexOf(f.col)>=0]; }); }, doorOpen:function(id){ return doors[id].target!==0; }, setDoor:function(id,o){ setDoor(id,o,true); }, llave:function(){ return {v:W.llave.visible,p:[W.llave.position.x,W.llave.position.z],k:S.G.llave}; }, rootBind:function(){ var out=[]; zombie.mixer._bindings.forEach(function(b){ if(b.binding.node===zombie.root) out.push(b.binding.path); }); var names=[]; zombie.root.traverse(function(o){ if(/^zb_/.test(o.name)) names.push(o.name); }); return {root:out,clip:zombie.curName,found:names.length,missing:ANIM.bones.map(function(b){ return 'zb_'+b[0]; }).filter(function(n){ return names.indexOf(n)<0; })}; }, trace:function(){ var r=zombie.root, log=[]; var la=r.lookAt; r.lookAt=function(x,y,z){ log.push('lookAt '+[x,y,z].map(function(v){return (+v).toFixed(2);})+' pos '+r.position.toArray().map(function(v){return v.toFixed(2);})+' | '+(new Error().stack.split('\n').slice(2,4).join(' / '))); return la.call(r,x,y,z); }; var q=r.quaternion, oc=q._onChangeCallback; q._onChange(function(){ log.push('quat set | '+(new Error().stack.split('\n').slice(2,5).join(' / '))); oc(); }); return function(){ return log; }; }, zt:function(){ var r=zombie.root; r.position.set(102.3,0,0); r.lookAt(105.8,0,0); var a=[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}); return {a:a,up:r.up.toArray(),parent:r.parent&&r.parent.type,prot:r.parent&&r.parent.rotation.toArray().slice(0,3),sx:r.scale.toArray()}; }, zdbg:function(){ var r=zombie.root; return {rot:[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}),y:+r.position.y.toFixed(2),dead:!!zombie.dead,cur:zombie.curName,real:!!zombie.real,cover:!!zombie.cover}; }, sprayTest:function(){ sprayHit(); }, coverT:function(t){ if(zombie.cover) zombie.cover.t=t; }, glass:function(i,ms,mir){ glassWraith(mir?W.mirrors[i]:W.wins[i],ms); }, noclip:function(){ WR.traverse(function(o){ if(o.isMesh) [].concat(o.material).forEach(function(m){ m.clippingPlanes=null; m.needsUpdate=true; }); }); }, ghostReal:function(){ return ghostReal; }, tch:function(){ return {mode:tch.mode,vis:tch.vis,ready:TCH&&TCH.ready,v:TCH&&TCH.root.visible,p:TCH&&[+TCH.root.position.x.toFixed(1),+TCH.root.position.z.toFixed(1)],clip:TCH&&TCH.curName}; }, sta:function(){ return {on:sta.on,w:sta.watched,los:sta.los,cd:sta.cd,v:STA&&STA.root.visible,p:STA&&[+STA.root.position.x.toFixed(1),+STA.root.position.z.toFixed(1)]}; }, tchAt:function(x,z,h){ TCH.root.position.set(x,0,z); tch.h=h||0; tch.cd=0; }, staAt:function(x,z){ STA.root.position.set(x,0,z); STA.root.visible=true; sta.on=true; sta.cd=0; }, get S(){return S;}, get I(){return ITEMS;}, openItem:openItem, submit:submit, tp:function(x,z,yaw){ S.px=x; S.pz=z; if(yaw!==undefined) S.yaw=yaw; }, get busy(){return busy;}, dollPos:function(){ return [W.doll.position.x,W.doll.position.z]; }, st:function(){ return {enc:enc,zone:zone, rs:S.rs, lives:S.lives, ZC:ZC&&ZC.mode, hunt:hunt, final:finalRun, hidden:!!S.hidden, cine:cineOn, zv:zombie&&zombie.root.visible, zp:zombie&&[zombie.root.position.x.toFixed(1),zombie.root.position.z.toFixed(1)], spray:S.hasSpray, cleared:S.cleared, sv:W.spray.visible}; }, hunt:function(){ S.huntCd=1; }, targ:function(){ return target; }, zom:function(x,z,clip,ts){ zShow(x,z,clip); if(ts!==undefined) zombie.cur.timeScale=ts; }, ghostAt:function(d,v){ setGhostFace(v||0); var f=fwd(); ghost.position.set(S.px+f.x*d,-.08,S.pz+f.z*d); ghost.lookAt(S.px,0,S.pz); ghost.visible=true; }, dbg:function(){ return {gv:ghost&&ghost.visible, gp:ghost&&[ghost.position.x,ghost.position.z], behind:!!behind, runner:!!runner, glimpse:!!glimpse, cam:[camera.position.x,camera.position.y,camera.position.z,camera.rotation.y], gy:ghost.position.y, gpar:ghost.parent&&ghost.parent.type, fv:ghostFace.visible, sc:ghost.scale.x}; }};
+window.__escuela={win:function(){ win(); }, jan:function(){ ['lamina','botiquin','balanza'].forEach(function(k){ S.solved[k]=true; }); S.flags.vacuna=true; zone='enf'; S.rs={room:'enf',t:0,err:0,z:false,closed:true,open:false}; S.px=34.5; S.pz=-3; S.yaw=0; S.pitch=0; janRelease(); }, vac:function(){ if(W.bombArm) W.bombArm(); }, janSt:function(){ return {jan:jan,cured:!!S.flags.janCured,vis:JAN&&JAN.root.visible,spray:W.spray.visible,lives:S.lives,busy:busy}; }, zst:function(){ return {vis:zombie&&zombie.root.visible,pos:zombie&&zombie.root.position.toArray().map(function(v){return +v.toFixed(2);}),zc:ZC&&{tx:ZC.tx,face:!!ZC.face,f:!!ZC.follow},hunt:hunt,clip:zombie&&zombie.curName,zone:zone}; }, huntLocker:function(x){ var bk=null; scene.traverse(function(o){ if(o.userData.bank&&o.userData.bank.x===x&&o.userData.bank.z===-1.78) bk=o; }); zone='pasillo'; S.px=x; S.pz=-.9; hideIn(bk); startHunt(); hunt.t=0; huntArrive(); zombie.root.position.x=x+3.5; }, open:function(id){ openItem(id); }, bomb:function(p){ giveBomb(); if(p) plantBomb(); }, boomTest:function(){ escapeCine(function(){ win(); }); }, wins:function(){ return W.wins.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, winScare:function(i){ windowScare(W.wins[i]); }, mirScare:function(i){ mirrorScare(W.mirrors[i]); }, mirs:function(){ return W.mirrors.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, scream:function(){ screamer2D(); }, wr:function(){ if(!WR) return null; var n=0,cp=0; WR.traverse(function(o){ if(o.isMesh){ n++; cp=[].concat(o.material)[0].clippingPlanes.length; } }); WR.updateMatrixWorld(true); var bx=new THREE.Box3().setFromObject(WR), gb=new THREE.Box3().setFromObject(ghost); return {bb:[bx.min.toArray(),bx.max.toArray()].map(function(a){return a.map(function(v){return +v.toFixed(2);});}),gb:[gb.min.y,gb.max.y],v:WR.visible,p:WR.position.toArray().map(function(v){return +v.toFixed(2);}),n:n,cp:cp,lc:renderer.localClippingEnabled,pl:WCLIP.map(function(q){ return [q.normal.x,q.normal.z,+q.constant.toFixed(2)]; })}; }, wrAt:function(x,y,z){ WR.position.set(x,y,z); WR.rotation.set(0,0,0); WR.visible=true; var info=[]; WR.traverse(function(o){ info.push(o.type+':'+o.visible+':'+(o.isMesh?[].concat(o.material).map(function(m){ return m.type+'/'+m.visible+'/'+m.opacity+'/'+m.transparent; }).join(','):'')); }); return info; }, apply:function(){ applyGame(); }, brainTest:function(w){ busy=true; brainScene(function(){ busy=false; },w==='g'?GIANT:(w==='s'?STA:(w==='t'?TCH:zombie))); }, cols:function(all){ return colliders.filter(function(c){ return all?c.x1<99&&c.x0>-50:c.x1>99; }).map(function(c){ return [c.x0,c.x1,c.z0,c.z1]; }); }, fallCols:function(){ return W.falls.map(function(f){ return [f.col.x0,f.col.x1,f.col.z0,f.col.z1]; }); }, chase:function(){ return chase; }, startChase:function(intro){ if(intro) S.flags.giantSeen=false; startChase(!intro); }, falls:function(){ return W.falls.map(function(f){ return [f.x,+f.t.toFixed(2),+f.g.rotation.x.toFixed(2),colliders.indexOf(f.col)>=0]; }); }, doorOpen:function(id){ return doors[id].target!==0; }, setDoor:function(id,o){ setDoor(id,o,true); }, llave:function(){ return {v:W.llave.visible,p:[W.llave.position.x,W.llave.position.z],k:S.G.llave}; }, rootBind:function(){ var out=[]; zombie.mixer._bindings.forEach(function(b){ if(b.binding.node===zombie.root) out.push(b.binding.path); }); var names=[]; zombie.root.traverse(function(o){ if(/^zb_/.test(o.name)) names.push(o.name); }); return {root:out,clip:zombie.curName,found:names.length,missing:ANIM.bones.map(function(b){ return 'zb_'+b[0]; }).filter(function(n){ return names.indexOf(n)<0; })}; }, trace:function(){ var r=zombie.root, log=[]; var la=r.lookAt; r.lookAt=function(x,y,z){ log.push('lookAt '+[x,y,z].map(function(v){return (+v).toFixed(2);})+' pos '+r.position.toArray().map(function(v){return v.toFixed(2);})+' | '+(new Error().stack.split('\n').slice(2,4).join(' / '))); return la.call(r,x,y,z); }; var q=r.quaternion, oc=q._onChangeCallback; q._onChange(function(){ log.push('quat set | '+(new Error().stack.split('\n').slice(2,5).join(' / '))); oc(); }); return function(){ return log; }; }, zt:function(){ var r=zombie.root; r.position.set(102.3,0,0); r.lookAt(105.8,0,0); var a=[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}); return {a:a,up:r.up.toArray(),parent:r.parent&&r.parent.type,prot:r.parent&&r.parent.rotation.toArray().slice(0,3),sx:r.scale.toArray()}; }, zdbg:function(){ var r=zombie.root; return {rot:[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}),y:+r.position.y.toFixed(2),dead:!!zombie.dead,cur:zombie.curName,real:!!zombie.real,cover:!!zombie.cover}; }, sprayTest:function(){ sprayHit(); }, coverT:function(t){ if(zombie.cover) zombie.cover.t=t; }, glass:function(i,ms,mir){ glassWraith(mir?W.mirrors[i]:W.wins[i],ms); }, noclip:function(){ WR.traverse(function(o){ if(o.isMesh) [].concat(o.material).forEach(function(m){ m.clippingPlanes=null; m.needsUpdate=true; }); }); }, ghostReal:function(){ return ghostReal; }, tch:function(){ return {mode:tch.mode,vis:tch.vis,ready:TCH&&TCH.ready,v:TCH&&TCH.root.visible,p:TCH&&[+TCH.root.position.x.toFixed(1),+TCH.root.position.z.toFixed(1)],clip:TCH&&TCH.curName}; }, sta:function(){ return {on:sta.on,w:sta.watched,los:sta.los,cd:sta.cd,v:STA&&STA.root.visible,p:STA&&[+STA.root.position.x.toFixed(1),+STA.root.position.z.toFixed(1)]}; }, tchAt:function(x,z,h){ TCH.root.position.set(x,0,z); tch.h=h||0; tch.cd=0; }, staAt:function(x,z){ STA.root.position.set(x,0,z); STA.root.visible=true; sta.on=true; sta.cd=0; }, get S(){return S;}, get I(){return ITEMS;}, openItem:openItem, submit:submit, tp:function(x,z,yaw){ S.px=x; S.pz=z; if(yaw!==undefined) S.yaw=yaw; }, get busy(){return busy;}, dollPos:function(){ return [W.doll.position.x,W.doll.position.z]; }, st:function(){ return {enc:enc,zone:zone, rs:S.rs, lives:S.lives, ZC:ZC&&ZC.mode, hunt:hunt, final:finalRun, hidden:!!S.hidden, cine:cineOn, zv:zombie&&zombie.root.visible, zp:zombie&&[zombie.root.position.x.toFixed(1),zombie.root.position.z.toFixed(1)], spray:S.hasSpray, cleared:S.cleared, sv:W.spray.visible}; }, hunt:function(){ S.huntCd=1; }, targ:function(){ return target; }, zom:function(x,z,clip,ts){ zShow(x,z,clip); if(ts!==undefined) zombie.cur.timeScale=ts; }, ghostAt:function(d,v){ setGhostFace(v||0); var f=fwd(); ghost.position.set(S.px+f.x*d,-.08,S.pz+f.z*d); ghost.lookAt(S.px,0,S.pz); ghost.visible=true; }, dbg:function(){ return {gv:ghost&&ghost.visible, gp:ghost&&[ghost.position.x,ghost.position.z], behind:!!behind, runner:!!runner, glimpse:!!glimpse, cam:[camera.position.x,camera.position.y,camera.position.z,camera.rotation.y], gy:ghost.position.y, gpar:ghost.parent&&ghost.parent.type, fv:ghostFace.visible, sc:ghost.scale.x}; }};
 /* ---------- saved game: kept in this device's browser, so it survives closing the page ---------- */
 function saveGame(){ try{ if(!S||!S.G) return; var c=JSON.parse(JSON.stringify(S,function(k,v){ return k==='hidden'?null:v; })); c.running=false; store('cirius_save',JSON.stringify({v:1,S:c})); }catch(e){} }
 function clearSave(){ try{ localStorage.removeItem('cirius_save'); }catch(e){} }
