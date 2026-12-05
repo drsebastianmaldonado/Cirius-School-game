@@ -40,6 +40,7 @@ MODELOS = [
     ('EXGLB', 'explosion.glb'),
     ('EPGLB', 'electrical_panel.glb'),  # panel eléctrico del patio (caja de luz)
     ('PWGLB', 'power_cable.glb'),  # cable de corriente (cables de colores del panel)  # explosión final (forma de hongo de fuego)
+    ('SMGLB', 'sheet_music.glb'),  # partitura abierta (sala de música)
     ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
     ('BP1GLB', 'mochila1.glb'),  # mochila 1 (aparece al azar en las sillas)
     ('BP2GLB', 'mochila2.glb'),  # mochila 2 (aparece al azar en las sillas)
