@@ -1373,7 +1373,10 @@ function loadProps(){
     var face=null; m.traverse(function(o){ if(o.isMesh&&!face){ o.geometry.computeBoundingBox(); } });
     /* the clock face centre: 38 units up and on the front of the case (model units) */
     m.position.set(0,-38*s,-bb.min.z); g.position.set(8.7,2.25,9.88); g.rotation.y=PI; scene.add(g);
-    W.clock.position.set(8.7,2.25,9.88-(-bb.min.z+7*s)-.006); W.clock.scale.setScalar(.56); });
+    /* put the puzzle's clock face exactly on the model's dial: the dial is the top of the glass, about 6 model units in radius */
+    g.updateMatrixWorld(true); var gl2=matByName(g,/glass/i), R=6*s;
+    if(gl2){ var gb=new THREE.Box3().setFromObject(gl2); W.clock.position.set((gb.min.x+gb.max.x)/2,gb.max.y-R*1.03,gb.min.z-.004); W.clock.scale.setScalar(R*.9/.24); }
+    else { W.clock.position.set(8.7,2.25,9.88-(-bb.min.z+7*s)-.006); W.clock.scale.setScalar(.5); } });
   glbOf(window.BDGLB,function(m){ if(!W.cam) return; var g=fitBox(m,1.95,null,null,0); W.cam.add(g); g.updateMatrixWorld(true); var mat=matByName(g,/Mattres/i); var top=mat?new THREE.Box3().setFromObject(mat).max.y-W.cam.position.y:.7;
     g.position.y+=.79-top; (W.camOld||[]).forEach(hideOld); });
   glbOf(window.LBGLB,function(m){ if(!W.labOld) return; [[24,7.5,4,0],[20.5,6,3,1]].forEach(function(b){ var g=fitBox(m.clone(),b[2],null,null,LABROT); g.position.set(b[0],0,b[1]); g.rotation.y=b[3]?PI/2:0; scene.add(g); g.updateMatrixWorld(true);
