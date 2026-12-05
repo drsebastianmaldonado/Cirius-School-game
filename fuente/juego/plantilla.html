@@ -1015,6 +1015,15 @@ function boom(){ if(!AC) return; var t=AC.currentTime;
 function crackle(sec){ if(!AC) return; var t=AC.currentTime; for(var i=0;i<sec*9;i++){ var w=t+Math.random()*sec, n=noise(.08), bp=AC.createBiquadFilter(), g=envG(w,.002,.12+Math.random()*.2,.06); bp.type='bandpass'; bp.frequency.value=1500+Math.random()*3000; n.connect(bp); bp.connect(g); n.start(w); n.stop(w+.08); } }
 function rumble(sec){ if(!AC) return; var t=AC.currentTime, n=noise(sec), lp=AC.createBiquadFilter(), g=envG(t,.6,.5,sec); lp.type='lowpass'; lp.frequency.value=160; n.connect(lp); lp.connect(g); n.start(t); n.stop(t+sec); }
 /* the final explosion as a 3D model: a mushroom of fire that grows out of the school and turns into smoke */
+/* square ceiling light: an aluminium frame plus a round lens that lights up (the lens keeps the fixture's own material, so the flicker code still works) */
+function loadCeilLights(){ if(!window.LTGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(LTGLB),'',function(gl){ var mesh=null; gl.scene.updateMatrixWorld(true); gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
+    var g0=mesh.geometry.clone(); g0.applyMatrix4(mesh.matrixWorld); g0=g0.index?g0.toNonIndexed():g0; var P=g0.attributes.position, N=g0.attributes.normal, fr={p:[],n:[]}, ln={p:[],n:[]}, SC=.0085;
+    for(var i=0;i<P.count;i+=3){ var cx=0,cy=0,cz=0; for(var j=0;j<3;j++){ cx+=P.getX(i+j)/3; cy+=P.getY(i+j)/3; cz+=P.getZ(i+j)/3; } var dst=(Math.sqrt(cx*cx+cz*cz)<27&&cy<-1.2)?ln:fr;
+      for(var j2=0;j2<3;j2++){ dst.p.push(P.getX(i+j2)*SC,P.getY(i+j2)*SC,P.getZ(i+j2)*SC); if(N) dst.n.push(N.getX(i+j2),N.getY(i+j2),N.getZ(i+j2)); } }
+    function mk(d){ var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(d.p,3)); if(d.n.length) g.setAttribute('normal',new THREE.Float32BufferAttribute(d.n,3)); else g.computeVertexNormals(); return g; }
+    var gFr=mk(fr), gLn=mk(ln); if(!ln.p.length) return; var alu=M({color:0xb8bcc0,metalness:.6,roughness:.35});
+    function swap(b){ if(!b||!b.isMesh) return; var top=b.geometry.parameters?b.geometry.parameters.height/2:.025; var gl2=gLn.clone(); gl2.translate(0,top,0); b.geometry=gl2; var f=new THREE.Mesh(gFr.clone().translate(0,top,0),alu); b.add(f); }
+    hallLights.forEach(function(h){ swap(h.t); }); Object.keys(RLP).forEach(function(k){ swap(RLP[k].fxm); }); }); }catch(e){} }
 function loadBoomModel(){ if(!window.EXGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(EXGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var tex=mesh.material&&mesh.material.map, mat=new THREE.MeshStandardMaterial({map:tex||null,color:tex?0xffffff:0x6a3a1c,emissive:0xff6a1a,emissiveMap:tex||null,emissiveIntensity:1,roughness:1,metalness:0,transparent:true,opacity:1,fog:false,side:THREE.DoubleSide});
     mesh.material=mat; mesh.castShadow=false; mesh.receiveShadow=false; var g=new THREE.Group(); g.add(gl.scene); g.rotation.y=PI/2; g.visible=false; W.boomM=g; W.boomMat=mat; }); }catch(e){} }
@@ -1836,7 +1845,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); loadBoomModel(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); loadBoomModel(); loadCeilLights(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }
