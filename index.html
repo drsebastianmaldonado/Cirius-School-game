@@ -36,27 +36,42 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .screen{max-width:660px;margin:0 auto;padding-block:6vh 32px;display:flex;flex-direction:column;gap:18px}
 .screen h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05}
 .screen h1 span{color:var(--blood);display:block}
-/* main menu: a photo of a wrecked school corridor behind the title */
-#start.bgon{position:relative;padding-top:0}
-/* the photo already carries the title: show it whole (full width, never cropped) and keep the h1 only for screen readers */
-#start.bgon::before{content:'';position:absolute;top:0;left:50%;width:100vw;height:54.55vw;transform:translateX(-50%);z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 62%,rgba(5,6,7,.8) 86%,#08090a 100%),var(--menubg) center top/100% auto no-repeat #000;animation:menuFlick 7s infinite}
+/* main menu: one screen, no scrolling. The photo (it already carries the title) fills the back; three buttons sit at the bottom */
+#start{max-width:none;margin:0 -16px;padding:0;position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0}
+#start::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 45%,rgba(5,6,7,.75) 78%,#08090a 100%),var(--menubg,none) center top/cover no-repeat #08090a;animation:menuFlick 7s infinite}
+@media (max-aspect-ratio:1/1){#start::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(54.55vw*.6),#08090a calc(54.55vw + 2px)),var(--menubg,none) center top/100% auto no-repeat #08090a}}
 #start.bgon h1{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
-#start.bgon>.eyebrow:first-child{margin-top:max(calc(54.55vw - 6vw),150px)}
-#start.bgon h1{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 2px #000}
-#start.bgon h1 span{text-shadow:0 0 22px rgba(200,20,30,.55),0 2px 10px #000}
-#start.bgon .eyebrow,#start.bgon>p{text-shadow:0 1px 6px #000}
+#start:not(.bgon) h1{position:absolute;top:8vh;left:0;right:0;z-index:1}
+#start>*{position:relative;z-index:1}
+.mmain{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:360px;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 4vh)}
+.mbtns{display:flex;flex-direction:column;gap:10px;width:100%}
+.mbig{width:100%;font-family:"Creepster","Special Elite",cursive;font-weight:400;font-size:1.55rem;letter-spacing:.06em;padding:10px 18px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+.btn.ghost.mbig{background:rgba(8,9,10,.72);border-color:rgba(200,30,40,.55);color:#e8dcc8}
+.mbig:hover{filter:brightness(1.15)}
+.byline{text-align:center;margin:2px 0 0;font-size:.78rem;letter-spacing:.08em;opacity:.7;color:#cfcab9}
+#start .tip{text-align:center;text-shadow:0 1px 4px #000}
+#start .mpanel{position:absolute;inset:0;z-index:3;background:rgba(6,7,8,.95);overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:5vh max(16px,calc(50% - 330px)) 32px}
+#start .mpanel[hidden]{display:none}
+#start .mpanel .tip{text-align:left}
+.mpanel h2{font-family:"Creepster","Special Elite",cursive;color:#c81822;font-size:2.2rem;letter-spacing:.05em}
+@media (max-height:480px){.mbtns{flex-direction:row}.mbig{font-size:1.15rem;padding:8px 10px}.mmain{max-width:640px;padding-bottom:10px}}
+/* the story, line by line on a black screen, before the game starts */
+#story{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;cursor:pointer}
+#story[hidden]{display:none}
+.storyTxt{max-width:640px;text-align:center;font-family:"Special Elite","Courier New",monospace;color:#e8dcc8;font-size:clamp(1.05rem,3.6vw,1.5rem);line-height:1.6;min-height:7em;display:flex;align-items:center;justify-content:center}
+.storyTxt span{opacity:0;transition:opacity 1.1s}
+.storyTxt span.on{opacity:1}
+.storyTxt span.red{color:#c81822;font-family:"Creepster","Special Elite",cursive;font-size:1.35em;letter-spacing:.05em}
+.storySkip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);background:none;border:1px solid #333;border-radius:6px;color:#8a857a;padding:8px 14px;font-size:.9rem}
 /* main menu lettering: the story at the top in blood (Nosifer / Creepster); the options keep the game's usual look */
 #start{--drip:"Nosifer","Creepster","Special Elite",cursive;--gore:"Creepster","Special Elite",cursive}
-#start>.eyebrow:first-child{font-family:var(--drip);font-weight:400;letter-spacing:.04em}
 #start h1{font-family:"Rye",Georgia,serif;font-size:clamp(2rem,8.4vw,4.4rem);line-height:1.1;letter-spacing:.02em;text-transform:uppercase;text-align:center;margin:0 auto;
   background:var(--rust,linear-gradient(180deg,#b5654a,#6a2418 55%,#3a1008)) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 -1px 0 rgba(255,190,160,.45)) drop-shadow(0 2px 0 #1a0604) drop-shadow(0 4px 2px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(150,20,10,.45))}
 #start.bgon h1,#start.bgon h1 span{text-shadow:none!important}
 #start h1 span{display:inline;color:inherit;-webkit-text-fill-color:transparent;background:none;text-shadow:none;filter:none}
-#start>.eyebrow:first-child{color:#b3121c;font-size:.72rem;text-shadow:0 1px 3px #000;text-align:center}
-#start>p:not(.tip){font-family:var(--gore);color:#c81822;font-size:1.22rem;line-height:1.5;letter-spacing:.045em;text-shadow:0 1px 0 #3e0006,0 0 7px rgba(150,0,10,.4),0 2px 6px #000}
 @keyframes menuFlick{0%,100%{filter:brightness(1)}46%{filter:brightness(1)}47%{filter:brightness(.55)}48%{filter:brightness(1.05)}49.5%{filter:brightness(.7)}51%{filter:brightness(1)}}
-@media (prefers-reduced-motion:reduce){#start.bgon::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#start::before{animation:none}}
 .screen p{margin:0;color:#cfcab9;max-width:62ch}
 .eyebrow{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -287,38 +302,53 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 
 </head><body>
 <section id="start" class="screen">
-  <div class="eyebrow">Sala de escape en 3D · 15 cuartos · 5 vidas</div>
   <h1>Cirius <span>School</span></h1>
-  <p class="byline" style="text-align:center;margin:-6px 0 4px;font-size:.82rem;letter-spacing:.08em;opacity:.7">by Ciro Maldonado y Sebastián Maldonado</p>
-  <p>Te quedaste dormido en el aula de 6°C de la Cirius School, una escuela abandonada hace años. Cuando abriste los ojos era de noche, las luces estaban cortadas y todo estaba cerrado con llave.</p>
-  <p>Recorré las ocho salas y resolvé sus acertijos. En cada cuarto la puerta se cierra: con el primer error se abre sola, con el segundo se escucha el grito de la zombi y, con el tercero, entra y te come. Si resolvés todo, ganás un spray espanta-zombis: al salir al pasillo la zombi viene caminando y tenés 5 segundos para usarlo. Si salís sin el spray, te ataca.</p>
-  <p>Algunos acertijos son tareas para hacer con las manos: conectar cables, enfocar un microscopio, tomar el pulso, repetir un ritmo…</p>
-  <p>La escuela es enorme: hall, galerías, patio y un ala sur con baños, Computación y la portería. Explorala: hay pistas extra y un botiquín escondidos. Tocá Mapa (o la tecla M) para no perderte.</p>
-  <p>En el pasillo, si escuchás un grito, tenés 5 segundos para esconderte en un casillero. Tenés 5 vidas. La linterna tiene batería: buscá pilas por la escuela y apagala (tecla L o botón Linterna) para ahorrar. Cada partida trae preguntas y códigos distintos.</p>
-  <div>
-    <div class="eyebrow" style="margin-bottom:8px">Elegí el modo</div>
-    <div class="modes">
+  <div class="mmain" id="stMain">
+    <div class="mbtns">
+      <button class="btn mbig" id="newBtn">Nueva partida</button>
+      <button class="btn ghost mbig" id="resumeBtn" hidden>Continuar partida</button>
+      <button class="btn ghost mbig" id="optBtn">Opciones</button>
+    </div>
+    <span class="loading" id="loading" hidden>Cargando la escuela…</span>
+    <p class="tip" id="bestTxt" hidden></p>
+    <p class="tip" id="no3d" hidden>Este navegador no puede mostrar 3D. Probá con Chrome o Safari actualizados.</p>
+    <p class="byline">by Ciro Maldonado y Sebastián Maldonado</p>
+  </div>
+  <div class="mpanel" id="stNew" hidden>
+    <h2>Nueva partida</h2>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Modo</div>
+      <div class="modes">
       <button class="mode" id="modeFuerte" aria-pressed="true"><b>Valiente</b><small>Muchos screamers y sustos de verdad.</small></button>
       <button class="mode" id="modeSuave" aria-pressed="false"><b>Tranqui</b><small>Misterio y ruidos raros, sin screamers.</small></button>
     </div>
-  </div>
-  <div>
-    <div class="eyebrow" style="margin-bottom:8px">Duración</div>
-    <div class="modes">
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Duración</div>
+      <div class="modes">
       <button class="mode" id="lenFull" aria-pressed="true"><b>Completa</b><small>Todas las salas, 3 acertijos en cada una. Entre 1 y 2 horas.</small></button>
       <button class="mode" id="lenQuick" aria-pressed="false"><b>Rápida</b><small>2 salas menos y 2 acertijos por sala. Menos de 1 hora.</small></button>
     </div>
-    <p class="tip" style="margin-top:8px">La duración se aplica al empezar una partida nueva.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="startBtn">Jugar</button>
+      <button class="btn ghost" id="newBack">Volver</button>
+    </div>
   </div>
-  <div>
-    <div class="eyebrow" style="margin-bottom:8px">Gráficos</div>
-    <div class="modes">
+  <div class="mpanel" id="stOpts" hidden>
+    <h2>Opciones</h2>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Gráficos</div>
+      <div class="modes">
       <button class="mode" id="gfxLow" aria-pressed="false"><b>Livianos</b><small>Para celulares y tablets. Anda más rápido.</small></button>
       <button class="mode" id="gfxHigh" aria-pressed="false"><b>Altos</b><small>Sombras y más luces. Para PC.</small></button>
     </div>
-    <p class="tip" id="gfxNote" hidden style="margin-top:8px">Para cambiar los gráficos, recargá la página.</p>
-  </div>
-  <dl class="how" id="howTouch" hidden>
+      <p class="tip" id="gfxNote" hidden style="margin-top:8px">Para cambiar los gráficos, recargá la página.</p>
+    </div>
+    <label class="vol" for="volR2">Volumen <b id="volTxt2">90%</b><input type="range" id="volR2" min="0" max="100" step="5" value="90"></label>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Controles</div>
+      <dl class="how" id="howTouch" hidden>
     <dt>Caminar</dt><dd>joystick de abajo a la izquierda</dd>
     <dt>Correr</dt><dd>mantené apretado el botón CORRER (al final corrés solo)</dd>
     <dt>Saltar</dt><dd>al final, el mismo botón dice SALTAR: tocalo para saltar los muebles</dd>
@@ -328,7 +358,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
     <dt>Mirar</dt><dd>arrastrá el dedo por la pantalla</dd>
     <dt>Revisar</dt><dd>apuntá con el punto del centro y tocá el botón rojo</dd>
   </dl>
-  <dl class="how" id="howKeys">
+      <dl class="how" id="howKeys">
     <dt>Caminar</dt><dd>W A S D o las flechas</dd>
     <dt>Correr</dt><dd>mantené apretada la tecla SHIFT mientras caminás (al final corrés solo)</dd>
     <dt>Saltar</dt><dd>barra espaciadora, al final, para saltar los muebles</dd>
@@ -338,15 +368,18 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
     <dt>Mirar</dt><dd>mové el mouse</dd>
     <dt>Revisar</dt><dd>apuntá con el punto del centro y hacé clic (o tecla E)</dd>
   </dl>
-  <p class="tip">Jugá con sonido, mejor con auriculares.</p>
-  <div class="row">
-    <button class="btn" id="startBtn">Entrar</button>
-    <button class="btn ghost" id="resumeBtn" hidden>Seguir la partida</button>
-    <span class="loading" id="loading" hidden>Cargando la escuela…</span>
+    </div>
+    <p class="tip">Jugá con sonido, mejor con auriculares.</p>
+    <div class="row"><button class="btn ghost" id="optBack">Volver</button></div>
   </div>
-  <p class="tip" id="bestTxt" hidden></p>
-  <p class="tip" id="no3d" hidden>Este navegador no puede mostrar 3D. Probá con Chrome o Safari actualizados.</p>
 </section>
+
+<div id="story" hidden>
+  <div class="storyTxt" id="storyTxt"></div>
+  <button class="btn" id="storyGo" hidden>Entrar a la escuela</button>
+  <span class="loading" id="storyLoad" hidden>Cargando la escuela…</span>
+  <button class="storySkip" id="storySkip">Saltar ›</button>
+</div>
 
 <section id="game" hidden>
   <div id="view"></div>
@@ -1551,7 +1584,9 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
       else if(u.k==='dust'){ p2.material.color.setRGB(.45,.38,.32); p2.material.opacity=Math.min(.7,a*6)*(1-a); }
       else { p2.material.opacity=(1-a)*(.6+Math.random()*.4); } }
     debris.forEach(function(b){ var u=b.userData; if(u.rubble){ if(b.position.y<u.rise) b.position.y+=dt*.8; return; } if(b.position.y<=.1&&u.v.y<0){ u.v.set(0,0,0); return; } u.v.y-=9.8*dt; b.position.addScaledVector(u.v,dt); b.rotation.x+=u.r.x*dt; b.rotation.y+=u.r.y*dt; if(b.position.y<.1){ b.position.y=.1; snd.step(.15); } });
-    if(phase>=4&&t>10.2){ phase=-1; f.classList.add('white'); f.textContent='¡Escapaste!'; f.classList.add('on'); snd.chime(); setTimeout(function(){ cineOn=false; W.shakeAmp=0; if(fire) fire.intensity=0; if(fire2) fire2.intensity=0; done(); f.classList.remove('on'); setTimeout(function(){ f.classList.remove('white'); f.textContent=''; },900); },1800); return; }
+    /* when the fire reaches you everything turns red, and from that red comes the "Continuará..." */
+    if(phase>=4&&t>9.1&&!f.dataset.red){ f.dataset.red='1'; f.classList.remove('white'); f.textContent=''; f.style.transition='opacity 1.5s'; f.style.background='#a3000a'; f.classList.add('on'); }
+    if(phase>=4&&t>10.8){ phase=-1; delete f.dataset.red; cineOn=false; W.shakeAmp=0; if(fire) fire.intensity=0; if(fire2) fire2.intensity=0; done(); setTimeout(function(){ f.classList.remove('on'); f.style.background=''; f.style.transition=''; },600); return; }
     requestAnimationFrame(step); } }
 /* the courtyard wall with railings (stone base, iron bars) */
 function loadYard(){ if(!window.YGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(YGLB),'',function(gl){ var panel=null; gl.scene.updateMatrixWorld(true);
@@ -3249,7 +3284,7 @@ var paused=false, pausedAt=0, selfUnlock=false;
 function pauseGame(){ if(!S.running||paused||!$('modal').hidden) return; paused=true; pausedAt=performance.now(); $('pause').hidden=false; unlockMouse(); try{ if(AC&&AC.suspend) AC.suspend(); }catch(e){} $('pResume').focus(); }
 function resumeGame(){ if(!paused) return; paused=false; $('pause').hidden=true; try{ if(AC&&AC.resume) AC.resume(); }catch(e){} last=performance.now(); lockMouse(); }
 document.addEventListener('pointerlockchange',function(){ if(locked()) return; if(selfUnlock){ selfUnlock=false; return; } if(S.running&&!busy&&!cineOn&&$('modal').hidden) pauseGame(); });
-function setVol(v){ vol=v; $('volR').value=Math.round(v*100); $('volTxt').textContent=Math.round(v*100)+'%'; if(master&&!muted) master.gain.value=v; store('cirius_vol',String(v)); }
+function setVol(v){ vol=v; $('volR').value=Math.round(v*100); $('volTxt').textContent=Math.round(v*100)+'%'; if($('volR2')){ $('volR2').value=Math.round(v*100); $('volTxt2').textContent=Math.round(v*100)+'%'; } if(master&&!muted) master.gain.value=v; store('cirius_vol',String(v)); }
 $('volR').addEventListener('input',function(){ setVol(this.value/100); if(muted){ muted=false; $('muteBtn').textContent='Sonido: sí'; $('muteBtn').setAttribute('aria-pressed','false'); if(master) master.gain.value=vol; } });
 setVol(vol);
 $('pauseBtn').addEventListener('click',function(){ pauseGame(); });
@@ -3289,7 +3324,7 @@ function setMode(m){ S.mode=m; $('modeFuerte').setAttribute('aria-pressed',Strin
 if(window.MENUJPG){ var stEl=document.getElementById('start'); if(stEl){ stEl.style.setProperty('--menubg','url(data:image/jpeg;base64,'+MENUJPG+')'); stEl.classList.add('bgon'); } }
 $('modeFuerte').addEventListener('click',function(){ setMode('fuerte'); });
 $('modeSuave').addEventListener('click',function(){ setMode('suave'); });
-function showScreen(id){ ['start','game','end'].forEach(function(s){ $(s).hidden=(s!==id); }); }
+function showScreen(id){ ['start','game','end'].forEach(function(s){ $(s).hidden=(s!==id); }); if(id!=='start'&&$('story')) $('story').hidden=true; if(id==='start') menuPanel(null); }
 function begin(keep){
   if(!window.THREE){ $('no3d').hidden=false; return; }
   if(!built) LOWQ=(GFX==='low');
@@ -3308,7 +3343,24 @@ function begin(keep){
   var fontsOk=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 40px Caveat'),document.fonts.load('28px "Special Elite"')]):Promise.resolve();
   Promise.race([fontsOk,new Promise(function(r){ setTimeout(r,2500); })]).then(function(){ return window.__assetP; },function(){ return window.__assetP; }).then(go,go);
 }
-$('startBtn').addEventListener('click',function(){ clearSave(); begin(false); });
+/* main menu: Nueva partida (choose the options, then the story), Continuar partida, Opciones */
+function menuPanel(id){ ['stNew','stOpts'].forEach(function(k){ $(k).hidden=k!==id; }); $('stMain').hidden=!!id; }
+$('newBtn').addEventListener('click',function(){ menuPanel('stNew'); });
+$('optBtn').addEventListener('click',function(){ menuPanel('stOpts'); });
+$('newBack').addEventListener('click',function(){ menuPanel(null); });
+$('optBack').addEventListener('click',function(){ menuPanel(null); });
+$('volR2').addEventListener('input',function(){ $('volR').value=this.value; $('volR').dispatchEvent(new Event('input')); });
+var STORY=['Te quedaste dormido en el aula de 6°C de la Cirius School.','Una escuela abandonada hace años.','Cuando abriste los ojos era de noche.','Las luces estaban cortadas… y todo estaba cerrado con llave.','Recorré las salas y resolvé sus acertijos.','Si te equivocás tres veces en un cuarto, la zombi entra.','Si escuchás un grito en el pasillo, escondete en un casillero.','La linterna tiene batería. Buscá pilas.','Tenés 5 vidas.','#No hagas ruido.'];
+function playStory(){ var st=$('story'), tx=$('storyTxt'), i=-1, tm=null, done=false; st.hidden=false; $('storyGo').hidden=true; $('storyLoad').hidden=true; $('storySkip').hidden=false; tx.innerHTML='';
+  function finish(){ if(done) return; done=true; clearTimeout(tm); $('storySkip').hidden=true; $('storyGo').hidden=false; }
+  function next(){ if(done) return; clearTimeout(tm); i++; if(i>=STORY.length){ finish(); return; } var l=STORY[i], sp=document.createElement('span'); if(l.charAt(0)==='#'){ sp.className='red'; l=l.slice(1); } sp.textContent=l;
+    var cur=tx.firstChild; if(cur){ cur.classList.remove('on'); setTimeout(function(){ if(cur.parentNode) cur.remove(); tx.appendChild(sp); requestAnimationFrame(function(){ requestAnimationFrame(function(){ sp.classList.add('on'); }); }); },700); } else { tx.appendChild(sp); requestAnimationFrame(function(){ requestAnimationFrame(function(){ sp.classList.add('on'); }); }); }
+    tm=setTimeout(next,i===STORY.length-1?3200:3400); }
+  st.onclick=function(e){ if(e.target.id==='storyGo'||e.target.id==='storySkip') return; if(!done) next(); };
+  $('storySkip').onclick=function(e){ e.stopPropagation(); i=STORY.length-2; next(); finish(); };
+  $('storyGo').onclick=function(e){ e.stopPropagation(); $('storyGo').hidden=true; $('storyLoad').hidden=false; clearSave(); begin(false); };
+  next(); }
+$('startBtn').addEventListener('click',function(){ menuPanel(null); if(window.__nostory){ clearSave(); begin(false); return; } playStory(); });
 $('resumeBtn').addEventListener('click',function(){ begin(true); });
 $('againBtn').addEventListener('click',function(){ showScreen('start'); $('resumeBtn').hidden=!loadSave(); showBest(); });
 $('contBtn').addEventListener('click',function(){ begin(true); });
@@ -3327,10 +3379,10 @@ function tick(){
 }
 function finish(){ musicStop(); unlockMouse(); S.running=false; clearInterval(tickId); snd.stopDrone(); }
 /* after the final cinematic: "Continuará..." in dripping horror letters, then the end screen */
-function continua(cb){ var d=document.createElement('div'); d.id='contd'; d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.2s';
-  var t=document.createElement('div'); t.textContent='Continuará...'; t.style.cssText='font-family:Nosifer,Creepster,var(--f-display);color:#b0101a;font-size:clamp(2rem,9vw,5.5rem);letter-spacing:.06em;text-shadow:0 0 18px rgba(200,0,0,.55),0 4px 0 #3a0004;transform:scale(.92);transition:transform 4s ease-out;text-align:center;padding:0 16px';
+function continua(cb){ var d=document.createElement('div'); d.id='contd'; d.style.cssText='position:fixed;inset:0;z-index:60;background:#a3000a;display:flex;align-items:center;justify-content:center;opacity:1;transition:background 4s,opacity 1.2s';
+  var t=document.createElement('div'); t.textContent='Continuará...'; t.style.cssText='font-family:Nosifer,Creepster,var(--f-display);color:#120000;font-size:clamp(2rem,9vw,5.5rem);letter-spacing:.06em;text-shadow:0 0 22px rgba(255,40,20,.6),0 4px 0 #3a0004;transform:scale(.92);opacity:0;transition:transform 4s ease-out,opacity 1.2s;text-align:center;padding:0 16px';
   d.appendChild(t); document.body.appendChild(d); try{ snd.growl(0); }catch(e){}
-  setTimeout(function(){ d.style.opacity='1'; t.style.transform='scale(1.04)'; },30);
+  setTimeout(function(){ d.style.background='#3a0003'; t.style.opacity='1'; t.style.transform='scale(1.04)'; },30);
   var done=false; function end(){ if(done) return; done=true; cb(); d.style.opacity='0'; setTimeout(function(){ d.remove(); },1300); }
   setTimeout(end,4800); setTimeout(function(){ d.addEventListener('click',end); },1500); }
 function win(){
@@ -3350,7 +3402,7 @@ function lose(){
 function stats(){ var b=$('endStats'); b.innerHTML=''; Array.prototype.forEach.call(arguments,function(s){ var d=document.createElement('div'); d.className='stat'; var x=document.createElement('b'); x.textContent=s[0]; var y=document.createElement('span'); y.textContent=s[1]; d.appendChild(x); d.appendChild(y); b.appendChild(d); }); }
 function showBest(){ var b=parseInt(store('escuela8_best')||'0',10), el=$('bestTxt'); if(b){ el.hidden=false; el.textContent='Mejor tiempo en este dispositivo: '+fmt(b); } else el.hidden=true; }
 
-window.__escuela={win:function(){ win(); }, boomTest:function(){ escapeCine(function(){}); }, wins:function(){ return W.wins.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, winScare:function(i){ windowScare(W.wins[i]); }, mirScare:function(i){ mirrorScare(W.mirrors[i]); }, mirs:function(){ return W.mirrors.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, scream:function(){ screamer2D(); }, wr:function(){ if(!WR) return null; var n=0,cp=0; WR.traverse(function(o){ if(o.isMesh){ n++; cp=[].concat(o.material)[0].clippingPlanes.length; } }); WR.updateMatrixWorld(true); var bx=new THREE.Box3().setFromObject(WR), gb=new THREE.Box3().setFromObject(ghost); return {bb:[bx.min.toArray(),bx.max.toArray()].map(function(a){return a.map(function(v){return +v.toFixed(2);});}),gb:[gb.min.y,gb.max.y],v:WR.visible,p:WR.position.toArray().map(function(v){return +v.toFixed(2);}),n:n,cp:cp,lc:renderer.localClippingEnabled,pl:WCLIP.map(function(q){ return [q.normal.x,q.normal.z,+q.constant.toFixed(2)]; })}; }, wrAt:function(x,y,z){ WR.position.set(x,y,z); WR.rotation.set(0,0,0); WR.visible=true; var info=[]; WR.traverse(function(o){ info.push(o.type+':'+o.visible+':'+(o.isMesh?[].concat(o.material).map(function(m){ return m.type+'/'+m.visible+'/'+m.opacity+'/'+m.transparent; }).join(','):'')); }); return info; }, apply:function(){ applyGame(); }, brainTest:function(w){ busy=true; brainScene(function(){ busy=false; },w==='g'?GIANT:(w==='s'?STA:(w==='t'?TCH:zombie))); }, cols:function(all){ return colliders.filter(function(c){ return all?c.x1<99&&c.x0>-50:c.x1>99; }).map(function(c){ return [c.x0,c.x1,c.z0,c.z1]; }); }, fallCols:function(){ return W.falls.map(function(f){ return [f.col.x0,f.col.x1,f.col.z0,f.col.z1]; }); }, chase:function(){ return chase; }, startChase:function(intro){ if(intro) S.flags.giantSeen=false; startChase(!intro); }, falls:function(){ return W.falls.map(function(f){ return [f.x,+f.t.toFixed(2),+f.g.rotation.x.toFixed(2),colliders.indexOf(f.col)>=0]; }); }, doorOpen:function(id){ return doors[id].target!==0; }, setDoor:function(id,o){ setDoor(id,o,true); }, llave:function(){ return {v:W.llave.visible,p:[W.llave.position.x,W.llave.position.z],k:S.G.llave}; }, rootBind:function(){ var out=[]; zombie.mixer._bindings.forEach(function(b){ if(b.binding.node===zombie.root) out.push(b.binding.path); }); var names=[]; zombie.root.traverse(function(o){ if(/^zb_/.test(o.name)) names.push(o.name); }); return {root:out,clip:zombie.curName,found:names.length,missing:ANIM.bones.map(function(b){ return 'zb_'+b[0]; }).filter(function(n){ return names.indexOf(n)<0; })}; }, trace:function(){ var r=zombie.root, log=[]; var la=r.lookAt; r.lookAt=function(x,y,z){ log.push('lookAt '+[x,y,z].map(function(v){return (+v).toFixed(2);})+' pos '+r.position.toArray().map(function(v){return v.toFixed(2);})+' | '+(new Error().stack.split('\n').slice(2,4).join(' / '))); return la.call(r,x,y,z); }; var q=r.quaternion, oc=q._onChangeCallback; q._onChange(function(){ log.push('quat set | '+(new Error().stack.split('\n').slice(2,5).join(' / '))); oc(); }); return function(){ return log; }; }, zt:function(){ var r=zombie.root; r.position.set(102.3,0,0); r.lookAt(105.8,0,0); var a=[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}); return {a:a,up:r.up.toArray(),parent:r.parent&&r.parent.type,prot:r.parent&&r.parent.rotation.toArray().slice(0,3),sx:r.scale.toArray()}; }, zdbg:function(){ var r=zombie.root; return {rot:[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}),y:+r.position.y.toFixed(2),dead:!!zombie.dead,cur:zombie.curName,real:!!zombie.real,cover:!!zombie.cover}; }, sprayTest:function(){ sprayHit(); }, coverT:function(t){ if(zombie.cover) zombie.cover.t=t; }, glass:function(i,ms,mir){ glassWraith(mir?W.mirrors[i]:W.wins[i],ms); }, noclip:function(){ WR.traverse(function(o){ if(o.isMesh) [].concat(o.material).forEach(function(m){ m.clippingPlanes=null; m.needsUpdate=true; }); }); }, ghostReal:function(){ return ghostReal; }, tch:function(){ return {mode:tch.mode,vis:tch.vis,ready:TCH&&TCH.ready,v:TCH&&TCH.root.visible,p:TCH&&[+TCH.root.position.x.toFixed(1),+TCH.root.position.z.toFixed(1)],clip:TCH&&TCH.curName}; }, sta:function(){ return {on:sta.on,w:sta.watched,los:sta.los,cd:sta.cd,v:STA&&STA.root.visible,p:STA&&[+STA.root.position.x.toFixed(1),+STA.root.position.z.toFixed(1)]}; }, tchAt:function(x,z,h){ TCH.root.position.set(x,0,z); tch.h=h||0; tch.cd=0; }, staAt:function(x,z){ STA.root.position.set(x,0,z); STA.root.visible=true; sta.on=true; sta.cd=0; }, get S(){return S;}, get I(){return ITEMS;}, openItem:openItem, submit:submit, tp:function(x,z,yaw){ S.px=x; S.pz=z; if(yaw!==undefined) S.yaw=yaw; }, get busy(){return busy;}, dollPos:function(){ return [W.doll.position.x,W.doll.position.z]; }, st:function(){ return {enc:enc,zone:zone, rs:S.rs, lives:S.lives, ZC:ZC&&ZC.mode, hunt:hunt, final:finalRun, hidden:!!S.hidden, cine:cineOn, zv:zombie&&zombie.root.visible, zp:zombie&&[zombie.root.position.x.toFixed(1),zombie.root.position.z.toFixed(1)], spray:S.hasSpray, cleared:S.cleared, sv:W.spray.visible}; }, hunt:function(){ S.huntCd=1; }, targ:function(){ return target; }, zom:function(x,z,clip,ts){ zShow(x,z,clip); if(ts!==undefined) zombie.cur.timeScale=ts; }, ghostAt:function(d,v){ setGhostFace(v||0); var f=fwd(); ghost.position.set(S.px+f.x*d,-.08,S.pz+f.z*d); ghost.lookAt(S.px,0,S.pz); ghost.visible=true; }, dbg:function(){ return {gv:ghost&&ghost.visible, gp:ghost&&[ghost.position.x,ghost.position.z], behind:!!behind, runner:!!runner, glimpse:!!glimpse, cam:[camera.position.x,camera.position.y,camera.position.z,camera.rotation.y], gy:ghost.position.y, gpar:ghost.parent&&ghost.parent.type, fv:ghostFace.visible, sc:ghost.scale.x}; }};
+window.__escuela={win:function(){ win(); }, boomTest:function(){ escapeCine(function(){ win(); }); }, wins:function(){ return W.wins.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, winScare:function(i){ windowScare(W.wins[i]); }, mirScare:function(i){ mirrorScare(W.mirrors[i]); }, mirs:function(){ return W.mirrors.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, scream:function(){ screamer2D(); }, wr:function(){ if(!WR) return null; var n=0,cp=0; WR.traverse(function(o){ if(o.isMesh){ n++; cp=[].concat(o.material)[0].clippingPlanes.length; } }); WR.updateMatrixWorld(true); var bx=new THREE.Box3().setFromObject(WR), gb=new THREE.Box3().setFromObject(ghost); return {bb:[bx.min.toArray(),bx.max.toArray()].map(function(a){return a.map(function(v){return +v.toFixed(2);});}),gb:[gb.min.y,gb.max.y],v:WR.visible,p:WR.position.toArray().map(function(v){return +v.toFixed(2);}),n:n,cp:cp,lc:renderer.localClippingEnabled,pl:WCLIP.map(function(q){ return [q.normal.x,q.normal.z,+q.constant.toFixed(2)]; })}; }, wrAt:function(x,y,z){ WR.position.set(x,y,z); WR.rotation.set(0,0,0); WR.visible=true; var info=[]; WR.traverse(function(o){ info.push(o.type+':'+o.visible+':'+(o.isMesh?[].concat(o.material).map(function(m){ return m.type+'/'+m.visible+'/'+m.opacity+'/'+m.transparent; }).join(','):'')); }); return info; }, apply:function(){ applyGame(); }, brainTest:function(w){ busy=true; brainScene(function(){ busy=false; },w==='g'?GIANT:(w==='s'?STA:(w==='t'?TCH:zombie))); }, cols:function(all){ return colliders.filter(function(c){ return all?c.x1<99&&c.x0>-50:c.x1>99; }).map(function(c){ return [c.x0,c.x1,c.z0,c.z1]; }); }, fallCols:function(){ return W.falls.map(function(f){ return [f.col.x0,f.col.x1,f.col.z0,f.col.z1]; }); }, chase:function(){ return chase; }, startChase:function(intro){ if(intro) S.flags.giantSeen=false; startChase(!intro); }, falls:function(){ return W.falls.map(function(f){ return [f.x,+f.t.toFixed(2),+f.g.rotation.x.toFixed(2),colliders.indexOf(f.col)>=0]; }); }, doorOpen:function(id){ return doors[id].target!==0; }, setDoor:function(id,o){ setDoor(id,o,true); }, llave:function(){ return {v:W.llave.visible,p:[W.llave.position.x,W.llave.position.z],k:S.G.llave}; }, rootBind:function(){ var out=[]; zombie.mixer._bindings.forEach(function(b){ if(b.binding.node===zombie.root) out.push(b.binding.path); }); var names=[]; zombie.root.traverse(function(o){ if(/^zb_/.test(o.name)) names.push(o.name); }); return {root:out,clip:zombie.curName,found:names.length,missing:ANIM.bones.map(function(b){ return 'zb_'+b[0]; }).filter(function(n){ return names.indexOf(n)<0; })}; }, trace:function(){ var r=zombie.root, log=[]; var la=r.lookAt; r.lookAt=function(x,y,z){ log.push('lookAt '+[x,y,z].map(function(v){return (+v).toFixed(2);})+' pos '+r.position.toArray().map(function(v){return v.toFixed(2);})+' | '+(new Error().stack.split('\n').slice(2,4).join(' / '))); return la.call(r,x,y,z); }; var q=r.quaternion, oc=q._onChangeCallback; q._onChange(function(){ log.push('quat set | '+(new Error().stack.split('\n').slice(2,5).join(' / '))); oc(); }); return function(){ return log; }; }, zt:function(){ var r=zombie.root; r.position.set(102.3,0,0); r.lookAt(105.8,0,0); var a=[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}); return {a:a,up:r.up.toArray(),parent:r.parent&&r.parent.type,prot:r.parent&&r.parent.rotation.toArray().slice(0,3),sx:r.scale.toArray()}; }, zdbg:function(){ var r=zombie.root; return {rot:[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}),y:+r.position.y.toFixed(2),dead:!!zombie.dead,cur:zombie.curName,real:!!zombie.real,cover:!!zombie.cover}; }, sprayTest:function(){ sprayHit(); }, coverT:function(t){ if(zombie.cover) zombie.cover.t=t; }, glass:function(i,ms,mir){ glassWraith(mir?W.mirrors[i]:W.wins[i],ms); }, noclip:function(){ WR.traverse(function(o){ if(o.isMesh) [].concat(o.material).forEach(function(m){ m.clippingPlanes=null; m.needsUpdate=true; }); }); }, ghostReal:function(){ return ghostReal; }, tch:function(){ return {mode:tch.mode,vis:tch.vis,ready:TCH&&TCH.ready,v:TCH&&TCH.root.visible,p:TCH&&[+TCH.root.position.x.toFixed(1),+TCH.root.position.z.toFixed(1)],clip:TCH&&TCH.curName}; }, sta:function(){ return {on:sta.on,w:sta.watched,los:sta.los,cd:sta.cd,v:STA&&STA.root.visible,p:STA&&[+STA.root.position.x.toFixed(1),+STA.root.position.z.toFixed(1)]}; }, tchAt:function(x,z,h){ TCH.root.position.set(x,0,z); tch.h=h||0; tch.cd=0; }, staAt:function(x,z){ STA.root.position.set(x,0,z); STA.root.visible=true; sta.on=true; sta.cd=0; }, get S(){return S;}, get I(){return ITEMS;}, openItem:openItem, submit:submit, tp:function(x,z,yaw){ S.px=x; S.pz=z; if(yaw!==undefined) S.yaw=yaw; }, get busy(){return busy;}, dollPos:function(){ return [W.doll.position.x,W.doll.position.z]; }, st:function(){ return {enc:enc,zone:zone, rs:S.rs, lives:S.lives, ZC:ZC&&ZC.mode, hunt:hunt, final:finalRun, hidden:!!S.hidden, cine:cineOn, zv:zombie&&zombie.root.visible, zp:zombie&&[zombie.root.position.x.toFixed(1),zombie.root.position.z.toFixed(1)], spray:S.hasSpray, cleared:S.cleared, sv:W.spray.visible}; }, hunt:function(){ S.huntCd=1; }, targ:function(){ return target; }, zom:function(x,z,clip,ts){ zShow(x,z,clip); if(ts!==undefined) zombie.cur.timeScale=ts; }, ghostAt:function(d,v){ setGhostFace(v||0); var f=fwd(); ghost.position.set(S.px+f.x*d,-.08,S.pz+f.z*d); ghost.lookAt(S.px,0,S.pz); ghost.visible=true; }, dbg:function(){ return {gv:ghost&&ghost.visible, gp:ghost&&[ghost.position.x,ghost.position.z], behind:!!behind, runner:!!runner, glimpse:!!glimpse, cam:[camera.position.x,camera.position.y,camera.position.z,camera.rotation.y], gy:ghost.position.y, gpar:ghost.parent&&ghost.parent.type, fv:ghostFace.visible, sc:ghost.scale.x}; }};
 /* ---------- saved game: kept in this device's browser, so it survives closing the page ---------- */
 function saveGame(){ try{ if(!S||!S.G) return; var c=JSON.parse(JSON.stringify(S,function(k,v){ return k==='hidden'?null:v; })); c.running=false; store('cirius_save',JSON.stringify({v:1,S:c})); }catch(e){} }
 function clearSave(){ try{ localStorage.removeItem('cirius_save'); }catch(e){} }
