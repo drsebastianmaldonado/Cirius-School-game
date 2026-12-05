@@ -217,6 +217,21 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .task{display:flex;flex-direction:column;gap:10px}
 .taskInfo{margin:0;font-weight:700;min-height:1.3em;color:#2d5a2a}
 .taskInfo.bad{color:#a0101a}
+.jars{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
+.jarB{width:64px;height:132px;border:3px solid #2a3a3a;border-radius:6px 6px 24px 24px;background:rgba(255,255,255,.6);display:flex;flex-direction:column-reverse;padding:2px;gap:2px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.jarB.sel{transform:translateY(-12px);border-color:#c8941a;box-shadow:0 10px 14px rgba(0,0,0,.3)}
+.jarB i{display:block;height:24%;flex:none;border-radius:3px}
+.bomb{display:flex;flex-direction:column;gap:6px}
+.bomb .tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bomb .obj{font-size:1.45rem;padding:6px 10px;border:2px solid #3a2a1a;border-radius:8px;background:#fff9e6;cursor:pointer}
+.bomb .obj small{display:block;font-size:.62rem;font-weight:700;color:#3a2a1a}
+.bomb .obj.sel{outline:3px solid #c8941a}
+.bomb .obj.used{opacity:.2;pointer-events:none}
+.bomb .slot{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:2px dashed #3a2a1a;border-radius:8px;background:rgba(255,255,255,.45);text-align:left;font-size:.9rem;cursor:pointer;color:#1d1a14}
+.bomb .slot.ok{border-style:solid;border-color:#4a8a4a;background:#dff0d8}
+.bomb .slot.bad{animation:bshake .3s}
+.bomb .slot b{font-size:1.5rem;min-width:34px;text-align:center}
+@keyframes bshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .slide{display:grid;grid-template-columns:repeat(3,64px);gap:4px;justify-content:center}
 .slide button{height:64px;font-size:1.5rem;font-weight:800;border:2px solid #3a2a1a;border-radius:4px;color:#fff;text-shadow:0 1px 3px #000}
 .slide .hole{background:#2a2620;border-style:dashed}
@@ -918,7 +933,7 @@ function faceCanvas(v){
 var FACES=[0,1,2,3].map(faceCanvas);
 
 /* ======================= GAME CONTENT ======================= */
-var CATN={tarea:'Tarea',mat:'Matemática',geo:'Geografía',his:'Historia y Sociales',len:'Lengua',cie:'Ciencias Naturales',cue:'Cuerpo humano',ing:'Inglés',cul:'Cultura general',ace:'Acertijo'};
+var CATN={tarea:'Tarea',mat:'Matemática',geo:'Geografía',his:'Historia y Sociales',len:'Lengua',cie:'Ciencias Naturales',cue:'Cuerpo humano',ing:'Inglés',cul:'Cultura general',ace:'Acertijo',especial:'Tarea especial'};
 function mathQ(){
   var t=rnd(0,9), a,b,c,q,ans;
   if(t===0){ a=rnd(4,20); b=rnd(2,9); c=rnd(2,6); q='('+a+' + '+b+') × '+c+' = ?'; ans=(a+b)*c; }
@@ -982,7 +997,7 @@ var STATIONS=[
  ['cafetera','prof','La cafetera','Pegado en la cafetera con cinta:','cul'],
  ['boletin','prof','El tablero de avisos','Entre los avisos hay uno escrito a mano:','geo']
 ];
-var CHAIN=['pizarra','mapa','cuaderno','d_bib','libroV','libroR','notaBib','d_lab','esqueleto','microscopio','poster','d_enf','lamina','botiquin','balanza','d_mus','partitura','bombo','guitarra','d_com','menu','heladera','bandeja','d_gim','tablero','trofeos','mochila','d_compu','monitor','teclado','impresora','llave','d_prof','carpeta','cafetera','boletin','d_dir','notaDir','cajaluz','salida'];
+var CHAIN=['pizarra','mapa','cuaderno','d_bib','libroV','libroR','notaBib','d_lab','esqueleto','microscopio','poster','d_enf','lamina','botiquin','balanza','d_mus','partitura','bombo','guitarra','d_com','menu','heladera','bandeja','d_gim','tablero','trofeos','mochila','d_compu','monitor','teclado','impresora','llave','d_prof','carpeta','cafetera','boletin','d_dir','notaDir','cajaluz','quimica','armado','salida'];
 var LOOKS={
   reloj:{title:'El reloj',kind:'look'},
   ventana:{title:'La ventana',kind:'look',q:'Afuera solo se ve el patio vacío y la luna. Pero el vidrio está empañado… desde afuera.'},
@@ -1105,15 +1120,20 @@ function newGame(){
   var mm=(cm<10?'0':'')+cm;
   piece('notaDir','Debajo, con otra letra: "El reloj del aula acaba de detenerse. La salida se abre con esa hora."','Salida: la hora del reloj del aula');
   G.items.salida={title:'La puerta de salida',kind:'time',q:'Un teclado con forma de reloj digital. Pide una hora:',big:'__ : __',answer:[ch+mm,(ch<10?'0':'')+ch+mm,String(ch+12)+mm],door:'salida',needs:'notaDir',hint:'Volvé al aula del principio y mirá bien el reloj de la pared.'};
-  G.items.cajaluz=cajaluzItem();
+  G.items.cajaluz=cajaluzItem(); addBomb(G);
   G.items.reloj={title:'El reloj',kind:'look',q:'El reloj de pared no tiene agujas. Alguien se las sacó. Igual se escucha un tic… tac… que viene de adentro.'};
   G.relojStop={title:'El reloj',kind:'look',q:'Ahora el reloj tiene agujas. Está detenido y marca exactamente las '+ch+':'+mm+'.',note:'Reloj del aula: '+ch+':'+mm};
   Object.keys(LOOKS).forEach(function(k){ if(!G.items[k]){ G.items[k]=JSON.parse(JSON.stringify(LOOKS[k])); } });
   return G;
 }
+/* the school's bomb: two special tasks in the laboratory (liquids, then the parts) */
+function addBomb(G){
+  G.items.quimica={kind:'task',task:'frascos',cat:'especial',title:'La mesa de química',intro:'Sobre la mesa hay tres frascos con tres líquidos mezclados. Pasá los líquidos de un frasco a otro hasta que cada color quede solo en su frasco.',q:'Separá los líquidos',reward:'Los tres líquidos quedaron separados. Pasa algo raro: empiezan a burbujear solos. Falta juntar el resto de las piezas de la bomba, en la caja de repuestos.',note:'Bomba (1 de 2): líquidos separados'};
+  G.items.armado={kind:'task',task:'armar',cat:'especial',title:'La caja de repuestos',intro:'En la caja de repuestos hay todo lo que juntaste para armar la bomba, pero desordenado. Poné cada objeto en su lugar, siguiendo las pistas.',q:'Armá la bomba',reward:'¡Quedó armada! Es la bomba que va a hacer volar la Cirius School. Ahora hay que escapar por la salida.',note:'Bomba lista: escapá por la salida'};
+}
 function hintFor(it){
   if(it.kind==='free') return 'No hay que resolver nada: tocalo y la pista queda en la libreta.';
-  if(it.kind==='task') return {cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.',magico:'El número del medio siempre es 5. Buscá una fila o columna a la que le falte un solo número: es 15 menos los otros dos.',libros:'Mirá la primera letra de cada título. Si dos empiezan igual, mirá la segunda.',aro:'No apures el tiro: esperá a que el aro entre en la zona verde y tocá Tirar.',circuito:'Empezá por la pieza que toca la pila y seguí el camino hasta la lamparita. Las piezas encendidas brillan amarillo.',corregir:'Hacé cada cuenta en voz baja. Las que están mal suelen errar por poquito.'}[it.task]||'Seguí las instrucciones.';
+  if(it.kind==='task') return {frascos:'Primero juntá dos capas del mismo color en un frasco para ir liberando lugar. Si te trabás, tocá Empezar de nuevo: siempre tiene solución.',armar:'Cada pista dice para qué sirve el objeto. Probá el que mejor coincida.',cables:'Tocá un cable de la izquierda y después el del mismo color a la derecha.',orden:'Buscá primero el 1, después el 2… Si te equivocás, empieza de nuevo.',calibrar:'Esperá a que la aguja esté justo en el medio del verde y recién ahí apretá.',pulso:'Contá cada «bip» en voz baja. Se acepta una diferencia de uno.',simon:'Mirá con atención y repetí en el mismo orden. Cada ronda agrega un golpe.',basura:'Lo podrido va al tacho. Cuchara, tenedor y vaso van a la bandeja.',deslizar:'Primero armá la fila de arriba (1, 2, 3), después la del medio. El hueco es tu ayudante.',memoria:'Acordate de dónde viste cada dibujo. Destapá primero las tarjetas que nunca viste.',luces:'Tocar dos veces el mismo cuadradito lo deja como estaba. Si te trabás, tocá Empezar de nuevo.',balanza:'Las pesas que elijas tienen que sumar exactamente el número del frasco.',sudoku:'Buscá una fila, columna o cuadrado al que le falte un solo número.',laberinto:'Truco: seguí siempre la pared de un mismo lado (por ejemplo, la derecha) y vas a llegar.',magico:'El número del medio siempre es 5. Buscá una fila o columna a la que le falte un solo número: es 15 menos los otros dos.',libros:'Mirá la primera letra de cada título. Si dos empiezan igual, mirá la segunda.',aro:'No apures el tiro: esperá a que el aro entre en la zona verde y tocá Tirar.',circuito:'Empezá por la pieza que toca la pila y seguí el camino hasta la lamparita. Las piezas encendidas brillan amarillo.',corregir:'Hacé cada cuenta en voz baja. Las que están mal suelen errar por poquito.'}[it.task]||'Seguí las instrucciones.';
   if(it.hint) return it.hint;
   if(it.kind==='opts'){ var wrong=it.opts.filter(function(o){ return o!==it.answer; }); wrong=shuffle(wrong).slice(0,2); return 'No es «'+wrong[0]+'» ni «'+wrong[1]+'».'; }
   if(it.kind==='text'){ var a=it.answer[0]; return 'Empieza con «'+a[0].toUpperCase()+'» y tiene '+a.replace(/ /g,'').length+' letras.'; }
@@ -1582,7 +1602,7 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
         W.facade[2].visible=false; W.facadeTop.visible=false; W.facadeSign.visible=false; if(W.exitDoor){ W.exitDoor.f.visible=false; [W.exitDoor.a,W.exitDoor.b].forEach(function(d){ d.userData.fly={vy:6+Math.random()*3,vx:7+Math.random()*3,rx:3+Math.random()*3}; }); }
         if(W.boomM){ W.cineFx.add(W.boomM); W.boomM.position.set(221.2,-.4,0); W.boomM.scale.setScalar(.04); W.boomM.visible=true; }
         blast(); rubble(); if(fire){ fire.color.setHex(0xffc070); fire.position.set(225,4,0); fire.distance=60; fire.intensity=25; } if(fire2){ fire2.color.setHex(0xff6a20); fire2.position.set(223,1.5,-6); fire2.distance=35; }
-        say('¡BOOM! La Cirius School voló por los aires.'); } }
+        say('¡BOOM! Tu bomba hizo volar la Cirius School por los aires.'); } }
     if(phase>=4){ var te=t-3.9;
       if(te>.22&&!hit){ hit=true; W.shakeAmp=7; shakeT=1.8; S.pitch+=.08; }   /* the shock wave reaches you a moment after the flash */
       W.shakeAmp=Math.max(0,(te<.22?1:7)-Math.max(0,te-.22)*2.4);
@@ -2232,6 +2252,16 @@ function buildWorld(){
   for(var r=0;r<5;r++){ var rib=new THREE.Mesh(new THREE.TorusGeometry(.12-r*.008,.012,4,12,PI*1.4),bone); rib.position.set(0,1.42-r*.065,.02); rib.rotation.x=PI/2; rib.rotation.z=-PI*.2; sk.add(rib); }
   box(.26,.08,.1,bone,0,.88,0,{parent:sk}); [-1,1].forEach(function(s){ var a=cyl(.018,.015,.6,bone,s*.2,1.2,0,{parent:sk,seg:6}); a.rotation.z=s*.1; cyl(.022,.018,.8,bone,s*.08,.45,0,{parent:sk,seg:6}); });
   sk.traverse(function(o){ if(o.isMesh){ o.castShadow=true; tag(o,'esqueleto'); } }); W.sk=sk; colliders.push({x0:LP.sk[0]-.3,x1:LP.sk[0]+.3,z0:LP.sk[1]-.3,z1:LP.sk[1]+.3}); W.LP=LP;
+  /* the bomb: a little table with three flasks (liquids) and a crate of spare parts, on the free floor next to the door */
+  var qG=new THREE.Group(); qG.position.set(25.9,0,3.1); scene.add(qG); var labWd=M({color:0x6a4a30,roughness:.8});
+  box(.95,.06,.6,labWd,0,.78,0,{parent:qG,cast:true}); [[-.42,-.25],[.42,-.25],[-.42,.25],[.42,.25]].forEach(function(l){ box(.06,.76,.06,labWd,l[0],.38,l[1],{parent:qG,cast:true}); });
+  [[-.28,0xe0457b],[0,0x2fb8e0],[.28,0x7ed63a]].forEach(function(f){ cyl(.075,.095,.34,M({color:0xcfe8e4,transparent:true,opacity:.35,roughness:.05}),f[0],.98,0,{parent:qG}); cyl(.065,.085,.22,M({color:f[1],roughness:.2,emissive:f[1],emissiveIntensity:.45}),f[0],.92,0,{parent:qG}); cyl(.03,.03,.1,M({color:0xcfe8e4,transparent:true,opacity:.4,roughness:.05}),f[0],1.2,0,{parent:qG}); });
+  tagAll(qG,'quimica'); W.quim=qG; colliders.push({x0:25.4,x1:26.4,z0:2.78,z1:3.42});
+  var aG=new THREE.Group(); aG.position.set(22.3,0,3.2); scene.add(aG);
+  box(.74,.4,.48,M({color:0x8a5a2a,roughness:.85}),0,.2,0,{parent:aG,cast:true}); box(.78,.05,.52,M({color:0x6a3e1c,roughness:.85}),0,.42,0,{parent:aG});
+  cyl(.06,.06,.2,M({color:0x2a8aa8,roughness:.4,metalness:.4}),-.18,.55,.02,{parent:aG}).rotation.z=PI/2; cyl(.11,.11,.05,M({color:0xe8e0c0,roughness:.5}),.12,.47,-.04,{parent:aG}); box(.16,.05,.1,mm,.2,.46,.12,{parent:aG});
+  tagAll(aG,'armado'); W.armB=aG; colliders.push({x0:21.9,x1:22.7,z0:2.95,z1:3.45});
+  addSpark('quimica',25.9,1.4,3.1); addSpark('armado',22.3,.85,3.2);
   addSpark('poster',LP.po[0]+.6,2.1,LP.po[2]+(LP.po[3]?-.08:.08)); addSpark('microscopio',LP.mic[0],LP.mic[1]+.45,LP.mic[2]); addSpark('esqueleto',LP.sk[0]+Math.sin(LP.sk[2])*.1,1.4,LP.sk[1]); addSpark('d_enf',33.4,1.25,-1.88);
 
   /* ---------- ENFERMERÍA ---------- */
@@ -2400,6 +2430,7 @@ function applyGame(){
   enc=null; if(GIANT&&!S.chase) GIANT.root.visible=false; if(zombie) zombie.dead=false; tchReset(false); sta={cd:2,on:false,chk:0,watched:false,los:false,away:0,scr:0}; if(STA) STA.root.visible=false;
   if(!S.G.items.d_compu) migrateSouth();
   Object.keys(S.G.items).forEach(function(k){ var it=S.G.items[k]; if(it.kind==='task'&&it.task==='deslizar'&&!S.solved[k]){ var q=bankQ('geo',{}); it.kind=q.kind; it.q=q.q; it.opts=q.opts; it.answer=q.answer; it.n=q.n; it.cat=q.cat; it.task=null; it.title='El mapa'; it.intro='Pegado al mapa hay un papel:'; } });
+  if(!S.G.items.quimica) addBomb(S.G);
   if(!S.G.items.cajaluz){ S.G.items.cajaluz=cajaluzItem(); ITEMS.cajaluz=S.G.items.cajaluz; }
   if(S.flags.clockSeen&&S.solved.cajaluz&&!S.solved.salida) S.flags.finalArmed=true;
   ['aula','bib','lab','enf','mus','com','gim','dir'].forEach(function(k){ var unlocked=k==='aula'||S.solved['d_'+k], inside=S.rs&&S.rs.room===k&&S.rs.closed&&!S.rs.open&&!roomDone(k)&&!S.cleared[k]; setDoor(k,!!S.cleared[k]||(unlocked&&!inside),true); });
@@ -2695,11 +2726,14 @@ function resetRoom(room){ var used={};
 var SPRAYPOS={aula:[6,5.6],bib:[15,-4],lab:[24,5],enf:[33,-3.4],mus:[51,-3],com:[42,3.4],gim:[62,6],dir:[66,-4.6]};
 function spawnSpray(room){ if(S.cleared[room]) return; S.sprayRoom=room; var sp=SPRAYPOS[room]||[S.px,S.pz], x=sp[0], z=sp[1]; W.spray.position.set(x,0,z); W.spray.visible=true; addSpark('spray',x,.4,z); placeSparks(); snd.chime();
   if(S.rs&&S.rs.room===room){ S.rs.open=true; setDoor(room,true); snd.creak(); }
-  say('¡Resolviste todo el cuarto! Ganaste un spray espanta-zombis: apareció en el piso, en el medio del cuarto. Pasá por encima para agarrarlo. La puerta se abrió… y cuando salgas, la zombi va a venir.'); }
+  say('¡Resolviste todo el cuarto! Ganaste un spray espanta-zombis: apareció en el piso, en el medio del cuarto. Pasá por encima: la válvula está trabada y hay que destrabarla con una tarea especial. La puerta se abrió… y cuando salgas, la zombi va a venir.'); }
 function updateBat(){ var b=Math.round(S.bat), el=$('bat'); $('batFill').style.width='calc('+b+'% - 4px)'; $('batTxt').textContent=b+'%'; el.classList.toggle('low',b<20); el.classList.toggle('mid',b>=20&&b<50); }
 function takePila(id){ if(S.bat>=100){ say('La linterna ya está cargada al 100%.'); return; } S.bat=Math.min(100,S.bat+45); S.pilaT[id]=S.time; W.pilas[id].visible=false; removeSpark(id); snd.chime(); say('¡Pilas! La linterna está al '+Math.round(S.bat)+'%.'); updateBat(); }
 function toggleLamp(){ if(!S.running||cineOn) return; S.lampOn=!S.lampOn; snd.step(.35); $('lampBtn').classList.toggle('off',!S.lampOn); $('lampBtn').textContent=S.lampOn?'Linterna':'Linterna: apagada'; if(!S.lampOn) say('Apagaste la linterna: no gasta batería, pero casi no ves nada.'); }
-function pickupSpray(){ if(!W.spray.visible) return; W.spray.visible=false; removeSpark('spray'); delete SPARKS.spray; S.hasSpray=true; $('sprayBtn').hidden=false; snd.chime(); say(TOUCH?'¡Agarraste el spray! Cuando salgas, apuntale a la zombi y tocá el botón SPRAY.':'¡Agarraste el spray! Cuando salgas, apuntale a la zombi con el punto del centro y apretá F.'); }
+var sprayCd=0;
+function openSprayTask(){ if(!$('modal').hidden||performance.now()<sprayCd) return; sprayCd=performance.now()+4000; var id='sprayLock';
+  ITEMS[id]={kind:'task',task:'calibrar',cat:'especial',title:'El spray está trabado',intro:'La válvula del spray está oxidada y trabada. Mirala con la lupa: apretá «¡Ahora!» cuando la aguja esté en la zona verde para destrabarla. Hacelo 3 veces.',q:'Destrabá el spray',reward:'¡Clic! La válvula se destrabó. Ya podés agarrar el spray.',note:'',special:'spray'}; delete S.solved[id]; openItem(id); }
+function pickupSpray(){ if(!W.spray.visible) return; if(!S.sprayRoom||S.sprayOk!==S.sprayRoom){ openSprayTask(); return; } W.spray.visible=false; removeSpark('spray'); delete SPARKS.spray; S.hasSpray=true; $('sprayBtn').hidden=false; snd.chime(); say(TOUCH?'¡Agarraste el spray! Cuando salgas, apuntale a la zombi y tocá el botón SPRAY.':'¡Agarraste el spray! Cuando salgas, apuntale a la zombi con el punto del centro y apretá F.'); }
 function useSpray(){ if(!S.hasSpray||busy||!S.running||cineOn) return; if(!enc){ say('Guardá el spray: usalo cuando la zombi venga por el pasillo.'); return; } var fl=$('sprayflash'); fl.classList.add('on'); setTimeout(function(){ fl.classList.remove('on'); },450); snd.spray();
   var zr=zombie&&zombie.root; if(zr&&zr.visible&&enc&&ZC&&ZC.mode==='enc'&&Math.hypot(zr.position.x-S.px,zr.position.z-S.pz)<18&&lookingAt(zr.position.x,1.3,zr.position.z,.86)){ encounterFlee(); }
   else say('No le diste. Acercate, apuntale a la zombi con el punto del centro y volvé a usar el spray.'); }
@@ -2899,7 +2933,7 @@ function enterZone(z,prev){
   if(z==='pasillo'&&prev==='aula'&&F.finalArmed&&!finalRun&&!S.solved.salida){ startFinal(); return; }
   if(z==='pasillo'&&!F.leftAula){ F.leftAula=true; say('El pasillo. Hay casilleros por todos lados: si escuchás un grito, tenés 5 segundos para esconderte en uno. Al fondo brilla un cartel verde: SALIDA.'); return; }
   if(z==='bib'&&!F.bib){ F.bib=true; say('La biblioteca. Huele a papel viejo.'); return; }
-  if(z==='lab'&&!F.lab){ F.lab=true; flicker(); say('El laboratorio. Hay frascos por todos lados, y no todos están vacíos.'); return; }
+  if(z==='lab'&&!F.lab){ F.lab=true; flicker(); say('El laboratorio. Hay frascos por todos lados, y no todos están vacíos. En una mesa hay tres frascos con líquidos y en otro lado una caja de repuestos: con eso se puede armar una BOMBA.'); return; }
   if(z==='enf'&&!F.enf){ F.enf=true; say('La enfermería. En la camilla hay un zombi atado con cinta: se retuerce y gruñe, pero no se puede soltar.'); return; }
   if(z==='mus'&&!F.mus){ F.mus=true; say('La sala de música. El piano empieza a sonar solo.'); if(!snd.piano()) [0,.5,1,1.6,2.1].forEach(function(t,i){ snd.note([329.6,311.1,329.6,246.9,293.7][i],.3,t,.3); }); return; }
   if(z==='com'&&!F.com){ F.com=true; say('El comedor. Las bandejas siguen servidas. Hace años.'); return; }
@@ -2954,6 +2988,8 @@ function openItem(id){
   if(it.kind==='look'){ var first=!S.seen[id]; S.seen[id]=true; removeSpark(id); if(first&&special(id,function(){ p(it.q); addNote(it.note); showModal(); })) return; p(it.q); addNote(it.note); showModal(); return; }
   if(S.solved[id]){ p('Ya lo resolviste.'); if(it.reward) p(it.reward,'chalk'); showModal(); return; }
   if(it.door==='salida'&&S.solved[it.needs]&&!S.solved.cajaluz){ p('El teclado de la salida está apagado: no le llega corriente.'); p('Un cable sale de la pared y se va hacia el PATIO. Buscá la caja de luz allá.','chalk'); showModal(); return; }
+  if(it.door==='salida'&&S.solved[it.needs]&&S.solved.cajaluz&&!(S.solved.quimica&&S.solved.armado)){ p('El teclado de la salida ya tiene corriente, pero antes de irte hay que dejar armada la BOMBA que va a hacer volar la escuela.'); p(S.solved.quimica?'Falta armarla: en el laboratorio está la caja de repuestos.':'Se arma en el laboratorio: primero separá los líquidos en la mesa de química.','chalk'); showModal(); return; }
+  if(id==='armado'&&!S.solved.quimica){ p('Es una caja con pilas, cables, un reloj y otras piezas, todas mezcladas.'); p('Antes de armar nada, tenés que separar los líquidos en la mesa de química.','chalk'); showModal(); return; }
   if(it.needs&&!S.solved[it.needs]){ p('El teclado está apagado. Por más que apretás los botones, no pasa nada.'); p('Parece que algo, en otra parte de la escuela, tiene que pasar primero.','chalk'); showModal(); return; }
   if(it.cat){ p(CATN[it.cat],'cat'); }
   if(it.intro) p(it.intro); else p(it.q);
@@ -3197,6 +3233,39 @@ function renderTask(type,body,done){
       setTimeout(pop,Math.max(380,900-hitT*60)*(.7+Math.random()*.6)); } setTimeout(pop,700);
     msg('Tocá las manos de zombi antes de que se escondan. Necesitás '+GOALT+'.');
   }
+  else if(type==='frascos'){
+    var LQ=[['#e0457b','rosa'],['#2fb8e0','celeste'],['#7ed63a','verde']], CAPJ=4, ini=null, jars=null, selJ=-1, moves=0, wrapJ=el('div','jars'), jbs=[];
+    function pourS(st,a,b){ var A=st[a], B=st[b]; if(a===b||!A.length||B.length>=CAPJ) return null; var ns=st.map(function(x){ return x.slice(); }); ns[b].push(ns[a].pop()); return ns; }
+    function okS(st){ return st.every(function(k){ return k.every(function(c){ return c===k[0]; }); }); }
+    function minMv(st){ var key=function(x){ return x.map(function(k){ return k.join(''); }).join('|'); }, q=[[st,0]], seen={}; seen[key(st)]=1;
+      while(q.length){ var cur=q.shift(); if(okS(cur[0])) return cur[1]; for(var a=0;a<3;a++) for(var b=0;b<3;b++){ var ns=pourS(cur[0],a,b); if(ns){ var k=key(ns); if(!seen[k]){ seen[k]=1; q.push([ns,cur[1]+1]); } } } } return -1; }
+    for(var gt=0;gt<300&&!ini;gt++){ var u=shuffle([0,0,0,1,1,1,2,2,2]), st0=[u.slice(0,3),u.slice(3,6),u.slice(6,9)], mv0=minMv(st0); if(!okS(st0)&&mv0>=5&&mv0<=13) ini=st0; }
+    if(!ini) ini=[[0,0,1],[1,2,1],[2,0,2]];
+    jars=ini.map(function(k){ return k.slice(); });
+    function drawJ(){ jbs.forEach(function(b,j){ b.innerHTML=''; jars[j].forEach(function(c){ var i=document.createElement('i'); i.style.background=LQ[c][0]; b.appendChild(i); }); b.classList.toggle('sel',selJ===j); b.setAttribute('aria-label','frasco '+(j+1)+': '+(jars[j].length?jars[j].map(function(c){ return LQ[c][1]; }).join(', '):'vacío')); }); }
+    for(var jj=0;jj<3;jj++){ (function(j){ var b=el('button','jarB'); b.addEventListener('click',function(){ if(!alive()) return;
+      if(selJ<0){ if(!jars[j].length){ msg('Ese frasco está vacío. Elegí uno con líquido.',true); return; } selJ=j; snd.step(.3); drawJ(); return; }
+      if(selJ===j){ selJ=-1; drawJ(); return; }
+      var ns=pourS(jars,selJ,j); if(!ns){ snd.wrong&&snd.wrong(); msg('No se puede: ese frasco ya está lleno.',true); selJ=-1; drawJ(); return; }
+      jars=ns; selJ=-1; moves++; snd.note(300+moves*30,.2); drawJ();
+      if(okS(jars)){ msg('¡Cada líquido quedó en su frasco!'); snd.chime(); finish(); } else msg('Pasaste una capa. Movimientos: '+moves); }); jbs.push(b); wrapJ.appendChild(b); })(jj); }
+    var rs1=el('button','go','Empezar de nuevo'); rs1.addEventListener('click',function(){ jars=ini.map(function(k){ return k.slice(); }); selJ=-1; moves=0; drawJ(); msg('Se volvió al principio.'); });
+    box.appendChild(wrapJ); box.appendChild(info); box.appendChild(rs1); drawJ();
+    msg('Tocá un frasco y después otro para pasar la capa de arriba. En cada frasco entran 4 capas. Cada color tiene que quedar solo en un frasco.');
+  }
+  else if(type==='armar'){
+    var PZ=[['📦','la caja','La carcasa: la caja donde va todo adentro'],['🧪','los frascos','Los líquidos que separaste en los frascos'],['🔌','los cables','Llevan la corriente de un lado al otro'],['🔋','la pila','Da la energía para que funcione'],['⏱️','el reloj','Cuenta los segundos hasta el final'],['🔒','la tapa','Lo cierra todo para que nada se escape']],
+        order=shuffle([0,1,2,3,4,5]), placed={}, selO=-1, np=0, wrapB=el('div','bomb'), tray=el('div','tray'), slotsB=el('div',''), objB=[], slB=[];
+    slotsB.style.cssText='display:flex;flex-direction:column;gap:6px';
+    order.forEach(function(k){ var o=el('button','obj',PZ[k][0]); o.appendChild(el('small','',PZ[k][1])); o.addEventListener('click',function(){ if(!alive()||placed[k]) return; selO=(selO===k?-1:k); snd.step(.3); objB.forEach(function(x){ x.b.classList.toggle('sel',x.k===selO); }); }); objB.push({k:k,b:o}); tray.appendChild(o); });
+    PZ.forEach(function(z,k){ var sl=el('button','slot'), ic=el('b','','❔'), tx=el('span','',(k+1)+'. '+z[2]); sl.appendChild(ic); sl.appendChild(tx);
+      sl.addEventListener('click',function(){ if(!alive()||placed[k]) return; if(selO<0){ msg('Primero tocá un objeto de arriba.',true); return; }
+        if(selO===k){ placed[k]=true; np++; ic.textContent=z[0]; sl.classList.add('ok'); objB.forEach(function(x){ if(x.k===k){ x.b.classList.remove('sel'); x.b.classList.add('used'); } }); selO=-1; snd.note(440+np*60,.25);
+          if(np===PZ.length){ msg('¡Está todo en su lugar!'); snd.chime(); finish(); } else msg('Bien. Faltan '+(PZ.length-np)+'.'); }
+        else { sl.classList.remove('bad'); void sl.offsetWidth; sl.classList.add('bad'); snd.wrong&&snd.wrong(); msg('Ese objeto no va ahí. Leé bien la pista.',true); } }); slB.push(sl); slotsB.appendChild(sl); });
+    wrapB.appendChild(tray); wrapB.appendChild(slotsB); box.appendChild(wrapB); box.appendChild(info);
+    msg('Tocá un objeto de arriba y después el lugar donde va, según la pista.');
+  }
   else if(type==='circuito'){
     var CW=5, CH=4, sy=Math.floor(Math.random()*CH), path=null;
     (function gen(){ for(var tries=0;tries<200&&!path;tries++){ var p=[[0,sy]], seen={}; seen[0+','+sy]=1; (function walk(){ while(true){ var c=p[p.length-1]; if(c[0]===CW-1&&p.length>=6) return; var nb=shuffle([[1,0],[0,1],[0,-1],[1,0],[-1,0]]).map(function(d){ return [c[0]+d[0],c[1]+d[1]]; }).filter(function(q){ return q[0]>=0&&q[0]<CW&&q[1]>=0&&q[1]<CH&&!seen[q[0]+','+q[1]]; }); if(!nb.length) return; var q=nb[0]; seen[q[0]+','+q[1]]=1; p.push(q); } })(); var e=p[p.length-1]; if(e[0]===CW-1&&p.length>=6) path=p; } })();
@@ -3287,7 +3356,7 @@ function submit(val){
     if(it.door){ hideModal(true); if(it.door==='salida'){ finalRun=null; ZC=null; zHide(); hideCountdown(); $('hurt').classList.remove('on'); } openDoor(it.door); return true; }
     snd.chime(); addNote(it.note);
     $('mBody').innerHTML=''; var p1=document.createElement('p'); p1.textContent='¡Bien!'; var p2=document.createElement('p'); p2.className='chalk'; p2.textContent=it.reward; $('mBody').appendChild(p1); $('mBody').appendChild(p2);
-    fb.textContent=''; say(it.reward); if(id==='esqueleto') skullLook=true; if(id==='notaDir') clockStops(); if(id==='cajaluz'){ snd.note(880,.3); W.fuseLed.material.color.setHex(0x3aff6a); if(S.flags.clockSeen) say(it.reward+' Volvé al aula y mirá el reloj otra vez.'); } roomSolved(id); return true;
+    fb.textContent=''; say(it.reward); if(id==='esqueleto') skullLook=true; if(id==='notaDir') clockStops(); if(id==='cajaluz'){ snd.note(880,.3); W.fuseLed.material.color.setHex(0x3aff6a); if(S.flags.clockSeen) say(it.reward+' Volvé al aula y mirá el reloj otra vez.'); } if(it.special==='spray') S.sprayOk=S.sprayRoom; if(id==='armado') S.flags.bombaLista=true; roomSolved(id); return true;
   }
   S.errors++; fb.className='feedback bad'; snd.wrong();
   if(S.rs&&zone===S.rs.room&&!S.cleared[S.rs.room]&&roomStations(S.rs.room).indexOf(id)>=0){ S.rs.err++; var left=3-S.rs.err;
@@ -3299,7 +3368,7 @@ function submit(val){
 var DOORMSG={compu:'Las ruedas encajan. La puerta de Computación se abre con un chirrido. Las pantallas viejas se prenden solas.',prof:'La llave gira con un ruido seco. La Sala de Profesores está abierta.',bib:'¡Clic! El candado de la biblioteca se abrió.',lab:'Las ruedas encajan. La puerta del laboratorio se abre sola.',enf:'Los tubos se iluminan. La puerta de la enfermería se abre.',mus:'El candado de la cruz roja se abre. La sala de música te espera.',com:'El tecladito toca la melodía completa y la puerta del comedor se abre.',gim:'¡Clic! La puerta del gimnasio se abre con un chirrido larguísimo.',dir:'Las cuatro letras encajan. La dirección está abierta.'};
 function openDoor(door){
   snd.creak();
-  if(door==='salida'){ busy=true; setDoor('salida',true); var f=$('fade'); f.textContent='La puerta se abre… pero no da a la calle. Es otro pasillo. Y algo respira detrás tuyo.'; f.classList.add('on'); snd.breath(); setTimeout(function(){ f.textContent=''; startChase(false); },2600); return; }
+  if(door==='salida'){ busy=true; setDoor('salida',true); var f=$('fade'); f.textContent='La puerta se abre… pero no da a la calle. Es otro pasillo. Y algo respira detrás tuyo.'+(S.solved.armado?' La bomba empieza a hacer tic-tac…':''); f.classList.add('on'); snd.breath(); setTimeout(function(){ f.textContent=''; startChase(false); },2600); return; }
   setDoor(door,true); say(DOORMSG[door]);
 }
 function showModal(){ unlockMouse(); $('modal').hidden=false; keys={}; joy.x=joy.y=0; knob.style.transform=''; }

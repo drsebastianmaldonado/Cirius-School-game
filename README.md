@@ -11,6 +11,11 @@ una estatua en el hall que camina hacia vos si no la iluminás con la linterna y
   En el celular se puede instalar con un ícono ("Agregar a pantalla de inicio") y se abre a pantalla completa.
 - **En la PC sin internet:** bajá `Cirius_School.html` y abrilo con doble clic.
 
+Tareas especiales:
+
+- **Spray:** al resolver un cuarto aparece el spray, pero está trabado. Hay que pasar por encima y destrabarlo con la tarea de la lupa (apretar «¡Ahora!» en la zona verde).
+- **Bomba:** en el laboratorio hay dos tareas, la mesa de química (separar tres líquidos en tres frascos) y la caja de repuestos (poner cada pieza en su lugar). Sin la bomba armada no se abre la puerta de salida; al escapar, la bomba hace volar la escuela.
+
 Antes de empezar se elige:
 
 - **Modo:** *Valiente* (con screamers) o *Tranqui* (sin screamers).
