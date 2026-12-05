@@ -1021,7 +1021,7 @@ function newGame(){
     G.items[s[0]]={title:s[2], intro:s[3], cat:q.cat, q:q.q, kind:q.kind, opts:q.opts, answer:q.answer, n:q.n}; });
   /* some stations become hands-on tasks: always one with cables, plus three more */
   var TASKS={
-    tablero:{task:'aro',title:'El aro de básquet',intro:'El tablero del gimnasio se prende solo y pide 3 tantos. Tirá la pelota cuando el aro pase por la zona verde.',q:'Embocá 3 tiros'},
+    tablero:{task:'aro',title:'El aro de básquet',intro:'Cuando mirás el aro, el marcador del gimnasio se prende solo y pide 3 tantos. Tirá la pelota cuando la marca pase por la zona verde.',q:'Embocá 3 tiros'},
     heladera:{task:'cables',title:'La heladera desenchufada',intro:'La heladera está desenchufada y la ficha está rota. Uní cada cable con el de su mismo color para que vuelva a andar.',q:'Conectá los cables'},
     cuaderno:{task:'orden',title:'El cuaderno de números',intro:'Alguien llenó una hoja con números desordenados. Tocalos del 1 al 12, en orden, para ver qué esconde la hoja.',q:'Del 1 al 12'},
     microscopio:{task:'calibrar',title:'El microscopio',intro:'El microscopio está desenfocado. Apretá «¡Ahora!» cuando la aguja esté en la zona verde. Hacelo 3 veces para enfocarlo.',q:'Enfocá el microscopio'},
@@ -1325,7 +1325,7 @@ function loadPC(){ if(!window.PCGLB||!THREE.GLTFLoader||!W.pcSeats) return; try{
 /* gym: the basketball hoop on the back wall (its pole was cut off) and the ball */
 function loadHoop(){ if(!THREE.GLTFLoader) return;
   if(window.HGLB&&W.hoopOld) try{ new THREE.GLTFLoader().parse(decodeB64(HGLB),'',function(gl){ var m=gl.scene, s=1.7; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ if(mt.color) mt.color.multiplyScalar(.85); }); } });
-    m.scale.setScalar(s); m.rotation.y=PI; m.position.set(62,2.95,13.83-.375*s); scene.add(m); W.hoopOld.forEach(function(o){ o.visible=false; }); },function(){}); }catch(e){}
+    m.scale.setScalar(s); m.rotation.y=PI; m.position.set(62,2.95,13.83-.375*s); scene.add(m); tagAll(m,'tablero'); W.hoopOld.forEach(function(o){ o.visible=false; }); },function(){}); }catch(e){}
   if(window.BBGLB&&W.ball) try{ new THREE.GLTFLoader().parse(decodeB64(BBGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var g=mesh.geometry.clone(); g.computeBoundingSphere(); var k=.12/g.boundingSphere.radius; g.scale(k,k,k); W.ball.geometry=g; W.ball.material=mesh.material; },function(){}); }catch(e){} }
 /* ---------- outside the school: the facade you see after escaping, and the explosion ---------- */
@@ -2300,14 +2300,14 @@ function buildWorld(){
   /* ---------- GIMNASIO ---------- */
   var lineM=new THREE.MeshBasicMaterial({color:0xd8d0b0}); plane(10,.06,M({color:0xe0d8c0}),62,.005,8,0,-PI/2); var ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.47,40),M({color:0xe0d8c0})); ring.rotation.x=-PI/2; ring.position.set(62,.006,8); scene.add(ring);
   W.hoopOld=[box(1.8,1.05,.05,M({color:0xe8e8e0,roughness:.4}),62,3.2,13.8,{cast:true})]; var hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.015,8,24),M({color:0xd04010,metalness:.6,roughness:.4})); hoop.rotation.x=PI/2; hoop.position.set(62,2.95,13.5); scene.add(hoop); W.hoopOld.push(hoop);
-  W.scoreB=box(.06,.8,1.4,M({map:texScore(),emissive:0x220000,emissiveIntensity:.5}),67.86,2.6,8,{cast:true}); tag(W.scoreB,'tablero');
+  W.scoreB=box(.06,.8,1.4,M({map:texScore(),emissive:0x220000,emissiveIntensity:.5}),67.86,2.6,8,{cast:true});
   var vit=new THREE.Group(); vit.position.set(65,0,2.4); scene.add(vit); box(1.4,1.7,.4,M({color:0x3a2a1a,roughness:.6}),0,.85,0,{parent:vit,cast:true}); box(1.3,1.5,.02,M({color:0x88aabb,transparent:true,opacity:.2,roughness:.05}),0,.9,.21,{parent:vit});
   [[-.4,1.2],[0,1.25],[.4,1.15],[-.2,.6],[.3,.6]].forEach(function(p){ cyl(.04,.07,.2,M({color:0xc8a040,metalness:.9,roughness:.25}),p[0],p[1],0,{parent:vit,cast:true}); }); tagAll(vit,'trofeos'); colliders.push({x0:64.3,x1:65.7,z0:2.2,z1:2.6});
   var bag=new THREE.Group(); bag.position.set(58.6,.3,11.8); scene.add(bag); box(.32,.4,.18,M({color:0x2a4a7a,roughness:.9}),0,0,0,{parent:bag,cast:true}); box(.26,.14,.04,M({color:0x223a5a}),0,-.06,.11,{parent:bag}); tagAll(bag,'mochila'); W.gymBag=bag; gymBag();
   W.ball=new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),M({map:ct(128,64,function(x){ x.fillStyle='#c0581c'; x.fillRect(0,0,128,64); x.strokeStyle='#1a0a04'; x.lineWidth=2; x.beginPath(); x.moveTo(0,32); x.lineTo(128,32); x.moveTo(32,0); x.lineTo(32,64); x.moveTo(96,0); x.lineTo(96,64); x.stroke(); speckle(x,128,64,20); }),roughness:.8}));
   W.ball.position.set(66,.12,12.5); W.ball.castShadow=true; scene.add(W.ball); tag(W.ball,'pelota');
   box(1.8,.08,1,M({color:0x2a5a3a,roughness:.95}),66.5,.04,4.2,{});
-  addSpark('tablero',67.7,2.9,8); addSpark('trofeos',65,1.9,2.7); addSpark('mochila',58.6,.65,11.8); addSpark('d_dir',66.4,1.25,-1.88);
+  addSpark('tablero',62,3.3,13.3); tag(W.hoopOld[0],'tablero'); addSpark('trofeos',65,1.9,2.7); addSpark('mochila',58.6,.65,11.8); addSpark('d_dir',66.4,1.25,-1.88);
 
   /* ---------- DIRECCIÓN ---------- */
   var dw=M({color:0x4a3220,roughness:.45});
@@ -3162,13 +3162,39 @@ function renderTask(type,body,done){
     lb(); msg('Tocá los libros en orden alfabético (de la A a la Z).');
   }
   else if(type==='aro'){
-    var bar=el('div','cbar'), zone2=el('div','czone'), hoop=el('div','cneedle'), shoot=el('button','tbtn','🏀 ¡Tirar!'), hits2=0, pos2=0, dir2=1, zl2=0, zw2=22, spd2=45+Math.random()*25, lt=performance.now();
-    hoop.style.width='26px'; hoop.style.marginLeft='-13px'; hoop.style.background='transparent'; hoop.style.boxShadow='none'; hoop.style.fontSize='1.6rem'; hoop.style.lineHeight='40px'; hoop.textContent='⭕';
-    bar.appendChild(zone2); bar.appendChild(hoop); box.appendChild(bar); box.appendChild(shoot); box.appendChild(info);
+    var cvA=el('canvas','skcv'); cvA.width=420; cvA.height=300; var gA=cvA.getContext('2d');
+    var bar=el('div','cbar'), zone2=el('div','czone'), ndl=el('div','cneedle'), shoot=el('button','tbtn','🏀 ¡Tirar!'), hits2=0, pos2=0, dir2=1, zl2=0, zw2=22, spd2=45+Math.random()*25, lt=performance.now(), shot=null;
+    bar.appendChild(zone2); bar.appendChild(ndl); box.appendChild(cvA); box.appendChild(bar); box.appendChild(shoot); box.appendChild(info);
+    var HX=210, HY=128, HR=50;
+    function ballAt(x,y,r,rot){ gA.save(); gA.translate(x,y); gA.rotate(rot||0); gA.fillStyle='#d8621c'; gA.beginPath(); gA.arc(0,0,r,0,7); gA.fill(); gA.strokeStyle='#2a1206'; gA.lineWidth=Math.max(1,r*.09);
+      gA.beginPath(); gA.moveTo(-r,0); gA.lineTo(r,0); gA.moveTo(0,-r); gA.lineTo(0,r); gA.stroke(); gA.beginPath(); gA.arc(-r*1.25,0,r*.95,-.75,.75); gA.stroke(); gA.beginPath(); gA.arc(r*1.25,0,r*.95,PI-.75,PI+.75); gA.stroke(); gA.restore(); }
+    function rimBack(){ gA.strokeStyle='#a83a10'; gA.lineWidth=5; gA.beginPath(); gA.ellipse(HX,HY,HR,11,0,PI,PI*2); gA.stroke(); }
+    function rimFront(sw){ gA.strokeStyle='rgba(240,240,232,.85)'; gA.lineWidth=1.6; for(var i=0;i<=8;i++){ var a=PI*i/8, x0=HX-Math.cos(a)*HR, x1=HX-Math.cos(a)*HR*.55+(sw||0)*Math.sin(a*3)*4; gA.beginPath(); gA.moveTo(x0,HY+Math.sin(a)*11); gA.lineTo(x1,HY+62); gA.stroke(); }
+      for(var r2=1;r2<4;r2++){ var yy=HY+r2*17, k=1-r2*.15; gA.beginPath(); gA.ellipse(HX+(sw||0)*2,yy,HR*k,6*k,0,0,PI); gA.stroke(); }
+      gA.strokeStyle='#e0541a'; gA.lineWidth=6; gA.beginPath(); gA.ellipse(HX,HY,HR,11,0,0,PI); gA.stroke(); }
+    function court(){ var g=gA, gr=g.createLinearGradient(0,0,0,300); gr.addColorStop(0,'#3a4250'); gr.addColorStop(1,'#1a1e24'); g.fillStyle=gr; g.fillRect(0,0,420,300);
+      g.fillStyle='#5a3a22'; g.fillRect(0,262,420,38); g.fillStyle='#e8e6e0'; g.fillRect(105,22,210,124); g.strokeStyle='#888'; g.lineWidth=3; g.strokeRect(105,22,210,124);
+      g.strokeStyle='#c8141e'; g.lineWidth=5; g.strokeRect(172,66,76,56); g.fillStyle='#777'; g.fillRect(HX-6,HY-6,12,8);
+      g.fillStyle='#f0e8d8'; g.font='bold 18px Georgia, serif'; g.textAlign='left'; g.fillText('Tantos: '+hits2+' / 3',12,24); }
+    function draw(now){ court(); var sw=0;
+      if(shot){ var t=Math.min(1,(now-shot.t0)/shot.dur), x, y, r, rot=t*8;
+        if(shot.ok){ if(t<.72){ var u=t/.72; x=HX+shot.dx*(1-u); y=(1-u)*(1-u)*310+2*(1-u)*u*(-40)+u*u*(HY-8); r=26-u*8; }
+          else { var v=(t-.72)/.28; x=HX; y=HY-8+v*110; r=18; sw=Math.sin(v*PI)*3; } }
+        else { if(t<.6){ var u2=t/.6; x=HX+shot.dx*(1-u2)+shot.side*(HR-6)*u2; y=(1-u2)*(1-u2)*310+2*(1-u2)*u2*(-40)+u2*u2*(HY-14); r=26-u2*8; }
+          else { var v2=(t-.6)/.4; x=HX+shot.side*(HR-6)+shot.side*v2*150; y=HY-14-Math.sin(v2*PI)*55+v2*v2*170; r=18; } }
+        var behind=shot.ok&&t>=.72; if(behind){ rimBack(); ballAt(x,y,r,rot); rimFront(sw); } else { rimBack(); rimFront(0); ballAt(x,y,r,rot); }
+        if(shot.ok&&t>.85){ gA.fillStyle='#2ab04a'; gA.font='bold 30px Georgia, serif'; gA.textAlign='center'; gA.fillText('¡ADENTRO!',HX,250); }
+        if(!shot.ok&&t>.6){ gA.fillStyle='#e8402a'; gA.font='bold 30px Georgia, serif'; gA.textAlign='center'; gA.fillText('¡AFUERA!',HX,250); }
+        if(t>=1){ var o=shot; shot=null; o.end(); } }
+      else { rimBack(); rimFront(0); ballAt(HX,286,26,0); } }
     function nz(){ zw2=[22,16,11][Math.min(hits2,2)]; zl2=6+Math.random()*(88-zw2); zone2.style.left=zl2+'%'; zone2.style.width=zw2+'%'; }
-    nz(); requestAnimationFrame(function anim2(){ if(tok!==TASKTOK) return; var now=performance.now(), dt=Math.min(.05,(now-lt)/1000); lt=now; pos2+=dir2*spd2*dt; if(pos2>100){ pos2=100; dir2=-1; } if(pos2<0){ pos2=0; dir2=1; } hoop.style.left=pos2+'%'; requestAnimationFrame(anim2); });
-    shoot.addEventListener('click',function(){ if(hits2>=3) return; if(pos2>=zl2&&pos2<=zl2+zw2){ hits2++; spd2+=15; snd.thud(.4); snd.note(500+hits2*90,.25); msg('¡Adentro! '+hits2+' de 3'); if(hits2===3){ shoot.disabled=true; finish(); } else nz(); } else { snd.ball&&snd.thud(.2); msg('¡Afuera! Esperá que el aro esté en la zona verde.',true); } });
-    msg('Tocá ¡Tirar! cuando el aro esté adentro de la zona verde.');
+    nz(); requestAnimationFrame(function anim2(now){ if(tok!==TASKTOK) return; now=now||performance.now(); var dt=Math.min(.05,(now-lt)/1000); lt=now; if(!shot){ pos2+=dir2*spd2*dt; if(pos2>100){ pos2=100; dir2=-1; } if(pos2<0){ pos2=0; dir2=1; } ndl.style.left=pos2+'%'; } draw(performance.now()); requestAnimationFrame(anim2); });
+    shoot.addEventListener('click',function(){ if(hits2>=3||shot) return; var inZ=pos2>=zl2&&pos2<=zl2+zw2; shoot.disabled=true; snd.step(.4);
+      shot={ok:inZ,t0:performance.now(),dur:inZ?1100:1200,dx:(pos2-50)*.9,side:pos2<zl2?-1:1,end:function(){ shoot.disabled=false;
+        if(inZ){ hits2++; spd2+=15; snd.note(500+hits2*90,.25); msg('¡Adentro! '+hits2+' de 3'); if(hits2===3){ shoot.disabled=true; finish(); } else nz(); }
+        else msg('¡Afuera! Esperá que la marca esté en la zona verde.',true); }};
+      if(!inZ) setTimeout(function(){ snd.thud(.3); },700); else setTimeout(function(){ snd.whoosh?snd.whoosh():snd.step(.25); },850); });
+    msg('Tocá ¡Tirar! cuando la marca esté adentro de la zona verde.');
   }
   /* ---- skill puzzles (they replace the old proverbs) ---- */
   else if(type==='mosca'){
