@@ -1324,7 +1324,7 @@ function loadPC(){ if(!window.PCGLB||!THREE.GLTFLoader||!W.pcSeats) return; try{
     if(W.kb){ var inv=new THREE.MeshBasicMaterial({visible:false}); W.kb.material=inv; W.kb.rotation.x=0; W.kb.scale.set(.44/.6,.08/.04,.28/.22); W.kb.position.set(11.3+60*PCS,.75+20*PCS,35.5-(180-50)*PCS); } },function(){}); }catch(e){} }
 /* gym: the basketball hoop on the back wall (its pole was cut off) and the ball */
 function loadHoop(){ if(!THREE.GLTFLoader) return;
-  if(window.HGLB&&W.hoopOld) try{ new THREE.GLTFLoader().parse(decodeB64(HGLB),'',function(gl){ var m=gl.scene, s=1.7; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ if(mt.color) mt.color.multiplyScalar(.85); }); } });
+  if(false&&window.HGLB&&W.hoopOld) try{ new THREE.GLTFLoader().parse(decodeB64(HGLB),'',function(gl){ var m=gl.scene, s=1.7; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; [].concat(o.material).forEach(function(mt){ if(mt.color) mt.color.multiplyScalar(.85); }); } });
     m.scale.setScalar(s); m.rotation.y=PI; m.position.set(62,2.95,13.83-.375*s); scene.add(m); tagAll(m,'tablero'); W.hoopOld.forEach(function(o){ o.visible=false; }); },function(){}); }catch(e){}
   if(window.BBGLB&&W.ball) try{ new THREE.GLTFLoader().parse(decodeB64(BBGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var g=mesh.geometry.clone(); g.computeBoundingSphere(); var k=.12/g.boundingSphere.radius; g.scale(k,k,k); W.ball.geometry=g; W.ball.material=mesh.material; },function(){}); }catch(e){} }
@@ -2299,7 +2299,15 @@ function buildWorld(){
 
   /* ---------- GIMNASIO ---------- */
   var lineM=new THREE.MeshBasicMaterial({color:0xd8d0b0}); plane(10,.06,M({color:0xe0d8c0}),62,.005,8,0,-PI/2); var ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.47,40),M({color:0xe0d8c0})); ring.rotation.x=-PI/2; ring.position.set(62,.006,8); scene.add(ring);
-  W.hoopOld=[box(1.8,1.05,.05,M({color:0xe8e8e0,roughness:.4}),62,3.2,13.8,{cast:true})]; var hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.015,8,24),M({color:0xd04010,metalness:.6,roughness:.4})); hoop.rotation.x=PI/2; hoop.position.set(62,2.95,13.5); scene.add(hoop); W.hoopOld.push(hoop);
+  /* the basketball hoop, drawn like the one in the hoop game: white board with a grey frame, red square, orange rim and a white net */
+  W.hoopOld=[box(1.8,1.05,.05,M({color:0xe8e6e0,roughness:.45}),62,3.2,13.8,{cast:true})]; var hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.018,10,32),M({color:0xe0541a,metalness:.4,roughness:.45})); hoop.rotation.x=PI/2; hoop.position.set(62,2.95,13.5); hoop.castShadow=true; scene.add(hoop); W.hoopOld.push(hoop);
+  (function(){ var fr=M({color:0x8a8a88,metalness:.5,roughness:.5}), rd=M({color:0xc8141e,roughness:.5,emissive:0x400000}), zf=13.77;
+    [[1.84,.035,0,.525],[1.84,.035,0,-.525],[.035,1.09,.9,0],[.035,1.09,-.9,0]].forEach(function(q){ box(q[0],q[1],.06,fr,62+q[2],3.2+q[3],13.8,{}); });
+    [[.66,.04,0,.24],[.66,.04,0,-.24],[.04,.52,.31,0],[.04,.52,-.31,0]].forEach(function(q){ box(q[0],q[1],.01,rd,62+q[2],3.24+q[3],zf,{}); });
+    box(.1,.07,.26,fr,62,2.95,13.64,{});
+    var pts=[], top=.23, bot=.13, L=.5, n=12; for(var i=0;i<n;i++){ var a=i/n*PI*2, a2=a+PI/n*2; pts.push(Math.cos(a)*top,0,Math.sin(a)*top, Math.cos(a2-PI/n)*bot,-L,Math.sin(a2-PI/n)*bot); pts.push(Math.cos(a2)*top,0,Math.sin(a2)*top, Math.cos(a2-PI/n)*bot,-L,Math.sin(a2-PI/n)*bot); }
+    for(var r=1;r<4;r++){ var y=-L*r/4, rr=top+(bot-top)*r/4; for(var j=0;j<n;j++){ var b1=j/n*PI*2, b2=(j+1)/n*PI*2; pts.push(Math.cos(b1)*rr,y,Math.sin(b1)*rr, Math.cos(b2)*rr,y,Math.sin(b2)*rr); } }
+    var ng=new THREE.BufferGeometry(); ng.setAttribute('position',new THREE.Float32BufferAttribute(pts,3)); var net=new THREE.LineSegments(ng,new THREE.LineBasicMaterial({color:0xf0f0ea})); net.position.set(62,2.95,13.5); scene.add(net); })();
   W.scoreB=box(.06,.8,1.4,M({map:texScore(),emissive:0x220000,emissiveIntensity:.5}),67.86,2.6,8,{cast:true});
   var vit=new THREE.Group(); vit.position.set(65,0,2.4); scene.add(vit); box(1.4,1.7,.4,M({color:0x3a2a1a,roughness:.6}),0,.85,0,{parent:vit,cast:true}); box(1.3,1.5,.02,M({color:0x88aabb,transparent:true,opacity:.2,roughness:.05}),0,.9,.21,{parent:vit});
   [[-.4,1.2],[0,1.25],[.4,1.15],[-.2,.6],[.3,.6]].forEach(function(p){ cyl(.04,.07,.2,M({color:0xc8a040,metalness:.9,roughness:.25}),p[0],p[1],0,{parent:vit,cast:true}); }); tagAll(vit,'trofeos'); colliders.push({x0:64.3,x1:65.7,z0:2.2,z1:2.6});
@@ -2307,7 +2315,7 @@ function buildWorld(){
   W.ball=new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),M({map:ct(128,64,function(x){ x.fillStyle='#c0581c'; x.fillRect(0,0,128,64); x.strokeStyle='#1a0a04'; x.lineWidth=2; x.beginPath(); x.moveTo(0,32); x.lineTo(128,32); x.moveTo(32,0); x.lineTo(32,64); x.moveTo(96,0); x.lineTo(96,64); x.stroke(); speckle(x,128,64,20); }),roughness:.8}));
   W.ball.position.set(66,.12,12.5); W.ball.castShadow=true; scene.add(W.ball); tag(W.ball,'pelota');
   box(1.8,.08,1,M({color:0x2a5a3a,roughness:.95}),66.5,.04,4.2,{});
-  addSpark('tablero',62,3.3,13.3); tag(W.hoopOld[0],'tablero'); addSpark('trofeos',65,1.9,2.7); addSpark('mochila',58.6,.65,11.8); addSpark('d_dir',66.4,1.25,-1.88);
+  addSpark('tablero',62,3.3,13.3); tag(W.hoopOld[0],'tablero'); tag(W.hoopOld[1],'tablero'); addSpark('trofeos',65,1.9,2.7); addSpark('mochila',58.6,.65,11.8); addSpark('d_dir',66.4,1.25,-1.88);
 
   /* ---------- DIRECCIÓN ---------- */
   var dw=M({color:0x4a3220,roughness:.45});
