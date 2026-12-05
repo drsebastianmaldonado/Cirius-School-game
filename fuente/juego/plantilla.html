@@ -1060,7 +1060,7 @@ function fitBox(m,w,h,d,ry){ var g=new THREE.Group(), inner=new THREE.Group(); i
   var k=h?h/sz.y:(w?w/sz.x:d/sz.z), kx=w?w/sz.x:k, kz=d?d/sz.z:k; inner.scale.set(kx,h?k:k,kz); g.updateMatrixWorld(true); bb.setFromObject(inner); var c=bb.getCenter(new THREE.Vector3()); inner.position.set(-c.x,-bb.min.y,-c.z); var o=new THREE.Group(); o.add(g); return o; }
 function hideOld(me){ if(!me) return; me.material=me.material.clone?me.material.clone():me.material; [].concat(me.material).forEach(function(mt){ mt.visible=false; }); me.castShadow=false; }
 function matByName(root,re){ var hit=null; root.traverse(function(o){ if(o.isMesh&&!hit&&[].concat(o.material).some(function(mt){ return re.test(mt.name||''); })) hit=o; }); return hit; }
-var LOCKROT=0, SHELFROT=-PI/2, LABROT=PI, SKROT=0;
+var MAPROT=PI/2, MAPROTZ=PI/2, LOCKROT=0, SHELFROT=-PI/2, LABROT=PI, SKROT=0;
 function loadProps(){
   glbOf(window.LKGLB,function(m){ (W.lockBanks||[]).forEach(function(bk){ var g=fitBox(m.clone(),2,1.8,.42,LOCKROT); g.position.set(bk.position.x,0,bk.position.z); g.rotation.y=bk.rotation.y; scene.add(g); hideOld(bk); }); });
   glbOf(window.SHGLB,function(m){ (W.shelves||[]).forEach(function(me){ var g=fitBox(m.clone(),2.1,2.4,.45,SHELFROT); g.position.set(me.position.x,0,me.position.z); g.rotation.y=me.rotation.y; scene.add(g); me.material=me.material.map(function(mt){ var c=mt.clone(); c.visible=false; return c; }); me.castShadow=false; }); });
@@ -1068,10 +1068,15 @@ function loadProps(){
     var face=null; m.traverse(function(o){ if(o.isMesh&&!face){ o.geometry.computeBoundingBox(); } });
     /* the clock face centre: 38 units up and on the front of the case (model units) */
     m.position.set(0,-38*s,-bb.min.z); g.position.set(8.7,2.25,9.88); g.rotation.y=PI; scene.add(g);
-    /* put the puzzle's clock face exactly on the model's dial: the dial is the top of the glass, about 6 model units in radius */
-    g.updateMatrixWorld(true); var gl2=matByName(g,/glass/i), R=6*s;
-    if(gl2){ var gb=new THREE.Box3().setFromObject(gl2); W.clock.position.set((gb.min.x+gb.max.x)/2,gb.max.y-R*1.03,gb.min.z-.004); W.clock.scale.setScalar(R*.9/.24); }
-    else { W.clock.position.set(8.7,2.25,9.88-(-bb.min.z+7*s)-.006); W.clock.scale.setScalar(.5); } });
+    /* the dial centre: top of the glass minus the dial radius (about 6 model units). The old painted face is hidden (it stays only to be touched),
+       and the model's own hands are turned to show the time */
+    g.updateMatrixWorld(true); var gl2=matByName(g,/glass/i), R=6*s, fc=new THREE.Vector3(8.7,2.25,9.5);
+    if(gl2){ var gb=new THREE.Box3().setFromObject(gl2); fc.set((gb.min.x+gb.max.x)/2,gb.max.y-R*1.03,gb.min.z-.004); }
+    W.clock.position.copy(fc); W.clock.scale.setScalar(R/.24); W.clock.material.visible=false;
+    var hands={}; g.traverse(function(o){ if(o.isMesh&&/arrow_(hour|minutes)/i.test(o.name)) hands[/hour/i.test(o.name)?'h':'m']=o; });
+    if(hands.h&&hands.m){ W.ckHands={}; ['h','m'].forEach(function(k){ var hd=hands[k], par=hd.parent, pv=new THREE.Group(); par.add(pv); par.updateMatrixWorld(true); pv.position.copy(par.worldToLocal(fc.clone())); pv.updateMatrixWorld(true); pv.attach(hd);
+        var P=hd.geometry.attributes.position, v=new THREE.Vector3(), far=0, ang=0; hd.updateMatrix(); for(var q=0;q<P.count;q++){ v.fromBufferAttribute(P,q).applyMatrix4(hd.matrix); var d=v.x*v.x+v.y*v.y; if(d>far){ far=d; ang=Math.atan2(v.x,v.y); } }
+        W.ckHands[k]={pv:pv,a0:ang}; }); clockHands(); } });
   glbOf(window.BDGLB,function(m){ if(!W.cam) return; var g=fitBox(m,1.95,null,null,0); W.cam.add(g); g.updateMatrixWorld(true); var mat=matByName(g,/Mattres/i); var top=mat?new THREE.Box3().setFromObject(mat).max.y-W.cam.position.y:.7;
     g.position.y+=.79-top; (W.camOld||[]).forEach(hideOld); });
   glbOf(window.LBGLB,function(m){ if(!W.labOld) return; [[24,7.5,4,0],[20.5,6,3,1]].forEach(function(b){ var g=fitBox(m.clone(),b[2],null,null,LABROT); g.position.set(b[0],0,b[1]); g.rotation.y=b[3]?PI/2:0; scene.add(g); g.updateMatrixWorld(true);
@@ -1087,6 +1092,9 @@ function loadProps(){
     m.traverse(function(o){ if(!o.isMesh) return; var glass=o.material&&o.material.transparent; o.material=glass?new THREE.MeshStandardMaterial({color:0x5aa86a,transparent:true,opacity:.38,roughness:.05,metalness:.1,depthWrite:false}):new THREE.MeshStandardMaterial({color:0x2a4a34,roughness:.4}); o.renderOrder=3; o.castShadow=false; });
     var g=fitBox(m,null,.32,null,0); W.jar.parent.add(g); hideOld(W.jar); });
   glbOf(window.EYGLB,function(m){ if(!W.eye) return; var g=fitBox(m,.1,null,null,0); g.children[0].position.y-=.05; g.rotation.y=-PI/2; W.eye.add(g); [].concat(W.eye.material).forEach(function(mt){ mt.visible=false; }); });
+  glbOf(window.MPGLB,function(m){ if(!W.map) return; /* the scroll map lies flat in the file: stand it up, same size as the old poster (1.4 m tall) */
+    var up=new THREE.Group(); up.add(m); m.rotation.x=MAPROT; var up2=new THREE.Group(); up2.add(up); up.rotation.z=MAPROTZ; var g=fitBox(up2,1.5,null,null,0); g.updateMatrixWorld(true); var bb=new THREE.Box3().setFromObject(g);
+    g.position.set(2.11+(bb.max.z-bb.min.z)/2+.01,1.6-(bb.max.y-bb.min.y)/2,6); g.rotation.y=PI/2; scene.add(g); hideOld(W.map); });
   glbOf(window.SKGLB,function(m){ if(!W.sk||!W.skull) return; var mesh=null; m.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var geo=mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); var bb=geo.boundingBox, k=1.68/(bb.max.y-bb.min.y), cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
     geo.translate(-cx,-bb.min.y,-cz); geo.scale(k,k,k); geo.translate(0,.05,0); geo.rotateY(SKROT); if(geo.index) geo=geo.toNonIndexed();
@@ -1098,6 +1106,9 @@ function loadProps(){
     old.forEach(function(c){ c.traverse(function(o){ if(o.isMesh) hideOld(o); }); });
     var body=new THREE.Mesh(mk(bodyP,bodyN),bone); body.castShadow=!LOWQ; W.sk.add(body); tag(body,'esqueleto'); var head=new THREE.Mesh(mk(headP,headN),bone); head.castShadow=!LOWQ; W.skull.add(head); tag(head,'esqueleto'); });
 }
+/* turn the wall clock's hands: the stopped time once the note is read, otherwise ten past ten */
+function clockHands(){ if(!W.ckHands) return; var st=S&&S.solved&&S.solved.notaDir&&S.G&&S.G.clock, h=st?S.G.clock.h:10, m=st?S.G.clock.m:9;
+  var T={h:((h%12)+m/60)/12*PI*2, m:m/60*PI*2}; ['h','m'].forEach(function(k){ var H=W.ckHands[k]; H.pv.rotation.z=-(T[k]-H.a0); }); }
 function loadBoomModel(){ if(!window.EXGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(EXGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
     var tex=mesh.material&&mesh.material.map, mat=new THREE.MeshStandardMaterial({map:tex||null,color:tex?0xffffff:0x6a3a1c,emissive:0xff6a1a,emissiveMap:tex||null,emissiveIntensity:1,roughness:1,metalness:0,transparent:true,opacity:1,fog:false,side:THREE.DoubleSide});
     mesh.material=mat; mesh.castShadow=false; mesh.receiveShadow=false; var g=new THREE.Group(); g.add(gl.scene); g.rotation.y=PI/2; g.visible=false; W.boomM=g; W.boomMat=mat; }); }catch(e){} }
@@ -1930,7 +1941,7 @@ function checkRotate(){ var r=document.getElementById('rotate'); if(r) r.hidden=
 function applyGame(){
   chase=null; $('chaseOver').hidden=true; $('runTitle').hidden=true;
   /* per-game textures and state */
-  W.clock.material.map=S.solved.notaDir?texClock(S.G.clock.h,S.G.clock.m):texClock(-1,0); W.clock.material.needsUpdate=true; if(S.solved.notaDir&&S.G.relojStop) ITEMS.reloj=S.G.items.reloj=S.G.relojStop;
+  W.clock.material.map=S.solved.notaDir?texClock(S.G.clock.h,S.G.clock.m):texClock(-1,0); W.clock.material.needsUpdate=true; clockHands(); if(S.solved.notaDir&&S.G.relojStop) ITEMS.reloj=S.G.items.reloj=S.G.relojStop;
   W.board.material.map=S.flags.aulaReturn?texBoard('NO TE VAYAS'):texBoard(); W.board.material.needsUpdate=true;
   W.portraitMat.map=S.flags.portrait?faceTex[3]:texPortrait(); W.portraitMat.needsUpdate=true;
   removeDoorCol(); ZC=null; hunt=null; finalRun=null; cineOn=false; hideCountdown(); $('vents').hidden=true; $('lifeMsg').hidden=true; W.cineL.intensity=0;
@@ -2123,7 +2134,7 @@ function zHide(){ if(zombie) zombie.root.visible=false; }
 function zombieAttack(cb,clip){ busy=true; zs=null; if(clip!=='bite'){ lightsOff=true; snd.breath(); }
   setTimeout(function(){ var f=fwd(); zShow(S.px+f.x*.8,S.pz+f.z*.8,clip||'scream'); S.pitch=0; lightsOff=false; flashBoost=4; shakeT=.9; snd.scream(); vibrate(); hurt();
     setTimeout(function(){ zHide(); busy=false; if(cb) cb(); },1300); },clip==='bite'?60:900); }
-function clockStops(){ W.clock.material.map=texClock(S.G.clock.h,S.G.clock.m); W.clock.material.needsUpdate=true; S.G.items.reloj=ITEMS.reloj=S.G.relojStop; delete S.seen.reloj; addSpark('reloj',8.7,2.25,9.45); placeSparks();
+function clockStops(){ W.clock.material.map=texClock(S.G.clock.h,S.G.clock.m); W.clock.material.needsUpdate=true; clockHands(); S.G.items.reloj=ITEMS.reloj=S.G.relojStop; delete S.seen.reloj; addSpark('reloj',8.7,2.25,9.45); placeSparks();
   setTimeout(function(){ snd.thud(.5); whisper('tic… tac… … …'); },1200); }
 var chase=null, runHeld=false, runBtnEl=null;
 /* in the chase and the final run you run on your own and can jump over low furniture */
