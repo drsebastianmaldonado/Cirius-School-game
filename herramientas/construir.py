@@ -50,6 +50,7 @@ MODELOS = [
     ('TCGLB', 'trash.glb'),        # tacho de basura (aula y pasillos)
     ('TDGLB', 'teacher_desk.glb'), # escritorio del profesor (aula)
     ('SBGLB', 'scoreboard.glb'),   # marcador del gimnasio
+    ('GRGLB', 'bleachers.glb'),    # gradas de madera del gimnasio
     ('LRGLB', 'lab_room.glb'),     # laboratorio amueblado completo (mesadas, mesas, sillas tiradas)
     ('SKGLB', 'skeleton.glb'),     # esqueleto de biología
     ('PTGLB', 'potions.glb'),      # pociones de colores sobre la mesada del laboratorio
