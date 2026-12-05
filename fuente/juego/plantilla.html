@@ -1014,6 +1014,10 @@ function boom(){ if(!AC) return; var t=AC.currentTime;
   for(var i=0;i<14;i++) (function(d){ setTimeout(function(){ snd.thud(.25+Math.random()*.4,(Math.random()-.5)*1.4); },d); })(500+Math.random()*2600); }
 function crackle(sec){ if(!AC) return; var t=AC.currentTime; for(var i=0;i<sec*9;i++){ var w=t+Math.random()*sec, n=noise(.08), bp=AC.createBiquadFilter(), g=envG(w,.002,.12+Math.random()*.2,.06); bp.type='bandpass'; bp.frequency.value=1500+Math.random()*3000; n.connect(bp); bp.connect(g); n.start(w); n.stop(w+.08); } }
 function rumble(sec){ if(!AC) return; var t=AC.currentTime, n=noise(sec), lp=AC.createBiquadFilter(), g=envG(t,.6,.5,sec); lp.type='lowpass'; lp.frequency.value=160; n.connect(lp); lp.connect(g); n.start(t); n.stop(t+sec); }
+/* the final explosion as a 3D model: a mushroom of fire that grows out of the school and turns into smoke */
+function loadBoomModel(){ if(!window.EXGLB||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(EXGLB),'',function(gl){ var mesh=null; gl.scene.traverse(function(o){ if(o.isMesh&&!mesh) mesh=o; }); if(!mesh) return;
+    var tex=mesh.material&&mesh.material.map, mat=new THREE.MeshStandardMaterial({map:tex||null,color:tex?0xffffff:0x6a3a1c,emissive:0xff6a1a,emissiveMap:tex||null,emissiveIntensity:1,roughness:1,metalness:0,transparent:true,opacity:1,fog:false,side:THREE.DoubleSide});
+    mesh.material=mat; mesh.castShadow=false; mesh.receiveShadow=false; var g=new THREE.Group(); g.add(gl.scene); g.rotation.y=PI/2; g.visible=false; W.boomM=g; W.boomMat=mat; }); }catch(e){} }
 function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'); f.textContent=''; f.classList.add('on'); snd.chime(); musicStop();
   var fx=W.cineFx, parts=[], debris=[], t0=0, phase=0, fire=W.redL&&W.redL[0], fire2=W.redL&&W.redL[1], ring=null, hit=false, MAXP=LOWQ?120:220, tmpC=new THREE.Color();
   setTimeout(function(){
@@ -1025,9 +1029,9 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:kind==='ember'?emberTex():boomTex(kind==='fire'||kind==='core'?'fire':'smoke',Math.random()*3|0),blending:fireK?THREE.AdditiveBlending:THREE.NormalBlending,transparent:true,depthWrite:false,fog:!(fireK||kind==='fire'),opacity:0,rotation:Math.random()*7}));
     sp.position.set(x,y,z); sp.scale.setScalar(size); sp.userData={k:kind,v:new THREE.Vector3(vx,vy,vz),s0:size,grow:grow,life:life,age:0,spin:(Math.random()-.5)*.8}; fx.add(sp); parts.push(sp); return sp; }
   function blast(){ var cx=222.8, cy=3.2;
-    for(var i=0;i<(LOWQ?34:60);i++){ var a=Math.random()*PI*2, e=Math.random()*1.2, sp=8+Math.random()*14; puff('fire',cx+Math.random(),cy+(Math.random()-.3)*3,(Math.random()-.5)*8, Math.abs(Math.cos(e))*sp*.6+2, Math.sin(e)*sp*.55+1.5, Math.cos(a)*sp*.45, 1+Math.random()*1.5, 5+Math.random()*6, .9+Math.random()*1.1); }
+    for(var i=0;i<(W.boomM?(LOWQ?16:30):(LOWQ?34:60));i++){ var a=Math.random()*PI*2, e=Math.random()*1.2, sp=8+Math.random()*14; puff('fire',cx+Math.random(),cy+(Math.random()-.3)*3,(Math.random()-.5)*8, Math.abs(Math.cos(e))*sp*.6+2, Math.sin(e)*sp*.55+1.5, Math.cos(a)*sp*.45, 1+Math.random()*1.5, 5+Math.random()*6, .9+Math.random()*1.1); }
     for(var c2=0;c2<8;c2++) puff('core',cx+Math.random(),cy+(Math.random()-.4)*3,(Math.random()-.5)*6,2+Math.random()*3,1+Math.random()*2,(Math.random()-.5)*3,2,5+Math.random()*3,.35+Math.random()*.25);
-    for(var j=0;j<(LOWQ?14:26);j++){ var a2=Math.random()*PI*2, s2=9+Math.random()*9; puff('dust',cx+1,.4+Math.random()*.6,(Math.random()-.5)*4, Math.abs(Math.cos(a2))*s2+3, .3+Math.random()*.6, Math.sin(a2)*s2, 1.2, 7+Math.random()*5, 3+Math.random()*2); }
+    for(var j=0;j<(W.boomM?(LOWQ?6:12):(LOWQ?14:26));j++){ var a2=Math.random()*PI*2, s2=9+Math.random()*9; puff('dust',cx+1,.4+Math.random()*.6,(Math.random()-.5)*4, Math.abs(Math.cos(a2))*s2+3, .3+Math.random()*.6, Math.sin(a2)*s2, 1.2, 7+Math.random()*5, 3+Math.random()*2); }
     for(var k=0;k<(LOWQ?30:60);k++) puff('ember',cx+Math.random(),1+Math.random()*7,(Math.random()-.5)*14, 2+Math.random()*9, 2+Math.random()*9,(Math.random()-.5)*10, .12+Math.random()*.12, 0, 2+Math.random()*2.5);
     ring=new THREE.Mesh(new THREE.RingGeometry(.8,1.4,48),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); ring.rotation.x=-PI/2; ring.position.set(223,.05,0); fx.add(ring);
     var bm=M({map:W.facade[0].material.map,color:0x8a6a5a,roughness:.9}), gm=M({color:0x9ab8d0,metalness:.8,roughness:.1});
@@ -1044,6 +1048,7 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
       if(Math.random()<.08) snd.thud(.4+kk*.4); if(kk>.4&&Math.random()<.12) puff('smoke',222.4,1+Math.random()*7,(Math.random()-.5)*30,.4,.6,0,.8,2.5,2.5);
       if(t>3.9){ phase=4; boom(); crackle(6); flashBoost=10; f.classList.add('white'); f.style.background='#fff4d8'; f.classList.add('on'); setTimeout(function(){ f.style.background='#ff9a40'; setTimeout(function(){ f.classList.remove('on'); setTimeout(function(){ f.style.background=''; f.classList.remove('white'); },800); },90); },60);
         W.facade[2].visible=false; W.facadeTop.visible=false; W.facadeSign.visible=false; if(W.exitDoor){ W.exitDoor.f.visible=false; [W.exitDoor.a,W.exitDoor.b].forEach(function(d){ d.userData.fly={vy:6+Math.random()*3,vx:7+Math.random()*3,rx:3+Math.random()*3}; }); }
+        if(W.boomM){ W.cineFx.add(W.boomM); W.boomM.position.set(221.2,-.4,0); W.boomM.scale.setScalar(.04); W.boomM.visible=true; }
         blast(); rubble(); if(fire){ fire.color.setHex(0xffc070); fire.position.set(225,4,0); fire.distance=60; fire.intensity=25; } if(fire2){ fire2.color.setHex(0xff6a20); fire2.position.set(223,1.5,-6); fire2.distance=35; }
         say('¡BOOM! La Cirius School voló por los aires.'); } }
     if(phase>=4){ var te=t-3.9;
@@ -1057,11 +1062,14 @@ function escapeCine(done){ var f=$('fade'); cineOn=true; f.classList.add('white'
       if(W.mound&&W.mound.scale.y<1.6) W.mound.scale.y=Math.min(1.6,W.mound.scale.y+dt*.6);
       /* the fire keeps going on the rubble, and a dark column of smoke rises */
       if(te>.8&&Math.random()<.5) puff('fire',221.5+Math.random()*2,.6+Math.random()*2,(Math.random()-.5)*22,.3,1.2+Math.random(),0,.8,2+Math.random()*2,.8+Math.random()*.6);
-      if(te>.6&&Math.random()<.35) puff('smoke',222+Math.random()*2,3+Math.random()*3,(Math.random()-.5)*18,.2+Math.random()*.5,2+Math.random()*1.5,(Math.random()-.5)*.5,2.5,6,4.5+Math.random()*2);
+      if(te>.6&&Math.random()<(W.boomM?.12:.35)) puff('smoke',222+Math.random()*2,3+Math.random()*3,(Math.random()-.5)*18,.2+Math.random()*.5,2+Math.random()*1.5,(Math.random()-.5)*.5,2.5,6,4.5+Math.random()*2);
       if(te>1&&Math.random()<.2) puff('ember',222+Math.random()*2,1,(Math.random()-.5)*16,(Math.random()-.5),3+Math.random()*3,(Math.random()-.5),.1,0,1.5+Math.random());
+      if(W.boomM&&W.boomM.visible){ var gk=1-Math.pow(1-Math.min(1,te/1.2),3), bs=.03+gk*.4+te*.018; W.boomM.scale.set(bs,bs*(1+te*.03),bs); W.boomM.position.y=-.4+te*.12; W.boomM.rotation.y=PI/2+te*.04;
+        var ht=Math.min(1,te/5.5), mt=W.boomMat; mt.emissive.setRGB(1-ht*.75,.46-ht*.36,.1-ht*.07); mt.emissiveIntensity=(te<.25?1.6:1.15-ht*.75)*(.85+Math.random()*.15); mt.color.setRGB(.22-ht*.12,.12-ht*.05,.07-ht*.02);
+        mt.opacity=te<5.4?1:Math.max(0,1-(te-5.4)/.9); mt.depthWrite=mt.opacity>.6; if(mt.opacity<=0) W.boomM.visible=false; }
       if(ring){ var rk=Math.min(1,te/.9); ring.scale.setScalar(1+rk*30); ring.material.opacity=.7*(1-rk); if(rk>=1){ fx.remove(ring); ring=null; } } }
     for(var i=parts.length-1;i>=0;i--){ var p2=parts[i], u=p2.userData; u.age+=dt; var a=u.age/u.life; if(a>=1){ fx.remove(p2); p2.material.dispose(); parts.splice(i,1);
-        if(u.k==='fire'&&Math.random()<.5) puff('smoke',p2.position.x,p2.position.y,p2.position.z,u.v.x*.3,1.5+Math.random(),u.v.z*.3,p2.scale.x*.8,4,3+Math.random()*2); continue; }
+        if(u.k==='fire'&&Math.random()<(W.boomM?.2:.5)) puff('smoke',p2.position.x,p2.position.y,p2.position.z,u.v.x*.3,1.5+Math.random(),u.v.z*.3,p2.scale.x*.8,4,3+Math.random()*2); continue; }
       var drag=u.k==='ember'?.995:(u.k==='dust'?.94:.92); u.v.multiplyScalar(Math.pow(drag,60*dt));
       if(u.k==='fire'||u.k==='smoke') u.v.y+=(u.k==='fire'?2.2:1.1)*dt; if(u.k==='ember'){ u.v.y-=6*dt; if(p2.position.y<.05){ p2.position.y=.05; u.v.set(0,0,0); } }
       p2.position.addScaledVector(u.v,dt); p2.material.rotation+=u.spin*dt; p2.scale.setScalar(u.s0+u.grow*(1-Math.pow(1-Math.min(1,a),2)));
@@ -1828,7 +1836,7 @@ function buildWorld(){
   var pool=new THREE.Mesh(new THREE.CircleGeometry(.55,24),M({color:0x3a0205,roughness:.15})); pool.rotation.x=-PI/2; pool.position.set(.05,.006,-.45); cs.add(pool);
   W.victim=makeVictim(cs,[brain,pool]);
   W.cineL=new THREE.SpotLight(0xff3a2a,0,9,.7,.5,1.4); W.cineL.position.set(-198.8,3,-199.6); W.cineL.target.position.set(-200,0,-201.2); scene.add(W.cineL); scene.add(W.cineL.target);
-  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
+  loadDesk(); loadWindow(); loadYard(); loadDoors(); loadBoard(); loadPC(); loadHoop(); loadBoomModel(); ghost=makeGhost(); zombie=makeZombie(); TCH=makeTeacher(); STA=makeStatue(); GIANT=makeGiant();
   resize(); window.addEventListener('resize',resize);
   built=true;
 }
