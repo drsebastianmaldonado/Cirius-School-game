@@ -274,6 +274,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 <section id="start" class="screen">
   <div class="eyebrow">Sala de escape en 3D · 15 cuartos · 5 vidas</div>
   <h1>Cirius <span>School</span></h1>
+  <p class="byline" style="text-align:center;margin:-6px 0 4px;font-size:.82rem;letter-spacing:.08em;opacity:.7">by Ciro Maldonado y Sebastián Maldonado</p>
   <p>Te quedaste dormido en el aula de 6°C de la Cirius School, una escuela abandonada hace años. Cuando abriste los ojos era de noche, las luces estaban cortadas y todo estaba cerrado con llave.</p>
   <p>Recorré las ocho salas y resolvé sus acertijos. En cada cuarto la puerta se cierra: con el primer error se abre sola, con el segundo se escucha el grito de la zombi y, con el tercero, entra y te come. Si resolvés todo, ganás un spray espanta-zombis: al salir al pasillo la zombi viene caminando y tenés 5 segundos para usarlo. Si salís sin el spray, te ataca.</p>
   <p>Algunos acertijos son tareas para hacer con las manos: conectar cables, enfocar un microscopio, tomar el pulso, repetir un ritmo…</p>
@@ -377,7 +378,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
   <h1 id="endTitle"></h1>
   <p id="endText"></p>
   <div class="stats" id="endStats"></div>
-  <div class="row"><button class="btn" id="againBtn">Jugar otra vez</button></div>
+  <div class="row"><button class="btn" id="contBtn" hidden>Continuar: volver a correr</button><button class="btn ghost" id="againBtn">Jugar otra vez</button></div>
 </section>
 
 <div class="modal" id="pause" hidden>
@@ -2406,7 +2407,7 @@ function statueCatch(){ busy=true; sta.on=false; var r=STA.root; S.pitch=0; var 
   flashBoost=4; shakeT=1; snd.scream(.75); vibrate(); hurt(); $('modal').hidden=true; unlockMouse();
   setTimeout(function(){ brainScene(function(){ S.lives--; renderLives(); if(S.lives<=0){ gameOver(); return; }
     sta.cd=20; say('Perdiste una vida. La estatua solo se frena cuando la iluminás con la linterna: ¡no dejes de apuntarle!'); busy=false; lockMouse(); },STA); },1200); }
-function gameOver(){ busy=false; ZC=null; hunt=null; finalRun=null; cineOn=false; finish();
+function gameOver(){ busy=false; ZC=null; hunt=null; finalRun=null; cineOn=false; finish(); clearSave(); $('contBtn').hidden=true;
   $('endEyebrow').textContent='Fin del juego'; $('endTitle').innerHTML='Te atrapó<span>cinco veces</span>';
   $('endText').textContent='La zombi se quedó con tu cerebro. Vas a tener que empezar todo de nuevo… con acertijos distintos.';
   stats([ZN[zone]||'—','llegaste a'],[S.errors,'errores'],[fmt(S.time),'tiempo']); showScreen('end'); }
@@ -2959,7 +2960,8 @@ function begin(keep){
 }
 $('startBtn').addEventListener('click',function(){ clearSave(); begin(false); });
 $('resumeBtn').addEventListener('click',function(){ begin(true); });
-$('againBtn').addEventListener('click',function(){ showScreen('start'); $('resumeBtn').hidden=true; showBest(); });
+$('againBtn').addEventListener('click',function(){ showScreen('start'); $('resumeBtn').hidden=!loadSave(); showBest(); });
+$('contBtn').addEventListener('click',function(){ begin(true); });
 function tick(){
   if(!S.running||paused||busy||S.chase||cineOn) return;
   S.time++; updateTimer(); if(S.time%5===0) saveGame();
@@ -2975,7 +2977,7 @@ function tick(){
 }
 function finish(){ musicStop(); unlockMouse(); S.running=false; clearInterval(tickId); snd.stopDrone(); }
 function win(){
-  finish(); clearSave(); snd.chime();
+  finish(); snd.chime(); S.flags.won=true; S.chase=true; if(S.lives<1) S.lives=1; saveGame(); $('contBtn').hidden=false; /* "Continuar" puts you back at the start of the final run */
   var used=S.time, best=parseInt(store('escuela8_best')||'0',10), rec=!best||used<best; if(rec) store('escuela8_best',String(used));
   $('endEyebrow').textContent='Saliste a la calle'; $('endTitle').innerHTML='¡Escapaste!'+(rec?'<span>Nuevo récord</span>':'');
   $('endText').textContent='El aire frío de la noche te pega en la cara. Atrás tuyo, la Cirius School es una montaña de escombros que todavía humea… pero en una ventana que quedó en pie, alguien te saluda con la mano. La próxima vez que entres, los acertijos van a ser otros.';
@@ -2983,7 +2985,7 @@ function win(){
 }
 function lose(){
   $('modal').hidden=true; curItem=null; S.running=false; clearInterval(tickId);
-  var after=function(){ finish(); clearSave(); $('endEyebrow').textContent='Se terminó el tiempo'; $('endTitle').innerHTML='Te encontró<span>el portero</span>';
+  var after=function(){ finish(); clearSave(); $('contBtn').hidden=true; $('endEyebrow').textContent='Se terminó el tiempo'; $('endTitle').innerHTML='Te encontró<span>el portero</span>';
     $('endText').textContent='Una linterna te apunta a la cara. "¿Qué hacés acá a esta hora?" Pero cuando levantás la vista… el portero no tiene ojos.';
     stats([ZN[zone],'llegaste a'],[S.errors,'errores'],[S.hintsUsed,'pistas usadas']); showScreen('end'); };
   if(S.mode==='fuerte') screamer2D(2,after); else { snd.thud(); after(); }
