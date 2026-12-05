@@ -3022,6 +3022,16 @@ function special(id,show){
 }
 /* ======================= HANDS-ON TASKS ======================= */
 var TASKTOK=0;
+/* a picture of the gym's 3D basketball (rendered once), so the hoop game shows the same ball */
+var GBALL=null; function gymBallImg(){ if(GBALL) return GBALL; try{ if(!renderer||!W.ball) return null; var N=128, rt=new THREE.WebGLRenderTarget(N,N), sc=new THREE.Scene(), b=new THREE.Mesh(W.ball.geometry,W.ball.material);
+    b.geometry.computeBoundingSphere(); var R=b.geometry.boundingSphere.radius; b.position.copy(b.geometry.boundingSphere.center).multiplyScalar(-1); b.rotation.set(.3,.5,0); sc.add(b);
+    sc.add(new THREE.AmbientLight(0xffffff,.55)); var dl=new THREE.DirectionalLight(0xffffff,1.1); dl.position.set(-1,1.5,2); sc.add(dl);
+    var cam=new THREE.OrthographicCamera(-R,R,R,-R,.01,10); cam.position.set(0,0,3); cam.lookAt(0,0,0);
+    var prevT=renderer.getRenderTarget(), prevC=renderer.getClearColor(new THREE.Color()).clone(), prevA=renderer.getClearAlpha(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(sc,cam);
+    var px=new Uint8Array(N*N*4); renderer.readRenderTargetPixels(rt,0,0,N,N,px); renderer.setRenderTarget(prevT); renderer.setClearColor(prevC,prevA); rt.dispose();
+    var c=document.createElement('canvas'); c.width=c.height=N; var x=c.getContext('2d'), id=x.createImageData(N,N);
+    for(var yy=0;yy<N;yy++) for(var xx=0;xx<N;xx++){ var si=((N-1-yy)*N+xx)*4, di=(yy*N+xx)*4, d=Math.hypot(xx-N/2+.5,yy-N/2+.5); for(var k=0;k<3;k++) id.data[di+k]=px[si+k]; id.data[di+3]=d<N/2-.5?255:0; }
+    x.putImageData(id,0,0); var any=false; for(var q=0;q<id.data.length;q+=4*37){ if(id.data[q+3]&&(id.data[q]+id.data[q+1]+id.data[q+2])>30){ any=true; break; } } if(!any) return null; GBALL=c; return c; }catch(e){ return null; } }
 function renderTask(type,body,done){
   var tok=++TASKTOK; function alive(){ return tok===TASKTOK&&!$('modal').hidden; }
   var box=document.createElement('div'); box.className='task'; body.appendChild(box);
@@ -3166,7 +3176,8 @@ function renderTask(type,body,done){
     var bar=el('div','cbar'), zone2=el('div','czone'), ndl=el('div','cneedle'), shoot=el('button','tbtn','🏀 ¡Tirar!'), hits2=0, pos2=0, dir2=1, zl2=0, zw2=22, spd2=45+Math.random()*25, lt=performance.now(), shot=null;
     bar.appendChild(zone2); bar.appendChild(ndl); box.appendChild(cvA); box.appendChild(bar); box.appendChild(shoot); box.appendChild(info);
     var HX=210, HY=128, HR=50;
-    function ballAt(x,y,r,rot){ gA.save(); gA.translate(x,y); gA.rotate(rot||0); gA.fillStyle='#d8621c'; gA.beginPath(); gA.arc(0,0,r,0,7); gA.fill(); gA.strokeStyle='#2a1206'; gA.lineWidth=Math.max(1,r*.09);
+    var BIMG=gymBallImg();
+    function ballAt(x,y,r,rot){ if(BIMG){ gA.save(); gA.translate(x,y); gA.rotate(rot||0); gA.drawImage(BIMG,-r,-r,r*2,r*2); gA.restore(); return; } gA.save(); gA.translate(x,y); gA.rotate(rot||0); gA.fillStyle='#d8621c'; gA.beginPath(); gA.arc(0,0,r,0,7); gA.fill(); gA.strokeStyle='#2a1206'; gA.lineWidth=Math.max(1,r*.09);
       gA.beginPath(); gA.moveTo(-r,0); gA.lineTo(r,0); gA.moveTo(0,-r); gA.lineTo(0,r); gA.stroke(); gA.beginPath(); gA.arc(-r*1.25,0,r*.95,-.75,.75); gA.stroke(); gA.beginPath(); gA.arc(r*1.25,0,r*.95,PI-.75,PI+.75); gA.stroke(); gA.restore(); }
     function rimBack(){ gA.strokeStyle='#a83a10'; gA.lineWidth=5; gA.beginPath(); gA.ellipse(HX,HY,HR,11,0,PI,PI*2); gA.stroke(); }
     function rimFront(sw){ gA.strokeStyle='rgba(240,240,232,.85)'; gA.lineWidth=1.6; for(var i=0;i<=8;i++){ var a=PI*i/8, x0=HX-Math.cos(a)*HR, x1=HX-Math.cos(a)*HR*.55+(sw||0)*Math.sin(a*3)*4; gA.beginPath(); gA.moveTo(x0,HY+Math.sin(a)*11); gA.lineTo(x1,HY+62); gA.stroke(); }
