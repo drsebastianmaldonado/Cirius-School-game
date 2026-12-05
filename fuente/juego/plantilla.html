@@ -2903,7 +2903,7 @@ $('volR').addEventListener('input',function(){ setVol(this.value/100); if(muted)
 setVol(vol);
 $('pauseBtn').addEventListener('click',function(){ pauseGame(); });
 $('pResume').addEventListener('click',function(){ resumeGame(); });
-$('pQuit').addEventListener('click',function(){ paused=false; $('pause').hidden=true; try{ if(AC&&AC.resume) AC.resume(); }catch(e){} finish(); showScreen('start'); $('resumeBtn').hidden=false; showBest(); });
+$('pQuit').addEventListener('click',function(){ saveGame(); paused=false; $('pause').hidden=true; try{ if(AC&&AC.resume) AC.resume(); }catch(e){} finish(); showScreen('start'); $('resumeBtn').hidden=false; showBest(); });
 
 /* ======================= HUD ======================= */
 function updateTimer(){ $('timer').textContent=fmt(S.time); }
@@ -2957,12 +2957,12 @@ function begin(keep){
   var fontsOk=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 40px Caveat'),document.fonts.load('28px "Special Elite"')]):Promise.resolve();
   Promise.race([fontsOk,new Promise(function(r){ setTimeout(r,2500); })]).then(function(){ return window.__assetP; },function(){ return window.__assetP; }).then(go,go);
 }
-$('startBtn').addEventListener('click',function(){ begin(false); });
+$('startBtn').addEventListener('click',function(){ clearSave(); begin(false); });
 $('resumeBtn').addEventListener('click',function(){ begin(true); });
 $('againBtn').addEventListener('click',function(){ showScreen('start'); $('resumeBtn').hidden=true; showBest(); });
 function tick(){
   if(!S.running||paused||busy||S.chase||cineOn) return;
-  S.time++; updateTimer();
+  S.time++; updateTimer(); if(S.time%5===0) saveGame();
   if(S.pilaT&&S.time%5===0){ var resp=false; Object.keys(S.pilaT).forEach(function(k){ if(S.time-S.pilaT[k]>=150){ delete S.pilaT[k]; if(W.pilas[k]) W.pilas[k].visible=true; resp=true; } }); if(resp) placeSparks(); }
   if(S.time%5===0) snd.startDrone();
   if(S.flags.ringing&&S.time%4===0) snd.ring(zone==='dir'?0:(S.px<66?.6:-.6));
@@ -2975,7 +2975,7 @@ function tick(){
 }
 function finish(){ musicStop(); unlockMouse(); S.running=false; clearInterval(tickId); snd.stopDrone(); }
 function win(){
-  finish(); snd.chime();
+  finish(); clearSave(); snd.chime();
   var used=S.time, best=parseInt(store('escuela8_best')||'0',10), rec=!best||used<best; if(rec) store('escuela8_best',String(used));
   $('endEyebrow').textContent='Saliste a la calle'; $('endTitle').innerHTML='¡Escapaste!'+(rec?'<span>Nuevo récord</span>':'');
   $('endText').textContent='El aire frío de la noche te pega en la cara. Atrás tuyo, la Cirius School es una montaña de escombros que todavía humea… pero en una ventana que quedó en pie, alguien te saluda con la mano. La próxima vez que entres, los acertijos van a ser otros.';
@@ -2983,7 +2983,7 @@ function win(){
 }
 function lose(){
   $('modal').hidden=true; curItem=null; S.running=false; clearInterval(tickId);
-  var after=function(){ finish(); $('endEyebrow').textContent='Se terminó el tiempo'; $('endTitle').innerHTML='Te encontró<span>el portero</span>';
+  var after=function(){ finish(); clearSave(); $('endEyebrow').textContent='Se terminó el tiempo'; $('endTitle').innerHTML='Te encontró<span>el portero</span>';
     $('endText').textContent='Una linterna te apunta a la cara. "¿Qué hacés acá a esta hora?" Pero cuando levantás la vista… el portero no tiene ojos.';
     stats([ZN[zone],'llegaste a'],[S.errors,'errores'],[S.hintsUsed,'pistas usadas']); showScreen('end'); };
   if(S.mode==='fuerte') screamer2D(2,after); else { snd.thud(); after(); }
@@ -2992,7 +2992,13 @@ function stats(){ var b=$('endStats'); b.innerHTML=''; Array.prototype.forEach.c
 function showBest(){ var b=parseInt(store('escuela8_best')||'0',10), el=$('bestTxt'); if(b){ el.hidden=false; el.textContent='Mejor tiempo en este dispositivo: '+fmt(b); } else el.hidden=true; }
 
 window.__escuela={wins:function(){ return W.wins.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, winScare:function(i){ windowScare(W.wins[i]); }, mirScare:function(i){ mirrorScare(W.mirrors[i]); }, mirs:function(){ return W.mirrors.map(function(w){ return [w.x,w.y,w.z,w.ry]; }); }, scream:function(){ screamer2D(); }, wr:function(){ if(!WR) return null; var n=0,cp=0; WR.traverse(function(o){ if(o.isMesh){ n++; cp=[].concat(o.material)[0].clippingPlanes.length; } }); WR.updateMatrixWorld(true); var bx=new THREE.Box3().setFromObject(WR), gb=new THREE.Box3().setFromObject(ghost); return {bb:[bx.min.toArray(),bx.max.toArray()].map(function(a){return a.map(function(v){return +v.toFixed(2);});}),gb:[gb.min.y,gb.max.y],v:WR.visible,p:WR.position.toArray().map(function(v){return +v.toFixed(2);}),n:n,cp:cp,lc:renderer.localClippingEnabled,pl:WCLIP.map(function(q){ return [q.normal.x,q.normal.z,+q.constant.toFixed(2)]; })}; }, wrAt:function(x,y,z){ WR.position.set(x,y,z); WR.rotation.set(0,0,0); WR.visible=true; var info=[]; WR.traverse(function(o){ info.push(o.type+':'+o.visible+':'+(o.isMesh?[].concat(o.material).map(function(m){ return m.type+'/'+m.visible+'/'+m.opacity+'/'+m.transparent; }).join(','):'')); }); return info; }, apply:function(){ applyGame(); }, brainTest:function(w){ busy=true; brainScene(function(){ busy=false; },w==='g'?GIANT:(w==='s'?STA:(w==='t'?TCH:zombie))); }, cols:function(all){ return colliders.filter(function(c){ return all?c.x1<99&&c.x0>-50:c.x1>99; }).map(function(c){ return [c.x0,c.x1,c.z0,c.z1]; }); }, fallCols:function(){ return W.falls.map(function(f){ return [f.col.x0,f.col.x1,f.col.z0,f.col.z1]; }); }, chase:function(){ return chase; }, startChase:function(intro){ if(intro) S.flags.giantSeen=false; startChase(!intro); }, falls:function(){ return W.falls.map(function(f){ return [f.x,+f.t.toFixed(2),+f.g.rotation.x.toFixed(2),colliders.indexOf(f.col)>=0]; }); }, doorOpen:function(id){ return doors[id].target!==0; }, setDoor:function(id,o){ setDoor(id,o,true); }, llave:function(){ return {v:W.llave.visible,p:[W.llave.position.x,W.llave.position.z],k:S.G.llave}; }, rootBind:function(){ var out=[]; zombie.mixer._bindings.forEach(function(b){ if(b.binding.node===zombie.root) out.push(b.binding.path); }); var names=[]; zombie.root.traverse(function(o){ if(/^zb_/.test(o.name)) names.push(o.name); }); return {root:out,clip:zombie.curName,found:names.length,missing:ANIM.bones.map(function(b){ return 'zb_'+b[0]; }).filter(function(n){ return names.indexOf(n)<0; })}; }, trace:function(){ var r=zombie.root, log=[]; var la=r.lookAt; r.lookAt=function(x,y,z){ log.push('lookAt '+[x,y,z].map(function(v){return (+v).toFixed(2);})+' pos '+r.position.toArray().map(function(v){return v.toFixed(2);})+' | '+(new Error().stack.split('\n').slice(2,4).join(' / '))); return la.call(r,x,y,z); }; var q=r.quaternion, oc=q._onChangeCallback; q._onChange(function(){ log.push('quat set | '+(new Error().stack.split('\n').slice(2,5).join(' / '))); oc(); }); return function(){ return log; }; }, zt:function(){ var r=zombie.root; r.position.set(102.3,0,0); r.lookAt(105.8,0,0); var a=[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}); return {a:a,up:r.up.toArray(),parent:r.parent&&r.parent.type,prot:r.parent&&r.parent.rotation.toArray().slice(0,3),sx:r.scale.toArray()}; }, zdbg:function(){ var r=zombie.root; return {rot:[r.rotation.x,r.rotation.y,r.rotation.z].map(function(v){return +v.toFixed(2);}),y:+r.position.y.toFixed(2),dead:!!zombie.dead,cur:zombie.curName,real:!!zombie.real,cover:!!zombie.cover}; }, sprayTest:function(){ sprayHit(); }, coverT:function(t){ if(zombie.cover) zombie.cover.t=t; }, glass:function(i,ms,mir){ glassWraith(mir?W.mirrors[i]:W.wins[i],ms); }, noclip:function(){ WR.traverse(function(o){ if(o.isMesh) [].concat(o.material).forEach(function(m){ m.clippingPlanes=null; m.needsUpdate=true; }); }); }, ghostReal:function(){ return ghostReal; }, tch:function(){ return {mode:tch.mode,vis:tch.vis,ready:TCH&&TCH.ready,v:TCH&&TCH.root.visible,p:TCH&&[+TCH.root.position.x.toFixed(1),+TCH.root.position.z.toFixed(1)],clip:TCH&&TCH.curName}; }, sta:function(){ return {on:sta.on,w:sta.watched,los:sta.los,cd:sta.cd,v:STA&&STA.root.visible,p:STA&&[+STA.root.position.x.toFixed(1),+STA.root.position.z.toFixed(1)]}; }, tchAt:function(x,z,h){ TCH.root.position.set(x,0,z); tch.h=h||0; tch.cd=0; }, staAt:function(x,z){ STA.root.position.set(x,0,z); STA.root.visible=true; sta.on=true; sta.cd=0; }, get S(){return S;}, get I(){return ITEMS;}, openItem:openItem, submit:submit, tp:function(x,z,yaw){ S.px=x; S.pz=z; if(yaw!==undefined) S.yaw=yaw; }, get busy(){return busy;}, dollPos:function(){ return [W.doll.position.x,W.doll.position.z]; }, st:function(){ return {enc:enc,zone:zone, rs:S.rs, lives:S.lives, ZC:ZC&&ZC.mode, hunt:hunt, final:finalRun, hidden:!!S.hidden, cine:cineOn, zv:zombie&&zombie.root.visible, zp:zombie&&[zombie.root.position.x.toFixed(1),zombie.root.position.z.toFixed(1)], spray:S.hasSpray, cleared:S.cleared, sv:W.spray.visible}; }, hunt:function(){ S.huntCd=1; }, targ:function(){ return target; }, zom:function(x,z,clip,ts){ zShow(x,z,clip); if(ts!==undefined) zombie.cur.timeScale=ts; }, ghostAt:function(d,v){ setGhostFace(v||0); var f=fwd(); ghost.position.set(S.px+f.x*d,-.08,S.pz+f.z*d); ghost.lookAt(S.px,0,S.pz); ghost.visible=true; }, dbg:function(){ return {gv:ghost&&ghost.visible, gp:ghost&&[ghost.position.x,ghost.position.z], behind:!!behind, runner:!!runner, glimpse:!!glimpse, cam:[camera.position.x,camera.position.y,camera.position.z,camera.rotation.y], gy:ghost.position.y, gpar:ghost.parent&&ghost.parent.type, fv:ghostFace.visible, sc:ghost.scale.x}; }};
-function start(data){ if(data&&data.S&&data.S.G){ S=data.S; S.running=false; setMode(S.mode); $('resumeBtn').hidden=false; } showBest(); }
+/* ---------- saved game: kept in this device's browser, so it survives closing the page ---------- */
+function saveGame(){ try{ if(!S||!S.G) return; var c=JSON.parse(JSON.stringify(S,function(k,v){ return k==='hidden'?null:v; })); c.running=false; store('cirius_save',JSON.stringify({v:1,S:c})); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem('cirius_save'); }catch(e){} }
+function loadSave(){ try{ var d=JSON.parse(store('cirius_save')||'null'); if(d&&d.v===1&&d.S&&d.S.G) return d.S; }catch(e){} return null; }
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&S&&S.running) saveGame(); });
+window.addEventListener('pagehide',function(){ if(S&&S.running) saveGame(); });
+function start(data){ if(!(data&&data.S&&data.S.G)){ var sv=loadSave(); if(sv) data={S:sv}; } if(data&&data.S&&data.S.G){ S=data.S; S.running=false; setMode(S.mode); $('resumeBtn').hidden=false; } showBest(); }
 if(window.claude&&window.claude.hot){ try{ window.claude.hot.snapshot(function(){ return {S:JSON.parse(JSON.stringify(S))}; }); }catch(e){} }
 if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.ready(start); else start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
