@@ -43,6 +43,19 @@ MODELOS = [
     ('SMGLB', 'sheet_music.glb'),  # partitura abierta (sala de música)
     ('VNGLB', 'violin.glb'),   # violín con arco, arriba del piano de música
     ('SNGLB', 'snare.glb'),    # tambor con palillos (sala de música)
+    ('NKGLB', 'nuke.glb'),     # bomba del patio (la X roja)
+    ('GTGLB', 'guitar.glb'),   # guitarra criolla colgada (sala de música)
+    ('FRGLB', 'fridge.glb'),   # heladera abierta (comedor)
+    ('SPGLB', 'spray.glb'),    # lata de spray espanta-zombis
+    ('CFGLB', 'cafetera.glb'), # cafetera con taza (sala de profesores)
+    ('KYGLB', 'key.glb'),      # llave de la sala de profesores
+    ('FDGLB', 'folder.glb'),   # carpetas (sala de profesores), cada una de un color
+    ('MRGLB', 'espejo.glb'),   # espejo con marco (baños)
+    ('CMGLB', 'comedor.glb'),  # mesa con bancos (comedor)
+    ('BQGLB', 'botiquin.glb'), # botiquín (enfermería)
+    ('BLGLB', 'balanza_lab.glb'), # balanza de platillos (laboratorio)
+    ('TRGLB', 'tray.glb'),     # bandeja del comedor
+    ('MLGLB', 'meals.glb'),    # 12 viandas de comida (comedor)
     ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
     ('BP1GLB', 'mochila1.glb'),  # mochila 1 (aparece al azar en las sillas)
     ('BP2GLB', 'mochila2.glb'),  # mochila 2 (aparece al azar en las sillas)
