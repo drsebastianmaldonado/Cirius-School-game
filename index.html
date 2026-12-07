@@ -2586,7 +2586,9 @@ function buildWorld(){
   /* the zombie-repellent spray can */
   W.spray=new THREE.Group(); scene.add(W.spray); cyl(.045,.045,.2,M({color:0x2f8a4a,roughness:.35,metalness:.4}),0,.1,0,{parent:W.spray,cast:true}); cyl(.03,.045,.04,M({color:0xe8e8e0,roughness:.3}),0,.22,0,{parent:W.spray}); box(.02,.02,.03,M({color:0x111111}),0,.25,.02,{parent:W.spray});
   plane(.07,.1,new THREE.MeshBasicMaterial({map:texSign('ZOMBI-OFF','#2f8a4a','#ffffff',128,64)}),0,.1,.046,0,0,W.spray); tagAll(W.spray,'spray'); W.spray.scale.setScalar(1.8); W.spray.visible=false;
-  loadGLB('SPGLB',.6,function(m){ clearGroup(W.spray); W.spray.add(fitModel(m,.16,'y')); plane(.036,.05,new THREE.MeshBasicMaterial({map:texSign('ZOMBI-OFF','#2f8a4a','#ffffff',128,64)}),0,.075,.0235,0,0,W.spray); tagAll(W.spray,'spray'); });
+  /* a glowing green ring on the floor around the spray so it is easy to spot in big dark rooms */
+  W.sprayRing=new THREE.Mesh(new THREE.RingGeometry(.17,.24,40),new THREE.MeshBasicMaterial({color:0x30ff60,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false})); W.sprayRing.rotation.x=-PI/2; W.sprayRing.position.y=.006; W.spray.add(W.sprayRing);
+  loadGLB('SPGLB',.6,function(m){ clearGroup(W.spray); W.spray.add(fitModel(m,.21,'y')); plane(.046,.064,new THREE.MeshBasicMaterial({map:texSign('ZOMBI-OFF','#2f8a4a','#ffffff',128,64)}),0,.1,.03,0,0,W.spray); tagAll(W.spray,'spray'); if(W.sprayRing) W.spray.add(W.sprayRing); });
   /* cinematic stage: the zombie eating a brain */
   floorP(-204,-204,-196,-196,'tile');
   var cs=new THREE.Group(); cs.position.set(-200,0,-200.7); scene.add(cs); var cloth=M({color:0x2a4a7a,roughness:.9}), skn=M({color:0xc9a48a,roughness:.6}), jeans=M({color:0x1e2a3a,roughness:.9});
@@ -2729,7 +2731,8 @@ function update(dt,time){
     if(mirrorCd<=0){ for(var mi=0;mi<W.mirrors.length;mi++){ var mr=W.mirrors[mi]; if(Math.hypot(mr.x-S.px,mr.z-S.pz)<3.5&&lookingAt(mr.x,mr.y,mr.z,.95)){ mirrorCd=10; if(Math.random()<.35) mirrorScare(mr); break; } } } }
   /* swings, flag and the janitor's TV */
   if(W.sky) W.sky.position.copy(camera.position);
-  if(W.spray.visible&&!busy&&!cineOn&&Math.hypot(W.spray.position.x-S.px,W.spray.position.z-S.pz)<1.2) pickupSpray();
+  if(W.spray.visible&&W.sprayRing){ var rk=1+.3*Math.sin(performance.now()/220); W.sprayRing.scale.set(rk,rk,1); W.sprayRing.material.opacity=.45+.35*Math.sin(performance.now()/220); }
+  if(W.spray.visible&&!busy&&!cineOn&&Math.hypot(W.spray.position.x-S.px,W.spray.position.z-S.pz)<1.5) pickupSpray();
   if(W.llave&&W.llave.visible&&!busy&&!cineOn&&Math.hypot(W.llave.position.x-S.px,W.llave.position.z-S.pz)<1.1) takeLlave();
   /* flashlight battery */
   if(S.running&&!busy&&!cineOn&&$('modal').hidden&&S.lampOn&&S.bat>0){ S.bat=Math.max(0,S.bat-dt/1.5); if(S.bat<20&&!S.flags.batLow){ S.flags.batLow=true; say('¡La linterna se está quedando sin batería! Buscá pilas (brillan en el piso).'); } if(S.bat===0) say('Se acabó la batería. Casi no ves nada: buscá pilas o volvé sobre tus pasos.'); }
