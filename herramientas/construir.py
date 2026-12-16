@@ -34,7 +34,7 @@ MODELOS = [
     ('MDGLB', 'metaldoor.glb'),  # puerta de metal doble (la salida, lleva a la carrera)
     ('ADGLB', 'aula_door.glb'),  # puerta de las aulas
     ('BGLB', 'board.glb'),    # pizarrón del aula
-    ('PCGLB', 'computer.glb'), # computadora vieja con teclado (sala de computación)
+    ('PCGLB', 'computer.glb'), # computadora vieja sin teclado (sala de computación; el teclado es keyboard.glb)
     ('HGLB', 'hoop.glb'),     # aro de básquet con tablero (gimnasio)
     ('BBGLB', 'ball.glb'),    # pelota de básquet
     ('EXGLB', 'explosion.glb'),
@@ -56,6 +56,9 @@ MODELOS = [
     ('BLGLB', 'balanza_lab.glb'), # balanza de platillos (laboratorio)
     ('TRGLB', 'tray.glb'),     # bandeja del comedor
     ('MLGLB', 'meals.glb'),    # 12 viandas de comida (comedor)
+    ('KBGLB', 'keyboard.glb'), # teclado negro (computación, uno por compu)
+    ('PRGLB', 'printer.glb'),  # impresora (computación)
+    ('PHGLB', 'phone.glb'),    # teléfono con cable (dirección)
     ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
     ('BP1GLB', 'mochila1.glb'),  # mochila 1 (aparece al azar en las sillas)
     ('BP2GLB', 'mochila2.glb'),  # mochila 2 (aparece al azar en las sillas)
