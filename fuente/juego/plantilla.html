@@ -292,6 +292,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .cneedle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#c8141e;box-shadow:0 0 8px #ff6a6a}
 .cview{height:90px;border-radius:50%;width:90px;align-self:center;background:radial-gradient(circle,#d8e8c8,#8aa078);border:6px solid #2a2a2a;display:grid;place-items:center;font-family:var(--f-chalk);font-size:1.6rem;color:#2a3a20}
 .skcv{width:100%;max-width:440px;height:auto;align-self:center;border-radius:8px;border:3px solid #333;touch-action:none;cursor:crosshair;display:block}
+.skaro{max-height:max(100px,calc(100vh - 330px));object-fit:contain;background:#1a1e24;cursor:pointer}
 .skrow{display:flex;gap:10px;justify-content:center}.skrow .tbtn{align-self:auto;font-size:1.6rem;padding:10px 34px;touch-action:none;user-select:none}
 .topo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;width:100%;align-self:center}
 .topo .hole{aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 60%,#050403 45%,#3a2e22 47%,#1e1812 70%);font-size:2.6rem;line-height:1;touch-action:none;position:relative;overflow:hidden}
@@ -3144,7 +3145,7 @@ function renderTask(type,body,done){
     lb(); msg('Tocá los libros en orden alfabético (de la A a la Z).');
   }
   else if(type==='aro'){
-    var cvA=el('canvas','skcv'); cvA.width=420; cvA.height=300; var gA=cvA.getContext('2d');
+    var cvA=el('canvas','skcv skaro'); cvA.width=420; cvA.height=300; var gA=cvA.getContext('2d');
     var bar=el('div','cbar'), zone2=el('div','czone'), ndl=el('div','cneedle'), shoot=el('button','tbtn','🏀 ¡Tirar!'), hits2=0, pos2=0, dir2=1, zl2=0, zw2=22, spd2=45+Math.random()*25, lt=performance.now(), shot=null;
     bar.appendChild(zone2); bar.appendChild(ndl); box.appendChild(cvA); box.appendChild(bar); box.appendChild(shoot); box.appendChild(info);
     var HX=210, HY=128, HR=50;
@@ -3177,7 +3178,12 @@ function renderTask(type,body,done){
         if(inZ){ hits2++; spd2+=15; snd.note(500+hits2*90,.25); msg('¡Adentro! '+hits2+' de 3'); if(hits2===3){ shoot.disabled=true; finish(); } else nz(); }
         else msg('¡Afuera! Esperá que la marca esté en la zona verde.',true); }};
       if(!inZ) setTimeout(function(){ snd.thud(.3); },700); else setTimeout(function(){ snd.whoosh?snd.whoosh():snd.step(.25); },850); });
-    msg('Tocá ¡Tirar! cuando la marca esté adentro de la zona verde.');
+    /* small screens (itch.io frame, phone sideways): tapping the court or the bar also shoots, Space/Enter too, and the button is scrolled into view */
+    [cvA,bar].forEach(function(t){ t.addEventListener('pointerdown',function(e){ e.preventDefault(); if(!shoot.disabled) shoot.click(); }); });
+    function keyA(e){ if(!alive()){ document.removeEventListener('keydown',keyA); return; } if((e.key===' '||e.key==='Enter')&&!shoot.disabled){ e.preventDefault(); shoot.click(); } }
+    document.addEventListener('keydown',keyA);
+    setTimeout(function(){ if(!alive()) return; var r=shoot.getBoundingClientRect(); if(r.bottom>innerHeight-4) shoot.scrollIntoView({block:'end'}); },120);
+    msg('Tocá ¡Tirar! (o la cancha) cuando la marca esté adentro de la zona verde.');
   }
   /* ---- skill puzzles (they replace the old proverbs) ---- */
   else if(type==='mosca'){
