@@ -762,7 +762,8 @@ var BANCO=[
 var $=function(id){ return document.getElementById(id); };
 var TOTAL=45*60, PI=Math.PI;
 var TOUCH=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches; if(TOUCH) document.documentElement.classList.add('touch');
-var GFX='high', LOWQ=false; try{ GFX=localStorage.getItem('cirius_gfx2')||'high'; }catch(e){ GFX='high'; }
+var GFX0=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'low':'high'; /* first time on a phone or tablet: light graphics */
+var GFX=GFX0, LOWQ=false; try{ GFX=localStorage.getItem('cirius_gfx2')||GFX0; }catch(e){ GFX=GFX0; }
 if(TOUCH){ $('howTouch').hidden=false; $('howKeys').hidden=true; }
 function rnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
@@ -1552,7 +1553,7 @@ function fbState(){ var ok=!!(S.solved&&S.solved.cajaluz); if(W.fbLoose) W.fbLoo
 /* soft studio reflections for glossy props (metal, varnish): a tiny prefiltered room, applied only to chosen models so the dark mood stays */
 var PROPENV=null;
 /* load one of the real GLB models with shadows and reflections, fit it to a size (base at y=0, centered), and clear placeholder shapes */
-function loadGLB(v,env,cb){ if(!window[v]||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(window[v]),'',function(gl){ var m=gl.scene; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; } }); if(env) propEnv(m,env); cb(m); },function(){}); }catch(e){} }
+function loadGLB(v,env,cb){ if(!window[v]||!THREE.GLTFLoader) return; try{ new THREE.GLTFLoader().parse(decodeB64(window[v]),'',function(gl){ var m=gl.scene; m.traverse(function(o){ if(o.isMesh){ o.castShadow=!LOWQ; o.receiveShadow=true; } }); if(env) propEnv(m,env); cb(m); warmSoon(); },function(){}); }catch(e){} }
 function fitModel(m,sz,ax){ var g=new THREE.Group(); g.add(m); g.updateMatrixWorld(true); var bb=new THREE.Box3().setFromObject(g), d=bb.getSize(new THREE.Vector3()); g.scale.setScalar(sz/d[ax||'y']); g.updateMatrixWorld(true); bb.setFromObject(g); var c=bb.getCenter(new THREE.Vector3()); g.position.set(-c.x,-bb.min.y,-c.z); var o=new THREE.Group(); o.add(g); return o; }
 function clearGroup(gp){ gp.children.slice().forEach(function(ch){ gp.remove(ch); ch.traverse(function(c){ [interact,blockers].forEach(function(L){ var i=L.indexOf(c); if(i>=0) L.splice(i,1); }); }); }); }
 function propEnv(root,k){ try{ if(!PROPENV){ var es=new THREE.Scene(), bx=new THREE.BoxGeometry(1,1,1);
@@ -2293,7 +2294,7 @@ function rlMode(m,t){ if(m==='flicker'){ if(Math.sin(t*.55)>.8) return Math.rand
   if(m==='pulse') return .3+.7*(.5+.5*Math.sin(t*1.8)); if(m==='glow') return .75+.25*Math.sin(t*9)*Math.random(); return .95+.05*Math.sin(t*.7); }
 function buildWorld(){
   renderer=new THREE.WebGLRenderer({antialias:!LOWQ,powerPreference:'high-performance'}); renderer.localClippingEnabled=true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,LOWQ?1:(TOUCH?2:1.75)));
+  PRMAX=Math.min(window.devicePixelRatio||1,LOWQ?1:(TOUCH?2:1.75)); PRMIN=Math.min(PRMAX,LOWQ?.6:.75); PRcur=PRMAX; renderer.setPixelRatio(PRcur);
   renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
   renderer.shadowMap.enabled=!LOWQ; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $('view').appendChild(renderer.domElement);
@@ -2678,7 +2679,21 @@ $('act').addEventListener('click',function(){ doInteract(); });
 /* ======================= LOOP ======================= */
 var batShown=-1, sprayShown=false, last=0, target=null, targetObj=null, cineOn=false, bobT=0, stepT=0, shakeT=0, runner=null, glimpse=null, behind=null, ballAnim=null, lightsOff=false, flashBoost=0, eyeBlink=0, skullLook=false, doll={moves:0,away:0}, gymWatch=null;
 var ray=new THREE.Raycaster(); ray.far=2.8; var CENTER=new THREE.Vector2(0,0), tmpV=new THREE.Vector3();
-function loop(t){ if(!S.running) return; requestAnimationFrame(loop); var dt=Math.min(.05,(t-last)/1000||0); last=t; if(paused){ renderer.render(scene,camera); return; } update(dt,t/1000); updPortal(); renderer.render(scene,camera); }
+/* avoid the little freeze the first time a room comes into view: send every texture to the graphics card ahead of time,
+   a few per frame, and prepare the shaders, instead of doing it all at once when the object first appears on screen */
+var WARMQ=[], WARMED=new WeakSet(), warmT=0;
+/* automatic sharpness: if the device can't keep up (choppy movement), draw with fewer pixels; if it is fast again, go back up */
+var PRMAX=1, PRMIN=1, PRcur=1, perfAcc=0, perfN=0, perfGood=0;
+function perfTick(dt){ perfAcc+=dt; perfN++; if(perfAcc<2) return; var fps=perfN/perfAcc; perfAcc=perfN=0; if($('modal')&&!$('modal').hidden) return;
+  if(fps<40&&PRcur>PRMIN+.01){ PRcur=Math.max(PRMIN,PRcur-.25); renderer.setPixelRatio(PRcur); perfGood=0; }
+  else if(fps>57&&PRcur<PRMAX-.01){ if(++perfGood>=4){ PRcur=Math.min(PRMAX,PRcur+.25); renderer.setPixelRatio(PRcur); perfGood=0; } } else perfGood=0; }
+function warmSoon(){ clearTimeout(warmT); warmT=setTimeout(warmScan,400); }
+function warmScan(){ if(!renderer||!scene) return; var add=function(t){ if(t&&t.isTexture&&!WARMED.has(t)){ WARMED.add(t); WARMQ.push(t); } };
+  scene.traverse(function(o){ if(!o.material) return; [].concat(o.material).forEach(function(m){ if(!m) return; for(var k in m){ var v=m[k]; if(v&&v.isTexture) add(v); } }); });
+  try{ renderer.compile(scene,camera); }catch(e){} }
+function warmStep(){ var n=0; while(WARMQ.length&&n<3){ var t=WARMQ[0]; if(t.image&&t.version>0){ try{ renderer.initTexture(t); }catch(e){} WARMQ.shift(); n++; }
+  else if(t.image===undefined||t.image===null){ WARMQ.shift(); } else { WARMQ.push(WARMQ.shift()); if(++n>8) break; } } }
+function loop(t){ if(!S.running) return; requestAnimationFrame(loop); var dt=Math.min(.05,(t-last)/1000||0); last=t; if(paused){ renderer.render(scene,camera); return; } if(WARMQ.length) warmStep(); perfTick(dt); update(dt,t/1000); updPortal(); renderer.render(scene,camera); }
 function fwd(){ return {x:-Math.sin(S.yaw)*Math.cos(S.pitch), y:Math.sin(S.pitch), z:-Math.cos(S.yaw)*Math.cos(S.pitch)}; }
 function lookingAt(x,y,z,cos){ var f=fwd(), dx=x-S.px, dy=y-1.6, dz=z-S.pz, d=Math.hypot(dx,dy,dz)||1; return (f.x*dx+f.y*dy+f.z*dz)/d>(cos||.9); }
 function update(dt,time){
@@ -3737,7 +3752,7 @@ function begin(keep){
     $('joy').hidden=!TOUCH; $('keys').hidden=TOUCH; $('notes').hidden=true; $('hintBtn').textContent='Pista ('+S.hints+')'; renderNotes(); updateTimer();
     zone=zoneAt(S.px,S.pz); $('place').textContent=ZN[zone];
     say(keep?'Seguís donde estabas.':'Aula de 6°C. La puerta está cerrada. Resolvé los 3 acertijos para ganar el spray espanta-zombis. Cuidado: al tercer error, la zombi entra.');
-    snd.startDrone(); if(tickId) clearInterval(tickId); tickId=setInterval(tick,1000); last=performance.now(); requestAnimationFrame(loop);
+    snd.startDrone(); if(tickId) clearInterval(tickId); tickId=setInterval(tick,1000); last=performance.now(); requestAnimationFrame(loop); warmSoon();
     lockMouse(); checkRotate(); if(!TOUCH) setTimeout(function(){ $('keys').hidden=true; },15000);
   };
   var fontsOk=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 40px Caveat'),document.fonts.load('28px "Special Elite"')]):Promise.resolve();
