@@ -249,6 +249,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .circ button svg{display:block;width:100%;height:100%}
 .circRow{display:flex;align-items:center;justify-content:center;gap:6px}
 .circEnd{font-size:1.9rem;width:40px;text-align:center}
+@media (max-width:440px){.circ button{width:44px;height:44px}.circEnd{width:26px;font-size:1.4rem}.circRow{gap:3px}}
 .prueba{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f0e2;padding:10px;border-radius:4px;border-left:4px solid #c8141e}
 .prueba button{font:600 1.25rem 'Caveat',cursive;background:transparent;border:1px solid #d8d0b8;border-radius:4px;padding:6px;color:#1d2a6a;position:relative}
 .prueba button.mal{background:#fde2e2;border-color:#c8141e}
@@ -292,7 +293,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 .cneedle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#c8141e;box-shadow:0 0 8px #ff6a6a}
 .cview{height:90px;border-radius:50%;width:90px;align-self:center;background:radial-gradient(circle,#d8e8c8,#8aa078);border:6px solid #2a2a2a;display:grid;place-items:center;font-family:var(--f-chalk);font-size:1.6rem;color:#2a3a20}
 .skcv{width:100%;max-width:440px;height:auto;align-self:center;border-radius:8px;border:3px solid #333;touch-action:none;cursor:crosshair;display:block}
-.skaro{max-height:max(100px,calc(100vh - 330px));object-fit:contain;background:#1a1e24;cursor:pointer}
+.skaro{max-height:max(170px,calc(100vh - 330px));object-fit:contain;background:#1a1e24;cursor:pointer}
 .skrow{display:flex;gap:10px;justify-content:center}.skrow .tbtn{align-self:auto;font-size:1.6rem;padding:10px 34px;touch-action:none;user-select:none}
 .topo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;width:100%;align-self:center}
 .topo .hole{aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 60%,#050403 45%,#3a2e22 47%,#1e1812 70%);font-size:2.6rem;line-height:1;touch-action:none;position:relative;overflow:hidden}
@@ -3227,7 +3228,7 @@ function renderTask(type,body,done){
     msg('Mantené apretado ◀ o ▶ (o las flechas) para inclinar la regla. Dejá la canica en la zona verde hasta llenar la barra.');
   }
   else if(type==='apilar'){
-    var cvA=el('canvas','skcv'); cvA.width=300; cvA.height=340; var drop=el('button','tbtn','⬇ Soltar'); box.appendChild(cvA); box.appendChild(drop); box.appendChild(info); var gA=cvA.getContext('2d');
+    var cvA=el('canvas','skcv'); cvA.width=300; cvA.height=340; cvA.style.maxWidth='300px'; var drop=el('button','tbtn','⬇ Soltar'); box.appendChild(cvA); box.appendChild(drop); box.appendChild(info); var gA=cvA.getContext('2d');
     var GOALA=7, stack=[{x:80,w:140}], mv={x:0,w:140,d:1}, spA=120, ltA=performance.now(), falling=null, doneA=false;
     function reset(){ stack=[{x:80,w:140}]; mv={x:0,w:140,d:1}; spA=120; }
     function dropIt(){ if(doneA) return; var top=stack[stack.length-1], a=Math.max(mv.x,top.x), b=Math.min(mv.x+mv.w,top.x+top.w);
@@ -3280,7 +3281,7 @@ function renderTask(type,body,done){
     for(var t2=0;t2<mask.length;t2++) if(!mask[t2]) mask[t2]=pick([5,10,3,6,12,9,7,11,13,14]);
     function rot(m){ return ((m<<1)|(m>>3))&15; }
     for(var t3=0;t3<mask.length;t3++){ var n2=Math.floor(Math.random()*4); for(var r2=0;r2<n2;r2++) mask[t3]=rot(mask[t3]); }
-    var row=el('div','circRow'), bat=el('div','circEnd','🔋'), cg=el('div','circ'), bulb=el('div','circEnd','💡'); cg.style.gridTemplateColumns='repeat('+CW+',56px)'; row.appendChild(bat); row.appendChild(cg); row.appendChild(bulb); box.appendChild(row); box.appendChild(info);
+    var row=el('div','circRow'), bat=el('div','circEnd','🔋'), cg=el('div','circ'), bulb=el('div','circEnd','💡'); cg.style.gridTemplateColumns='repeat('+CW+',auto)'; row.appendChild(bat); row.appendChild(cg); row.appendChild(bulb); box.appendChild(row); box.appendChild(info);
     bat.style.alignSelf='flex-start'; bat.style.marginTop=(10+sy*59+12)+'px'; bulb.style.alignSelf='flex-start'; bulb.style.marginTop=(10+ey*59+12)+'px'; bulb.style.filter='grayscale(1) brightness(.5)';
     function powered(){ var on={}, st=[]; var s0=sy*CW; if(mask[s0]&8){ on[s0]=1; st.push(s0); } while(st.length){ var k=st.pop(), x=k%CW, y=Math.floor(k/CW); [[1,0,-1,4],[2,1,0,8],[4,0,1,1],[8,-1,0,2]].forEach(function(d){ if(!(mask[k]&d[0])) return; var nx=x+d[1], ny=y+d[2]; if(nx<0||ny<0||nx>=CW||ny>=CH) return; var nk=ny*CW+nx; if(!on[nk]&&(mask[nk]&d[3])){ on[nk]=1; st.push(nk); } }); } return on; }
     function svg(m,on){ var col=on?'#ffd23a':'#5a8a6a', L=''; if(m&1) L+='<line x1="50" y1="50" x2="50" y2="0"/>'; if(m&2) L+='<line x1="50" y1="50" x2="100" y2="50"/>'; if(m&4) L+='<line x1="50" y1="50" x2="50" y2="100"/>'; if(m&8) L+='<line x1="50" y1="50" x2="0" y2="50"/>';
@@ -3376,7 +3377,20 @@ function openDoor(door){
   if(door==='salida'){ busy=true; setDoor('salida',true); var f=$('fade'); f.textContent='La puerta se abre… pero no da a la calle. Es otro pasillo. Y algo respira detrás tuyo.'; f.classList.add('on'); snd.breath(); setTimeout(function(){ f.textContent=''; startChase(false); },2600); return; }
   setDoor(door,true); say(DOORMSG[door]);
 }
-function showModal(){ unlockMouse(); $('modal').hidden=false; keys={}; joy.x=joy.y=0; knob.style.transform=''; }
+function showModal(){ unlockMouse(); $('modal').hidden=false; keys={}; joy.x=joy.y=0; knob.style.transform=''; fitCard(); }
+/* short screens (phone sideways, the itch.io frame): if a puzzle card is taller than the screen, shrink the whole card so every button stays in view */
+function fitCard(){ var m=$('modal'); if(m.hidden) return; var c=m.querySelector('.card'); if(!c) return;
+  c.style.transform=''; c.style.margin=''; c.style.width=''; c.style.maxHeight='none'; c.style.overflow='visible';
+  var av=innerHeight*.97, SMIN=.55, H, s;
+  for(var it=0;it<3;it++){ H=c.offsetHeight; s=Math.max(SMIN,Math.min(1,av/H)); if(s>=.995||innerWidth<=innerHeight) break;
+    c.style.width=Math.min(860,innerWidth*.94/s)+'px'; }  /* wide screen: a wider card wraps less text, so it needs less shrinking */
+  H=c.offsetHeight; s=Math.max(SMIN,Math.min(1,av/H));
+  if(s>=.995){ c.style.maxHeight=''; c.style.overflow=''; return; }
+  var He=Math.min(H,av/s), Wd=c.offsetWidth; if(He<H){ c.style.maxHeight=He+'px'; c.style.overflow='auto'; }
+  c.style.transform='rotate(-.6deg) scale('+s.toFixed(3)+')'; c.style.marginTop=c.style.marginBottom=(-(He*(1-s))/2)+'px'; c.style.marginLeft=c.style.marginRight=(-(Wd*(1-s))/2)+'px'; }
+(function(){ var fitT=0; function q(){ cancelAnimationFrame(fitT); fitT=requestAnimationFrame(fitCard); }
+  if(window.ResizeObserver){ var ro=new ResizeObserver(q); ['mTitle','mBody','mFb'].forEach(function(id){ ro.observe($(id)); }); }
+  addEventListener('resize',q); })();
 function hideModal(skip){ $('modal').hidden=true; curItem=null; if(!skip) afterClose(); }
 $('mClose').addEventListener('click',function(){ hideModal(); });
 $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) hideModal(); });
