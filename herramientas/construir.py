@@ -59,6 +59,7 @@ MODELOS = [
     ('KBGLB', 'keyboard.glb'), # teclado negro (computación, uno por compu)
     ('PRGLB', 'printer.glb'),  # impresora (computación)
     ('PHGLB', 'phone.glb'),    # teléfono con cable (dirección)
+    ('TVGLB', 'tv.glb'),       # tele vieja con antena (portería; la lluvia de la pantalla la pone el juego)
     ('LTGLB', 'ceil_light.glb'),  # luz cuadrada de techo (aulas y pasillos)
     ('BP1GLB', 'mochila1.glb'),  # mochila 1 (aparece al azar en las sillas)
     ('BP2GLB', 'mochila2.glb'),  # mochila 2 (aparece al azar en las sillas)
