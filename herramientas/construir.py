@@ -87,6 +87,8 @@ MODELOS = [
 TEXTURAS = [
     ('FLOORJPG', 'piso_gimnasio.jpg'),  # madera del piso del gimnasio
     ('MENUJPG', 'menu_fondo.jpg'),      # fondo del menú principal
+    ('DIBUJOSJPG', 'dibujos_aula.jpg'), # dibujos de chicos con la figura negra (pared del aula, hecho con ForgeGUI)
+    ('MANOSJPG', 'cartel_manos.jpg'),   # cartel viejo con manos de sangre (pasillo, al lado del aula, hecho con ForgeGUI)
 ]
 
 

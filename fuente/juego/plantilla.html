@@ -2056,6 +2056,10 @@ function buildWorld(){
   plane(1.1,.32,new THREE.MeshBasicMaterial({map:texSign('SALIDA','#0c3a1c','#8cf7a8')}),71.88,2.6,0,-PI/2);
   exitLight=new THREE.PointLight(0x40ff80,.8,7,2); exitLight.position.set(71.3,2.5,0); if(!LOWQ) scene.add(exitLight);
 
+  /* horror pictures made with ForgeGUI: children's drawings in the classroom (the dark figure holding a girl's hand) and a poster with bloody handprints next to the classroom door */
+  function photoTex(b64,cb){ var t=new THREE.TextureLoader().load('data:image/jpeg;base64,'+b64,cb); t.encoding=THREE.sRGBEncoding; t.anisotropy=LOWQ?2:8; return t; }
+  if(window.DIBUJOSJPG){ var dpic=plane(1.4,.82,M({map:photoTex(DIBUJOSJPG),roughness:.95}),8.35,1.55,2.115,0); dpic.name='dibujos'; }
+  if(window.MANOSJPG){ var mpic=plane(1.0,.655,M({map:photoTex(MANOSJPG),roughness:.92}),3.55,1.5,1.885,PI); mpic.name='cartelManos'; }
   /* corridor props */
   var lockMat=M({map:TEX.locker,bumpMap:TEX.locker,bumpScale:.01,metalness:.4,roughness:.55});
   [[3,-1.78,0],[8.5,-1.78,0],[20,-1.78,0],[27,-1.78,0],[39,-1.78,0],[45,-1.78,0],[57,-1.78,0],[11.5,1.78,PI],[18,1.78,PI],[30,1.78,PI],[36,1.78,PI],[48,1.78,PI],[54,1.78,PI]].forEach(function(p){ var bk=box(2,1.8,.42,lockMat,p[0],.9,p[1]+(p[1]<0?.03:-.03),{col:true,cast:true,ry:p[2],block:true}); bk.userData.bank={x:p[0],z:p[1]}; (W.lockBanks=W.lockBanks||[]).push(bk); tag(bk,'escondite'); });
